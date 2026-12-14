@@ -2,7 +2,7 @@
 ===========================================================================
 
 Beato Tech 4 Source Code
-Copyright (C) 2017-2021 Cristiano Beato
+Copyright (C) 2017-2026 Cristiano Beato
 
 This file is part of the Beato Tech 4 Source Code ("Beato Tech 4 Source Code").
 
