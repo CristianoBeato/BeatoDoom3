@@ -24,238 +24,69 @@ along with Beato idTech 4  Source Code.  If not, see <http://www.gnu.org/license
 */
 
 #include "idlib/precompiled.h"
-#include "Thread.h"
+#include "Thread.hpp"
 
-#include <SDL3/SDL_properties.hpp>
+#include <SDL3/SDL_properties.h>
+#include <SDL3/SDL_thread.h>
 
-/*
-================================================================================================
-
-	idSysThread
-
-================================================================================================
-*/
-
-/*
-========================
-idSysThread::idSysThread
-========================
-*/
-idSysThread::idSysThread( void ) :
-	threadHandle( nullptr ),
-	isWorker( false ),
-	isRunning( false ),
-	isTerminating( false ),
-	moreWorkToDo( false ),
-	signalWorkerDone( true ),
-	forceStop( false )
+crThread::crThread( void ) :
+	m_pendingExit( true ),
+	m_threadHandle( nullptr )
 {
 }
 
-/*
-========================
-idSysThread::~idSysThread
-========================
-*/
-idSysThread::~idSysThread( void )
+void crThread::Create( const char *in_Name, const int64_t in_Stacksize )
 {
-	StopThread( !forceStop );
-	threadHandle = nullptr;
+	SDL_PropertiesID threadPropertires = SDL_CreateProperties();
+
+	/// Store thread properties
+	SDL_SetStringProperty( threadPropertires, SDL_PROP_THREAD_CREATE_NAME_STRING, in_Name );
+	SDL_SetPointerProperty( threadPropertires, SDL_PROP_THREAD_CREATE_USERDATA_POINTER, reinterpret_cast<void*>( this ) );
+	SDL_SetPointerProperty( threadPropertires, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, &ThreadEntryPoint );
+	SDL_SetNumberProperty( threadPropertires, SDL_PROP_THREAD_CREATE_STACKSIZE_NUMBER, in_Stacksize );
+
+	/// Create thread handle
+	m_threadHandle = SDL_CreateThreadWithProperties( threadPropertires );
+    if( !m_threadHandle )
+		throw std::runtime_error( SDL_GetError() );
+
+	/// Retrieve thread id
+	m_threadID = SDL_GetThreadID( m_threadHandle );
+
+	/// Release creation properties
+	SDL_DestroyProperties( threadPropertires );
 }
 
-/*
-========================
-idSysThread::StartThread
-========================
-*/
-bool idSysThread::StartThread( const char* name_, int stackSize )
+int crThread::Exit(const bool in_Wait)
 {
-	SDL::Properties threadProperties;
-	if( isRunning )
-		return false;
+	int result = 0;	
 	
-	this->name = name_;
-	isTerminating = false;
-	assert( threadHandle == true ); // thread already running
-	
-#if 1
-	//Create tread using properties
-	threadProperties.CreateProperties();
-	threadProperties.SetStringProperty( SDL_PROP_THREAD_CREATE_NAME_STRING, name_ );
-    threadProperties.SetNumberProperty( SDL_PROP_THREAD_CREATE_STACKSIZE_NUMBER, stackSize );
-    threadProperties.SetPointerProperty( SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, (void*)ThreadProc );
-    threadProperties.SetPointerProperty( SDL_PROP_THREAD_CREATE_USERDATA_POINTER, static_cast<void*>( this ) );
+	///
+	NotifyExit();
 
-	if( !threadHandle.CreateWithProperties( threadProperties ) ) 
-		idLib::Error( "idSysThread::StartThread( %s )::Error: %s\n", name_, SDL_GetError() );
-	
-	threadProperties.DestroyProperties();
-#else
-	// Create thread object and run
-	threadHandle.Create( static_cast<SDL_FunctionPointer>( ThreadProc ), name, static_cast<void*>( this ) );
-#endif
-
-	isRunning = true;
-	return true;
-}
-
-/*
-========================
-idSysThread::StartWorkerThread
-========================
-*/
-bool idSysThread::StartWorkerThread( const char* name_, int stackSize )
-{
-	if( isRunning )
-		return false;
-	
-	isWorker = true;
-	
-	bool result = StartThread( name_, stackSize );
-	
-	signalWorkerDone.Wait( idSysSignal::WAIT_INFINITE );
-	
+	SDL_WaitThread( m_threadHandle, &result );
+	m_pendingExit = false;
 	return result;
 }
 
-/*
-========================
-idSysThread::StopThread
-========================
-*/
-void idSysThread::StopThread( bool wait )
+bool crThread::IsCurrentThread(void) const
 {
-	if( !isRunning )
-		return;
-	
-	if( isWorker )
-	{
-		signalMutex.Lock();
-		moreWorkToDo = true;
-		signalWorkerDone.Clear();
-		isTerminating = true;
-		signalMoreWorkToDo.Raise();
-		signalMutex.Unlock();
-	}
-	else
-		isTerminating = true;
-	
-	if( wait )
-		WaitForThread();
+	uint64_t current_thread_id = SDL_GetCurrentThreadID();
+    return current_thread_id == m_threadID;
 }
 
-/*
-========================
-idSysThread::WaitForThread
-========================
-*/
-void idSysThread::WaitForThread( void )
+SDLCALL int crThread::ThreadEntryPoint(void *in_ClassPtr)
 {
-	if( isWorker )
-		signalWorkerDone.Wait( idSysSignal::WAIT_INFINITE );
-	else if( isRunning )
-		threadHandle.Wait( nullptr );
+	crThread* thread_pointer = static_cast<crThread*>( in_ClassPtr );
+	thread_pointer->Run();
+    return EXIT_SUCCESS;
 }
 
-/*
-========================
-idSysThread::SignalWork
-========================
-*/
-void idSysThread::SignalWork( void )
+
+crWorkerThread::crWorkerThread( void ) : m_pendingWork( nullptr )
 {
-	if( isWorker )
-	{
-		signalMutex.Lock();
-		moreWorkToDo = true;
-		signalWorkerDone.Clear();
-		signalMoreWorkToDo.Raise();
-		signalMutex.Unlock();
-	}
 }
 
-/*
-========================
-idSysThread::IsWorkDone
-========================
-*/
-bool idSysThread::IsWorkDone( void )
+crWorkerThread::~crWorkerThread( void )
 {
-	if( isWorker )
-	{
-		// a timeout of 0 will return immediately with true if signaled
-		if( signalWorkerDone.Wait( 0 ) )
-		{
-			return true;
-		}
-	}
-	return false;
-}
-
-/*
-========================
-idSysThread::ThreadProc
-========================
-*/
-int idSysThread::ThreadProc( idSysThread* thread )
-{
-	int retVal = 0;
-
-	try
-	{
-		if( thread->isWorker )
-		{
-			for( ; ; )
-			{
-				thread->signalMutex.Lock();
-				if( thread->moreWorkToDo )
-				{
-					thread->moreWorkToDo = false;
-					thread->signalMoreWorkToDo.Clear();
-					thread->signalMutex.Unlock();
-				}
-				else
-				{
-					thread->signalWorkerDone.Raise();
-					thread->signalMutex.Unlock();
-					thread->signalMoreWorkToDo.Wait( idSysSignal::WAIT_INFINITE );
-					continue;
-				}
-				
-				if( thread->isTerminating )
-					break;
-
-				retVal = thread->Run();
-			}
-			thread->signalWorkerDone.Raise();
-		}
-		else
-		{
-			retVal = thread->Run();
-		}
-	}
-	catch( idException& ex )
-	{
-		idLib::Warning( "Fatal error in thread %s: %s", thread->GetName(), ex.What() );
-		
-		// We don't handle threads terminating unexpectedly very well, so just terminate the whole process
-		exit( 0 );
-	}
-	
-	thread->isRunning = false;
-	
-	return retVal;
-}
-
-/*
-========================
-idSysThread::Run
-========================
-*/
-int idSysThread::Run( void )
-{
-	// The Run() is not pure virtual because on destruction of a derived class
-	// the virtual function pointer will be set to NULL before the idSysThread
-	// destructor actually stops the thread.
-	return 0;
 }

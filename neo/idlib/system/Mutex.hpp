@@ -23,13 +23,11 @@ along with Beato idTech 4  Source Code.  If not, see <http://www.gnu.org/license
 ===========================================================================
 */
 
-#ifndef _MUTEX_H_
-#define _MUTEX_H_
+#pragma once
 
-#include <SDL3/SDL_atomic.h>
-#include <SDL3/SDL_mutex.hpp>
-
-extern const int32_t k_MAX_TIMEOUT;
+typedef struct SDL_Mutex 		SDL_Mutex;
+typedef struct SDL_Condition	SDL_Condition;	
+typedef struct SDL_Semaphore	SDL_Semaphore;
 
 class crMutex
 {
@@ -37,17 +35,17 @@ public:
 	crMutex( void );
 	~crMutex( void );
 
-	// lock a section acess 
+	/// @brief lock a section acess 
 	void Lock( void ) const;
 
-	// release the lock 
+	/// @brief release the lock 
 	void Unlock( void ) const;
 
 private:
 	// Mutex pointer acess, for condition lock
 	friend class 	crCondition;
 	friend class 	crEvent;
-	class SDL::Mutex*	m_mtxhnd;
+	SDL_Mutex*	m_handle;
 
 	// prevent object copy
 	crMutex( const crMutex & s ) = delete;
@@ -57,7 +55,7 @@ private:
 class crScopeLock
 {
 public:
-	ID_INLINE crScopeLock( const crMutex * lock ) : m_lock( lock )
+	ID_INLINE crScopeLock( const crMutex * in_Lock ) : m_lock( in_Lock )
 	{
 		if (m_lock)
 			m_lock->Lock();
@@ -73,24 +71,25 @@ private:
 	const crMutex* m_lock;
 };
 
+/// 
 class crCondition
 {
 public:
 	crCondition( void );
 	~crCondition( void );
 
-	// Unlock one thread 
+	/// @brief Unlock one waiting thread 
 	void	Signal( void ) const;
 
-	// Unlock all thread waiting for the signal
+	/// @brief Unlock all thread waiting for the signal
 	void	SignalAll( void ) const;
 
 	// Lock the current thread execution
-	void	Wait( const crMutex * lock, const uint32_t timeout = 0 ) const;
+	void	Wait( const crMutex * in_Lock, const uint32_t in_Timeout = 0 ) const;
 
 private:
 	friend class crEvent;
-	class SDL::Condition*	m_cndhnd;
+	class SDL_Condition*	m_handle;
 
 	// prevent object copy
 	crCondition( const crCondition & s ) = delete;
@@ -102,47 +101,11 @@ class crSemaphore
 public:
 	crSemaphore( void );
 	~crSemaphore( void );
-	void	Wait( const uint32_t timeout = 0 ) const;
+	void	Wait( const uint32_t in_Timeout = 0 ) const;
 	void	Trigger( void );
 
 private:
-	class SDL::Semaphore* m_sem;
+	SDL_Semaphore* 	m_handle;
+	crSemaphore( const crSemaphore& ) = delete;
+	crSemaphore operator = ( const crSemaphore& ) = delete;
 };
-
-/*
-================================================
-idSysSignal is a C++ wrapper for the low level system signal functions.  A signal is an object
-that a thread can wait on for it to be raised.  It's used to indicate data is available or that
-a thread has reached a specific point.
-================================================
-*/
-class idSysSignal
-{
-public:
-	static const int WAIT_INFINITE = -1;
-	
-	idSysSignal( bool manualReset = false );
-	~idSysSignal( void );
-	void	Raise( void );
-	void	Clear( void );
-	
-	// Wait returns true if the object is in a signalled state and
-	// returns false if the wait timed out. Wait also clears the signalled
-	// state when the signalled state is reached within the time out period.
-	bool	Wait( int timeout = WAIT_INFINITE );
-	
-private:
-	// DG: all this stuff is needed to emulate Window's Event API
-	//     (CreateEvent(), SetEvent(), WaitForSingleObject(), ...)
-	bool 					m_manualReset;
-	SDL_AtomicInt			m_signaled; 		    // is it signaled right now?
-	SDL_AtomicInt			m_waiting;            // number of threads waiting for a signal
-	struct SDL::Condition*	m_cond;
-	struct SDL::Mutex*		m_mutex;
-	
-	idSysSignal( const idSysSignal& s ) = delete;
-	void				operator=( const idSysSignal& s ) = delete;
-};
-
-#endif // !_MUTEX_H_
-

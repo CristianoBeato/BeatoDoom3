@@ -262,9 +262,9 @@ template<typename _t> ID_INLINE constexpr const _t& clamp( const _t& v, const _t
 
 // BEATO Begin
 #include "system/Atomic.h"
-#include "system/Mutex.h"
+#include "system/Mutex.hpp"
 #include "system/paths.h"
-#include "system/Thread.h"
+#include "system/Thread.hpp"
 #include "SmartPointer.h"
 // BEATO End
 

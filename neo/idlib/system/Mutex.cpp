@@ -24,68 +24,46 @@ along with Beato idTech 4  Source Code.  If not, see <http://www.gnu.org/license
 */
 
 #include "idlib/precompiled.h"
-#include "Mutex.h"
+#include "Mutex.hpp"
 
-#include <SDL3/SDL_mutex.hpp>
+#include <SDL3/SDL_mutex.h>
 
-// RAII helper for SDL mutex 
-class SDLMutexLock
+crMutex::crMutex( void ) : m_handle( nullptr )
 {
-private:
-    SDL::Mutex*  mutex;
-
-public:
-    explicit SDLMutexLock( SDL::Mutex* mtx ) : mutex( mtx )
-    {
-		mutex->Lock();
-    }
-
-    ~SDLMutexLock( void )
-    {
-		mutex->Unlock();
-    }
-};
-
-const int32_t k_MAX_TIMEOUT = -1;
-
-crMutex::crMutex( void ) : m_mtxhnd( nullptr )
-{
-	m_mtxhnd = new SDL::Mutex();
-	m_mtxhnd->Create();
+	m_handle = SDL_CreateMutex();
 }
 
 crMutex::~crMutex( void )
 {
-	if ( m_mtxhnd != nullptr )
+	if ( m_handle != nullptr )
 	{
-		m_mtxhnd->Destroy();
-		delete m_mtxhnd;
-		m_mtxhnd = nullptr;
+		SDL_DestroyMutex( m_handle )
+		m_handle = nullptr;
 	}
 }
 
 void crMutex::Lock( void ) const
 {
-	m_mtxhnd->Lock();
+	assert( m_handle != nullptr );
+	SDL_LockMutex( m_handle );
 }
 
 void crMutex::Unlock( void ) const
 {	
-	m_mtxhnd->Unlock();
+	assert( m_handle != nullptr );
+	SDL_UnlockMutex( m_handle );
 }
 
-crCondition::crCondition( void ) : m_cndhnd( nullptr )
+crCondition::crCondition( void ) : m_handle( nullptr )
 {
-	m_cndhnd = new SDL::Condition();
-	m_cndhnd->Create();
+	m_handle = SDL_CreateCondition();
 }
 
 crCondition::~crCondition( void )
 {
-	if ( m_cndhnd != nullptr )
+	if ( m_handle != nullptr )
 	{
-		m_cndhnd->Destroy();
-		delete m_cndhnd;
+		SDL_DestroyCondition( m_handle );
 		m_cndhnd = nullptr;
 	}
 }
@@ -93,200 +71,55 @@ crCondition::~crCondition( void )
 // Unlock one thread
 void crCondition::Signal( void ) const
 {
-	m_cndhnd->Signal();
+	assert( m_handle != nullptr );
+	SDL_SignalCondition( m_handle );
 }
 
 // Unlock all thread waiting for the signal
 void crCondition::SignalAll( void ) const
 {
-	m_cndhnd->Broadcast();
+	assert( m_handle != nullptr );
+	SDL_BroadcastCondition( m_handle );
 }
 
 // Lock the current thread execution
-void crCondition::Wait( const crMutex * lock, const uint32_t timeout ) const
+void crCondition::Wait( const crMutex * in_Lock, const uint32_t in_Timeout ) const
 {
-	assert( lock );
+	assert( in_Lock != nullptr && m_handle != nullptr );
 	
-	// Must be locked before
-	lock->Lock();
+	crScopeLock inPlace( in_Lock );
+	
 	if (timeout > 0)
-		m_cndhnd->WaitTimeout( *lock->m_mtxhnd, timeout );
+		SDL_WaitConditionTimeout( m_handle, in_Lock->m_handle, timeout );
 	else
-		m_cndhnd->Wait( *lock->m_mtxhnd );
+		SDL_WaitCondition( m_handle, in_Lock->m_handle );
 }
 
-crSemaphore::crSemaphore( void ) : m_sem(nullptr)
+crSemaphore::crSemaphore( void ) : m_handle(nullptr)
 {
-	m_sem = new SDL::Semaphore();
-	m_sem->Create( 1 );
+	m_handle = SDL_CreateSemaphore( 1 );
 }
 
 crSemaphore::~crSemaphore( void )
 {
-	if (m_sem != nullptr)
+	if ( m_handle != nullptr )
 	{
-		m_sem->Destroy();
-		delete m_sem;
-		m_sem = nullptr;
+		SDL_DestroySemaphore( m_handle );
+		m_handle = nullptr;
 	}
 }
 
-void crSemaphore::Wait( const uint32_t timeout ) const
+void crSemaphore::Wait( const uint32_t in_Timeout ) const
 {
-	assert( m_sem );
-	if (timeout > 0)
-		m_sem->WaitTimeout( timeout );
+	assert( m_handle != nullptr );
+	if ( in_Timeout > 0)
+		SDL_WaitSemaphoreTimeout( m_handle, in_Timeout );	
 	else
-		m_sem->Wait();
+		SDL_WaitSemaphore( m_handle );
 }
 
 void crSemaphore::Trigger( void )
 {
-	assert( m_sem );
-	m_sem->Signal();
+	assert( m_handle != nullptr );
+	SDL_SignalSemaphore( m_handle );
 }
-
-/*
-================================================================================================
-idSysSignal
-================================================================================================
-*/
-
-#define SIGNALED 1
-#define NOT_SIGNALED 0
-
-/*
-========================
-idSysSignal::idSysSignal
-========================
-*/
-idSysSignal::idSysSignal( bool manualReset ) : 
-	m_manualReset( false ),
-	m_cond( nullptr ),
-	m_mutex( nullptr )
-{
-	// if this is true, the signal is only set to nonsignaled when Clear() is called,
-    // else it's "auto-reset" and the state is set to !signaled after a single waiting
-	// thread has been released
-	m_manualReset = manualReset;
-	
-	// the inital state is always "not signaled"
-    SDL_SetAtomicInt( &m_signaled, NOT_SIGNALED );
-    SDL_SetAtomicInt( &m_waiting, 0 ); 
-    m_mutex = new SDL::Mutex();
-	m_mutex->Create();
-	
-    m_cond = new SDL::Condition();
-	m_cond->Create();
-}
-
-/*
-========================
-idSysSignal::~idSysSignal
-========================
-*/
-idSysSignal::~idSysSignal( void )
-{
-	m_manualReset = false;
-	SDL_SetAtomicInt( &m_signaled, NOT_SIGNALED ); // handle.signaled = false;
-    SDL_SetAtomicInt( &m_waiting, 0 );
-    
-	if( m_cond != nullptr )
-	{
-		m_cond->Destroy();
-		m_cond = nullptr;
-	}
-
-	if ( m_mutex )
-	{
-		m_mutex->Destroy();
-		delete m_mutex;
-		m_mutex = nullptr;
-	}
-}
-
-/*
-========================
-idSysSignal::Raise
-========================
-*/	
-void idSysSignal::Raise( void )
-{
-	SDLMutexLock lock( m_mutex );
-	if( m_manualReset )
-	{
-		// signaled until reset
-		SDL_SetAtomicInt( &m_signaled, SIGNALED ); // m_signaled = true;
-		// wake *all* threads waiting on this cond
-		m_cond->Broadcast();
-	}
-	else
-	{
-		// automode: signaled until first thread is released
-		if( SDL_GetAtomicInt( &m_waiting ) > 0 )
-		{
-			// there are waiting threads => release one
-			m_cond->Signal();
-		}
-		else
-		{
-			// while the MSDN documentation is a bit unspecific about what happens
-			// when SetEvent() is called n times without a wait inbetween
-			// (will only one wait be successful afterwards or n waits?)
-			// it seems like the signaled state is a flag, not a counter.
-			// http://stackoverflow.com/a/13703585 claims the same.
-			
-            // no waiting threads, save signal
-			SDL_SetAtomicInt( &m_signaled, SIGNALED ); // m_signaled = true;
-		}
-	}
-}
-
-/*
-========================
-idSysSignal::Clear
-========================
-*/
-void idSysSignal::Clear( void )
-{	
-	//SDLMutexLock lock( handle.mutex );
-    SDL_SetAtomicInt( &m_signaled, NOT_SIGNALED ); // m_signaled = false; 
-}
-
-/*
-========================
-idSysSignal::Wait
-========================
-*/	
-bool idSysSignal::Wait( int timeout )
-{
-	bool status = true;
-
-	SDLMutexLock lock( m_mutex );
-
-    if( SDL_GetAtomicInt( &m_signaled ) == SIGNALED ) // there is a signal that hasn't been used yet
-    {
-    	if( !m_manualReset ) // for auto-mode only one thread may be released - this one.
-               SDL_SetAtomicInt( &m_signaled, NOT_SIGNALED ); // handle.signaled = false;
-   
-    	status = true; // success!
-    }
-    else // we'll have to wait for a signal
-    {
-        SDL_AtomicIncRef( &m_waiting );
-    	if( timeout == idSysSignal::WAIT_INFINITE )
-			m_cond->Wait( *m_mutex );
-    	else
-			m_cond->WaitTimeout( *m_mutex, timeout );
-        SDL_AtomicDecRef( &m_waiting );
-    }
-
-	return status;
-}
-
-
-/*
-================================================================================================
-idSysInterlockedInteger
-================================================================================================
-*/
