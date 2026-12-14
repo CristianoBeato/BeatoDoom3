@@ -178,7 +178,6 @@ template<typename _t> ID_INLINE constexpr const _t& clamp( const _t& v, const _t
 #include "containers/List.h"
 
 // BEATO Begin:
-#include "system/intrinsics.h"
 #include "Exception.h"
 #include "SmartPointer.h"
 #include "AutoReferencePointer.h"
@@ -186,7 +185,7 @@ template<typename _t> ID_INLINE constexpr const _t& clamp( const _t& v, const _t
 
 // math
 #include "math/Simd.h"
-#include "math/Math.h"
+#include "math/Math.hpp"
 #include "math/Random.h"
 #include "math/Complex.h"
 #include "math/Vector.h"
