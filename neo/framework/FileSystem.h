@@ -29,6 +29,10 @@ If you have questions concerning this license or the applicable additional terms
 #ifndef __FILESYSTEM_H__
 #define __FILESYSTEM_H__
 
+#ifdef FILE_OPEN
+#undef FILE_OPEN
+#endif //FILE_OPEN
+
 /*
 ===============================================================================
 
