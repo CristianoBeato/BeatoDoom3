@@ -26,9 +26,7 @@ If you have questions concerning this license or the applicable additional terms
 ===========================================================================
 */
 
-#ifndef __MATH_MATH_H__
-#define __MATH_MATH_H__
-
+#pragma once
 
 /*
 ===============================================================================
@@ -234,7 +232,8 @@ private:
 	static bool					initialized;
 };
 
-ID_INLINE float idMath::RSqrt( float x ) {
+ID_INLINE float idMath::RSqrt( float x ) 
+{
 
 	long i;
 	float y, r;
@@ -247,8 +246,8 @@ ID_INLINE float idMath::RSqrt( float x ) {
 	return r;
 }
 
-ID_INLINE float idMath::InvSqrt16( float x ) {
-
+ID_INLINE float idMath::InvSqrt16( float x ) 
+{
 	uint32_t a = ((union _flint*)(&x))->i;
 	union _flint seed;
 
@@ -261,7 +260,8 @@ ID_INLINE float idMath::InvSqrt16( float x ) {
 	return (float) r;
 }
 
-ID_INLINE float idMath::InvSqrt( float x ) {
+ID_INLINE float idMath::InvSqrt( float x ) 
+{
 
 	uint32_t a = ((union _flint*)(&x))->i;
 	union _flint seed;
@@ -276,7 +276,8 @@ ID_INLINE float idMath::InvSqrt( float x ) {
 	return (float) r;
 }
 
-ID_INLINE double idMath::InvSqrt64( float x ) {
+ID_INLINE double idMath::InvSqrt64( float x ) 
+{
 	uint32_t a = ((union _flint*)(&x))->i;
 	union _flint seed;
 
@@ -291,23 +292,28 @@ ID_INLINE double idMath::InvSqrt64( float x ) {
 	return r;
 }
 
-ID_INLINE float idMath::Sqrt16( float x ) {
+ID_INLINE float idMath::Sqrt16( float x ) 
+{
 	return x * InvSqrt16( x );
 }
 
-ID_INLINE float idMath::Sqrt( float x ) {
+ID_INLINE float idMath::Sqrt( float x ) 
+{
 	return x * InvSqrt( x );
 }
 
-ID_INLINE double idMath::Sqrt64( float x ) {
+ID_INLINE double idMath::Sqrt64( float x ) 
+{
 	return x * InvSqrt64( x );
 }
 
-ID_INLINE float idMath::Sin( float a ) {
-	return sinf( a );
+ID_INLINE float idMath::Sin( float a ) 
+{
+	return std::sin( a );
 }
 
-ID_INLINE float idMath::Sin16( float a ) {
+ID_INLINE float idMath::Sin16( float a ) 
+{
 	float s;
 
 	if ( ( a < 0.0f ) || ( a >= TWO_PI ) ) {
@@ -327,7 +333,7 @@ ID_INLINE float idMath::Sin16( float a ) {
 	}
 #else
 	a = PI - a;
-	if ( fabs( a ) >= HALF_PI ) {
+	if ( std::abs( a ) >= HALF_PI ) {
 		a = ( ( a < 0.0f ) ? -PI : PI ) - a;
 	}
 #endif
@@ -335,19 +341,23 @@ ID_INLINE float idMath::Sin16( float a ) {
 	return a * ( ( ( ( ( -2.39e-08f * s + 2.7526e-06f ) * s - 1.98409e-04f ) * s + 8.3333315e-03f ) * s - 1.666666664e-01f ) * s + 1.0f );
 }
 
-ID_INLINE double idMath::Sin64( float a ) {
-	return sin( a );
+ID_INLINE double idMath::Sin64( float a ) 
+{
+	return std::sin( static_cast<double>( a ) );
 }
 
-ID_INLINE float idMath::Cos( float a ) {
-	return cosf( a );
+ID_INLINE float idMath::Cos( float a ) 
+{
+	return std::cos( a );
 }
 
-ID_INLINE float idMath::Cos16( float a ) {
+ID_INLINE float idMath::Cos16( float a ) 
+{
 	float s, d;
 
-	if ( ( a < 0.0f ) || ( a >= TWO_PI ) ) {
-		a -= floorf( a / TWO_PI ) * TWO_PI;
+	if ( ( a < 0.0f ) || ( a >= TWO_PI ) ) 
+	{
+		a -= std::floor( a / TWO_PI ) * TWO_PI;
 	}
 #if 1
 	if ( a < PI ) {
@@ -368,7 +378,7 @@ ID_INLINE float idMath::Cos16( float a ) {
 	}
 #else
 	a = PI - a;
-	if ( fabs( a ) >= HALF_PI ) {
+	if ( std::abs( a ) >= HALF_PI ) {
 		a = ( ( a < 0.0f ) ? -PI : PI ) - a;
 		d = 1.0f;
 	} else {
@@ -379,31 +389,23 @@ ID_INLINE float idMath::Cos16( float a ) {
 	return d * ( ( ( ( ( -2.605e-07f * s + 2.47609e-05f ) * s - 1.3888397e-03f ) * s + 4.16666418e-02f ) * s - 4.999999963e-01f ) * s + 1.0f );
 }
 
-ID_INLINE double idMath::Cos64( float a ) {
-	return cos( a );
+ID_INLINE double idMath::Cos64( float a ) 
+{
+	return std::cos( static_cast<double>( a ) );
 }
 
-ID_INLINE void idMath::SinCos( float a, float &s, float &c ) {
-#ifdef _WIN32
-	_asm {
-		fld		a
-		fsincos
-		mov		ecx, c
-		mov		edx, s
-		fstp	uint32_t ptr [ecx]
-		fstp	uint32_t ptr [edx]
-	}
-#else
-	s = sinf( a );
-	c = cosf( a );
-#endif
+ID_INLINE void idMath::SinCos( float a, float &s, float &c ) 
+{
+	s = std::sinf( a );
+	c = std::cosf( a );
 }
 
-ID_INLINE void idMath::SinCos16( float a, float &s, float &c ) {
+ID_INLINE void idMath::SinCos16( float a, float &s, float &c ) 
+{
 	float t, d;
 
 	if ( ( a < 0.0f ) || ( a >= idMath::TWO_PI ) ) {
-		a -= floorf( a / idMath::TWO_PI ) * idMath::TWO_PI;
+		a -= std::floor( a / idMath::TWO_PI ) * idMath::TWO_PI;
 	}
 #if 1
 	if ( a < PI ) {
@@ -424,7 +426,7 @@ ID_INLINE void idMath::SinCos16( float a, float &s, float &c ) {
 	}
 #else
 	a = PI - a;
-	if ( fabs( a ) >= HALF_PI ) {
+	if ( std::abs( a ) >= HALF_PI ) {
 		a = ( ( a < 0.0f ) ? -PI : PI ) - a;
 		d = 1.0f;
 	} else {
@@ -436,53 +438,54 @@ ID_INLINE void idMath::SinCos16( float a, float &s, float &c ) {
 	c = d * ( ( ( ( ( -2.605e-07f * t + 2.47609e-05f ) * t - 1.3888397e-03f ) * t + 4.16666418e-02f ) * t - 4.999999963e-01f ) * t + 1.0f );
 }
 
-ID_INLINE void idMath::SinCos64( float a, double &s, double &c ) {
-#ifdef _WIN32
-	_asm {
-		fld		a
-		fsincos
-		mov		ecx, c
-		mov		edx, s
-		fstp	qword ptr [ecx]
-		fstp	qword ptr [edx]
-	}
-#else
-	s = sin( a );
-	c = cos( a );
-#endif
+ID_INLINE void idMath::SinCos64( float a, double &s, double &c ) 
+{
+	s = std::sin( static_cast<double>( a ) );
+	c = std::cos( static_cast<double>( a ) );
 }
 
-ID_INLINE float idMath::Tan( float a ) {
-	return tanf( a );
+ID_INLINE float idMath::Tan( float a ) 
+{
+	return std::tan( a );
 }
 
-ID_INLINE float idMath::Tan16( float a ) {
+ID_INLINE float idMath::Tan16( float a ) 
+{
 	float s;
 	bool reciprocal;
 
-	if ( ( a < 0.0f ) || ( a >= PI ) ) {
-		a -= floorf( a / PI ) * PI;
-	}
+	if ( ( a < 0.0f ) || ( a >= PI ) )
+		a -= std::floor( a / PI ) * PI;
+	
 #if 1
-	if ( a < HALF_PI ) {
-		if ( a > ONEFOURTH_PI ) {
+	if ( a < HALF_PI ) 
+	{
+		if ( a > ONEFOURTH_PI ) 
+		{
 			a = HALF_PI - a;
 			reciprocal = true;
-		} else {
+		} 
+		else 
+		{
 			reciprocal = false;
 		}
-	} else {
-		if ( a > HALF_PI + ONEFOURTH_PI ) {
+	} 
+	else 
+	{
+		if ( a > HALF_PI + ONEFOURTH_PI ) 
+		{
 			a = a - PI;
 			reciprocal = false;
-		} else {
+		} 
+		else 
+		{
 			a = HALF_PI - a;
 			reciprocal = true;
 		}
 	}
 #else
 	a = HALF_PI - a;
-	if ( fabs( a ) >= ONEFOURTH_PI ) {
+	if ( std::abs( a ) >= ONEFOURTH_PI ) {
 		a = ( ( a < 0.0f ) ? -HALF_PI : HALF_PI ) - a;
 		reciprocal = false;
 	} else {
@@ -498,88 +501,104 @@ ID_INLINE float idMath::Tan16( float a ) {
 	}
 }
 
-ID_INLINE double idMath::Tan64( float a ) {
-	return tan( a );
+ID_INLINE double idMath::Tan64( float a ) 
+{
+	return std::tan( static_cast<double>( a ) );
 }
 
-ID_INLINE float idMath::ASin( float a ) {
-	if ( a <= -1.0f ) {
+ID_INLINE float idMath::ASin( float a ) 
+{
+	if ( a <= -1.0f ) 
 		return -HALF_PI;
-	}
-	if ( a >= 1.0f ) {
+	
+	if ( a >= 1.0f ) 
 		return HALF_PI;
-	}
-	return asinf( a );
+	
+	return std::asin( a );
 }
 
-ID_INLINE float idMath::ASin16( float a ) {
-	if ( FLOATSIGNBITSET( a ) ) {
-		if ( a <= -1.0f ) {
+ID_INLINE float idMath::ASin16( float a ) 
+{
+	if ( FLOATSIGNBITSET( a ) ) 
+	{
+		if ( a <= -1.0f ) 
 			return -HALF_PI;
-		}
-		a = fabs( a );
+		
+		a = std::abs( a );
 		return ( ( ( -0.0187293f * a + 0.0742610f ) * a - 0.2121144f ) * a + 1.5707288f ) * sqrt( 1.0f - a ) - HALF_PI;
-	} else {
-		if ( a >= 1.0f ) {
+	} 
+	else 
+	{
+		if ( a >= 1.0f ) 
 			return HALF_PI;
-		}
+		
 		return HALF_PI - ( ( ( -0.0187293f * a + 0.0742610f ) * a - 0.2121144f ) * a + 1.5707288f ) * sqrt( 1.0f - a );
 	}
 }
 
-ID_INLINE double idMath::ASin64( float a ) {
+ID_INLINE double idMath::ASin64( float a ) 
+{
 	if ( a <= -1.0f ) {
 		return -HALF_PI;
 	}
 	if ( a >= 1.0f ) {
 		return HALF_PI;
 	}
-	return asin( a );
+	return std::asin( static_cast<double>( a ) );
 }
 
-ID_INLINE float idMath::ACos( float a ) {
-	if ( a <= -1.0f ) {
+ID_INLINE float idMath::ACos( float a ) 
+{
+	if ( a <= -1.0f ) 
 		return PI;
-	}
-	if ( a >= 1.0f ) {
+
+	if ( a >= 1.0f )
 		return 0.0f;
-	}
-	return acosf( a );
+
+	return std::acos( a );
 }
 
-ID_INLINE float idMath::ACos16( float a ) {
-	if ( FLOATSIGNBITSET( a ) ) {
-		if ( a <= -1.0f ) {
+ID_INLINE float idMath::ACos16( float a ) 
+{
+	if ( FLOATSIGNBITSET( a ) ) 
+	{
+		if ( a <= -1.0f ) 
 			return PI;
-		}
-		a = fabs( a );
+		
+		a = std::abs( a );
 		return PI - ( ( ( -0.0187293f * a + 0.0742610f ) * a - 0.2121144f ) * a + 1.5707288f ) * sqrt( 1.0f - a );
-	} else {
-		if ( a >= 1.0f ) {
+	} 
+	else 
+	{
+		if ( a >= 1.0f ) 
 			return 0.0f;
-		}
+		
 		return ( ( ( -0.0187293f * a + 0.0742610f ) * a - 0.2121144f ) * a + 1.5707288f ) * sqrt( 1.0f - a );
 	}
 }
 
-ID_INLINE double idMath::ACos64( float a ) {
-	if ( a <= -1.0f ) {
+ID_INLINE double idMath::ACos64( float a ) 
+{
+	if ( a <= -1.0f ) 
 		return PI;
-	}
-	if ( a >= 1.0f ) {
+
+	if ( a >= 1.0f ) 
 		return 0.0f;
-	}
-	return acos( a );
+
+	return std::acos( static_cast<double>( a ) );
 }
 
-ID_INLINE float idMath::ATan( float a ) {
-	return atanf( a );
+ID_INLINE float idMath::ATan( float a ) 
+{
+	return std::atan( a );
 }
 
-ID_INLINE float idMath::ATan16( float a ) {
+ID_INLINE float idMath::ATan16( float a ) 
+{
 	float s;
 
-	if ( fabs( a ) > 1.0f ) {
+	if ( std::abs( a ) > 1.0f ) 
+	{
 		a = 1.0f / a;
 		s = a * a;
 		s = - ( ( ( ( ( ( ( ( ( 0.0028662257f * s - 0.0161657367f ) * s + 0.0429096138f ) * s - 0.0752896400f )
@@ -598,7 +617,7 @@ ID_INLINE float idMath::ATan16( float a ) {
 
 ID_INLINE double idMath::ATan64( float a ) 
 {
-	return std::atan( a );
+	return std::atan( static_cast<double>(a) );
 }
 
 ID_INLINE float idMath::ATan( float y, float x ) 
@@ -610,7 +629,8 @@ ID_INLINE float idMath::ATan16( float y, float x )
 {
 	float a, s;
 
-	if ( fabs( y ) > fabs( x ) ) {
+	if ( std::abs( y ) > std::abs( x ) ) 
+	{
 		a = x / y;
 		s = a * a;
 		s = - ( ( ( ( ( ( ( ( ( 0.0028662257f * s - 0.0161657367f ) * s + 0.0429096138f ) * s - 0.0752896400f )
@@ -793,15 +813,12 @@ ID_INLINE int idMath::BitReverse( int x )
 
 ID_INLINE int idMath::Abs( int x ) 
 {
-   int y = x >> 31;
-   return ( ( x ^ y ) - y );
+	return std::abs( x );
 }
 
 ID_INLINE float idMath::Fabs( float f ) 
 {
-	int tmp = *reinterpret_cast<int *>( &f );
-	tmp &= 0x7FFFFFFF;
-	return *reinterpret_cast<float *>( &tmp );
+	return std::abs( f );
 }
 
 ID_INLINE float idMath::Floor( float f ) 
@@ -821,72 +838,22 @@ ID_INLINE float idMath::Rint( float f )
 
 ID_INLINE int idMath::Ftoi( float f ) 
 {
-	return (int) f;
+	return static_cast<int>( f );
 }
 
 ID_INLINE int idMath::FtoiFast( float f ) 
 {
-#ifdef _WIN32
-	int i;
-	__asm fld		f
-	__asm fistp		i		// use default rouding mode (round nearest)
-	return i;
-#elif 0						// round chop (C/C++ standard)
-	int i, s, e, m, shift;
-	i = *reinterpret_cast<int *>(&f);
-	s = i >> IEEE_FLT_SIGN_BIT;
-	e = ( ( i >> IEEE_FLT_MANTISSA_BITS ) & ( ( 1 << IEEE_FLT_EXPONENT_BITS ) - 1 ) ) - IEEE_FLT_EXPONENT_BIAS;
-	m = ( i & ( ( 1 << IEEE_FLT_MANTISSA_BITS ) - 1 ) ) | ( 1 << IEEE_FLT_MANTISSA_BITS );
-	shift = e - IEEE_FLT_MANTISSA_BITS;
-	return ( ( ( ( m >> -shift ) | ( m << shift ) ) & ~( e >> 31 ) ) ^ s ) - s;
-//#elif defined( __i386__ )
-#elif 0
-	int i = 0;
-	__asm__ __volatile__ (
-						  "fld %1\n" \
-						  "fistp %0\n" \
-						  : "=m" (i) \
-						  : "m" (f) );
-	return i;
-#else
-	return (int) f;
-#endif
+	return static_cast<int>( f );
 }
 
 ID_INLINE unsigned long idMath::Ftol( float f ) 
 {
-	return (unsigned long) f;
+	return static_cast<unsigned long>( f );
 }
 
 ID_INLINE unsigned long idMath::FtolFast( float f ) 
 {
-#ifdef _WIN32
-	// FIXME: this overflows on 31bits still .. same as FtoiFast
-	unsigned long i;
-	__asm fld		f
-	__asm fistp		i		// use default rouding mode (round nearest)
-	return i;
-#elif 0						// round chop (C/C++ standard)
-	int i, s, e, m, shift;
-	i = *reinterpret_cast<int *>(&f);
-	s = i >> IEEE_FLT_SIGN_BIT;
-	e = ( ( i >> IEEE_FLT_MANTISSA_BITS ) & ( ( 1 << IEEE_FLT_EXPONENT_BITS ) - 1 ) ) - IEEE_FLT_EXPONENT_BIAS;
-	m = ( i & ( ( 1 << IEEE_FLT_MANTISSA_BITS ) - 1 ) ) | ( 1 << IEEE_FLT_MANTISSA_BITS );
-	shift = e - IEEE_FLT_MANTISSA_BITS;
-	return ( ( ( ( m >> -shift ) | ( m << shift ) ) & ~( e >> 31 ) ) ^ s ) - s;
-//#elif defined( __i386__ )
-#elif 0
-	// for some reason, on gcc I need to make sure i == 0 before performing a fistp
-	int i = 0;
-	__asm__ __volatile__ (
-						  "fld %1\n" \
-						  "fistp %0\n" \
-						  : "=m" (i) \
-						  : "m" (f) );
-	return i;
-#else
-	return (unsigned long) f;
-#endif
+	return static_cast<unsigned long>( f );
 }
 
 // BEATO Begin:
@@ -921,14 +888,16 @@ ID_INLINE signed short idMath::ClampShort( int i )
 //}
 // BEATO End
 
-ID_INLINE float idMath::AngleNormalize360( float angle ) {
+ID_INLINE float idMath::AngleNormalize360( float angle ) 
+{
 	if ( ( angle >= 360.0f ) || ( angle < 0.0f ) ) {
-		angle -= floor( angle / 360.0f ) * 360.0f;
+		angle -= std::floor( angle / 360.0f ) * 360.0f;
 	}
 	return angle;
 }
 
-ID_INLINE float idMath::AngleNormalize180( float angle ) {
+ID_INLINE float idMath::AngleNormalize180( float angle ) 
+{
 	angle = AngleNormalize360( angle );
 	if ( angle > 180.0f ) {
 		angle -= 360.0f;
@@ -936,11 +905,13 @@ ID_INLINE float idMath::AngleNormalize180( float angle ) {
 	return angle;
 }
 
-ID_INLINE float idMath::AngleDelta( float angle1, float angle2 ) {
+ID_INLINE float idMath::AngleDelta( float angle1, float angle2 ) 
+{
 	return AngleNormalize180( angle1 - angle2 );
 }
 
-ID_INLINE int idMath::FloatHash( const float *array, const int numFloats ) {
+ID_INLINE int idMath::FloatHash( const float *array, const int numFloats ) 
+{
 	int i, hash = 0;
 	const int *ptr;
 
@@ -950,5 +921,3 @@ ID_INLINE int idMath::FloatHash( const float *array, const int numFloats ) {
 	}
 	return hash;
 }
-
-#endif /* !__MATH_MATH_H__ */

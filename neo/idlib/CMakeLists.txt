@@ -130,7 +130,7 @@ SET( IDLIB_MATH_SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/math/Lcp.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/math/Lcp.h
 	${CMAKE_CURRENT_SOURCE_DIR}/math/Math.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/math/Math.h
+	${CMAKE_CURRENT_SOURCE_DIR}/math/Math.hpp
 	${CMAKE_CURRENT_SOURCE_DIR}/math/Matrix.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/math/Matrix.h
 	${CMAKE_CURRENT_SOURCE_DIR}/math/Ode.cpp
@@ -181,7 +181,6 @@ set( IDLIB_SYSTEM_SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/system/paths.h
 	${CMAKE_CURRENT_SOURCE_DIR}/system/Thread.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/system/Thread.hpp
-	${CMAKE_CURRENT_SOURCE_DIR}/system/intrinsics.h
 	)
 
 source_group("System" FILES ${IDLIB_SYSTEM_SOURCES} )
