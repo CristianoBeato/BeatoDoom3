@@ -29,6 +29,10 @@ If you have questions concerning this license or the applicable additional terms
 #ifndef __RENDERWORLD_H__
 #define __RENDERWORLD_H__
 
+#ifndef DrawText
+#undef DrawText
+#endif //!DrawText
+
 /*
 ===============================================================================
 
@@ -41,35 +45,35 @@ If you have questions concerning this license or the applicable additional terms
 #define	PROC_FILE_ID				"mapProcFile003"
 
 // shader parms
-const int SHADERPARM_RED			= 0;
-const int SHADERPARM_GREEN			= 1;
-const int SHADERPARM_BLUE			= 2;
-const int SHADERPARM_ALPHA			= 3;
-const int SHADERPARM_TIMESCALE		= 3;
-const int SHADERPARM_TIMEOFFSET		= 4;
-const int SHADERPARM_DIVERSITY		= 5;	// random between 0.0 and 1.0 for some effects (muzzle flashes, etc)
-const int SHADERPARM_MODE			= 7;	// for selecting which shader passes to enable
-const int SHADERPARM_TIME_OF_DEATH	= 7;	// for the monster skin-burn-away effect enable and time offset
+inline constexpr int SHADERPARM_RED					= 0;
+inline constexpr int SHADERPARM_GREEN				= 1;
+inline constexpr int SHADERPARM_BLUE				= 2;
+inline constexpr int SHADERPARM_ALPHA				= 3;
+inline constexpr int SHADERPARM_TIMESCALE			= 3;
+inline constexpr int SHADERPARM_TIMEOFFSET			= 4;
+inline constexpr int SHADERPARM_DIVERSITY			= 5;	// random between 0.0 and 1.0 for some effects (muzzle flashes, etc)
+inline constexpr int SHADERPARM_MODE				= 7;	// for selecting which shader passes to enable
+inline constexpr int SHADERPARM_TIME_OF_DEATH		= 7;	// for the monster skin-burn-away effect enable and time offset
 
 // model parms
-const int SHADERPARM_MD5_SKINSCALE	= 8;	// for scaling vertex offsets on md5 models (jack skellington effect)
+inline constexpr int SHADERPARM_MD5_SKINSCALE		= 8;	// for scaling vertex offsets on md5 models (jack skellington effect)
 
-const int SHADERPARM_MD3_FRAME		= 8;
-const int SHADERPARM_MD3_LASTFRAME	= 9;
-const int SHADERPARM_MD3_BACKLERP	= 10;
+inline constexpr int SHADERPARM_MD3_FRAME			= 8;
+inline constexpr int SHADERPARM_MD3_LASTFRAME		= 9;
+inline constexpr int SHADERPARM_MD3_BACKLERP		= 10;
 
-const int SHADERPARM_BEAM_END_X		= 8;	// for _beam models
-const int SHADERPARM_BEAM_END_Y		= 9;
-const int SHADERPARM_BEAM_END_Z		= 10;
-const int SHADERPARM_BEAM_WIDTH		= 11;
+inline constexpr int SHADERPARM_BEAM_END_X			= 8;	// for _beam models
+inline constexpr int SHADERPARM_BEAM_END_Y			= 9;
+inline constexpr int SHADERPARM_BEAM_END_Z			= 10;
+inline constexpr int SHADERPARM_BEAM_WIDTH			= 11;
 
-const int SHADERPARM_SPRITE_WIDTH		= 8;
-const int SHADERPARM_SPRITE_HEIGHT		= 9;
+inline constexpr int SHADERPARM_SPRITE_WIDTH		= 8;
+inline constexpr int SHADERPARM_SPRITE_HEIGHT		= 9;
 
-const int SHADERPARM_PARTICLE_STOPTIME = 8;	// don't spawn any more particles after this time
+inline constexpr int SHADERPARM_PARTICLE_STOPTIME 	= 8;	// don't spawn any more particles after this time
 
-
-typedef struct renderLight_s {
+typedef struct renderLight_s 
+{
 	idMat3					axis;				// rotation vectors, must be unit length
 	idVec3					origin;
 

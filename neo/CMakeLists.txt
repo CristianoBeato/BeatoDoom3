@@ -66,7 +66,7 @@ endif()
 find_package( ZLIB REQUIRED )
 find_package( OpenAL REQUIRED )
 find_package( SDL3 REQUIRED )
-find_package( JPEG REQUIRED )
+#find_package( JPEG REQUIRED )
 #find_package( OGG REQUIRED )
 #find_package( VORBIS REQUIRED )
 
