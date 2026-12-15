@@ -41,10 +41,11 @@ If you have questions concerning this license or the applicable additional terms
 ===============================================================================
 */
 
-class idBitMsg {
+class idBitMsg 
+{
 public:
-					idBitMsg();
-					~idBitMsg() {}
+					idBitMsg( void );
+					~idBitMsg( void ) {}
 
 	void			Init( byte *data, int length );
 	void			Init( const byte *data, int length );
