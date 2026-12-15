@@ -32,6 +32,7 @@ If you have questions concerning this license or the applicable additional terms
 #ifdef __cplusplus
 
 // non-portable system services
+#include "sys/sys_headers.hpp"
 #include "sys/sys_platform.h"
 #include "sys/sys_public.h"
 
