@@ -288,7 +288,7 @@ typedef enum : uint8_t
 } materialFlags_t;
 
 // contents flags, NOTE: make sure to keep the defines in doom_defs.script up to date with these!
-typedef enum : uint8_t
+typedef enum : uint32_t
 {
 	CONTENTS_SOLID				= BIT(0),	// an eye is never valid in a solid
 	CONTENTS_OPAQUE				= BIT(1),	// blocks visibility (for ai)
@@ -339,7 +339,7 @@ typedef enum : uint8_t
 } surfTypes_t;
 
 // surface flags
-typedef enum : uint8_t
+typedef enum : uint16_t
 {
 	SURF_TYPE_BIT0				= BIT(0),	// encodes the material type (metal, flesh, concrete, etc.)
 	SURF_TYPE_BIT1				= BIT(1),	// "
