@@ -80,9 +80,20 @@ class idFile;
 class idVec3;
 class idVec4;
 
-#ifndef BIT
-#define BIT( num )				( 1 << ( num ) )
-#endif
+#if 1
+// Versão genérica (padrão uint32_t, mas aceita uint64_t, uint16_t, etc.)
+template <typename T = uint32_t>
+constexpr T Bit(const uint32_t in_num ) noexcept
+{
+    static_assert(std::is_unsigned_v<T>, "Bit() requires an unsigned integer type.");
+    return static_cast<T>(T{1} << in_num );
+}
+#	define BIT( num ) Bit( num )		
+#else
+#	ifndef BIT
+#		define BIT( num )				( 1 << ( num ) )
+#	endif
+#endif // BIT
 
 #define	MAX_STRING_CHARS		2048		// max length of a string
 
