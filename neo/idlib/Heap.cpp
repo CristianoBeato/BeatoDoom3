@@ -29,6 +29,8 @@ If you have questions concerning this license or the applicable additional terms
 #include "precompiled.h"
 #pragma hdrstop
 
+#include <SDL3/SDL_stdinc.h>
+
 #ifndef USE_LIBC_MALLOC
 	#define USE_LIBC_MALLOC		0
 #endif
@@ -363,7 +365,7 @@ void *idHeap::Allocate16( const size_t bytes )
 	*((intptr_t *)(alignedPtr - sizeof(intptr_t))) = (intptr_t) ptr;
 	return (void *) alignedPtr;
 #else
-	return aligned_alloc( 16, bytes );
+	return SDL_aligned_alloc( 16, bytes );
 #endif
 }
 
@@ -378,7 +380,7 @@ void idHeap::Free16( void *p )
 	void *ptr = (void *) *((intptr_t *) (( (byte *) p ) - sizeof(intptr_t)));
 	free( ptr );
 #else 
-	free( p );
+	SDL_aligned_free( p );
 #endif	
 }
 
@@ -1172,7 +1174,7 @@ void *Mem_Alloc16( const size_t size )
 	assert( ( ((intptr_t)mem) & 15) == 0 );
 	return mem;
 #else
-	return aligned_alloc( 16, size );
+	return SDL_aligned_alloc( 16, size );
 #endif
 }
 
@@ -1199,7 +1201,7 @@ void Mem_Free16( void *ptr )
 	assert( ( ((intptr_t)ptr) & 15) == 0 );
  	mem_heap->Free16( ptr );
 #else
-	free( ptr );
+	SDL_aligned_free( ptr );
 #endif
 }
 
