@@ -45,7 +45,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #ifdef _DEBUG
 #define NODEFAULT	default: assert( 0 )
-#elif _WIN32
+#elif _MSVC_VER
 #define NODEFAULT	default: __assume( 0 )
 #else
 #define NODEFAULT
@@ -57,7 +57,8 @@ If you have questions concerning this license or the applicable additional terms
 idSIMD_Generic::GetName
 ============
 */
-const char * idSIMD_Generic::GetName( void ) const {
+const char * idSIMD_Generic::GetName( void ) const 
+{
 	return "generic code";
 }
 
@@ -357,7 +358,8 @@ void VPCALL idSIMD_Generic::Dot( float &dot, const float *src1, const float *src
 				s2 += src1[i+6] * src2[i+6];
 				s3 += src1[i+7] * src2[i+7];
 			}
-			switch( count - i ) {
+			switch( count - i ) 
+			{
 				NODEFAULT;
 				case 7: s0 += src1[i+6] * src2[i+6];
 				case 6: s1 += src1[i+5] * src2[i+5];
@@ -589,8 +591,9 @@ void VPCALL idSIMD_Generic::ClampMax( float *dst, const float *src, const float 
 idSIMD_Generic::Memcpy
 ================
 */
-void VPCALL idSIMD_Generic::Memcpy( void *dst, const void *src, const int count ) {
-	memcpy( dst, src, count );
+void VPCALL idSIMD_Generic::Memcpy( void *dst, const void *src, const int count ) 
+{
+	std::memcpy( dst, src, count );
 }
 
 /*
@@ -599,7 +602,7 @@ idSIMD_Generic::Memset
 ================
 */
 void VPCALL idSIMD_Generic::Memset( void *dst, const int val, const int count ) {
-	memset( dst, val, count );
+	std::memset( dst, val, count );
 }
 
 /*
@@ -607,8 +610,9 @@ void VPCALL idSIMD_Generic::Memset( void *dst, const int val, const int count ) 
 idSIMD_Generic::Zero16
 ============
 */
-void VPCALL idSIMD_Generic::Zero16( float *dst, const int count ) {
-	memset( dst, 0, count * sizeof( float ) );
+void VPCALL idSIMD_Generic::Zero16( float *dst, const int count ) 
+{
+	std::memset( dst, 0, count * sizeof( float ) );
 }
 
 /*
@@ -616,7 +620,8 @@ void VPCALL idSIMD_Generic::Zero16( float *dst, const int count ) {
 idSIMD_Generic::Negate16
 ============
 */
-void VPCALL idSIMD_Generic::Negate16( float *dst, const int count ) {
+void VPCALL idSIMD_Generic::Negate16( float *dst, const int count ) 
+{
 	unsigned int *ptr = reinterpret_cast<unsigned int *>(dst);
 #define OPER(X) ptr[(X)] ^= ( 1 << 31 )		// IEEE 32 bits float sign bit
 	UNROLL1(OPER)
@@ -2494,7 +2499,7 @@ void VPCALL idSIMD_Generic::DeriveTangents( idPlane *planes, idDrawVert *verts, 
 	int i;
 
 	bool *used = (bool *)_alloca16( numVerts * sizeof( used[0] ) );
-	memset( used, 0, numVerts * sizeof( used[0] ) );
+	std::memset( used, 0, numVerts * sizeof( used[0] ) );
 
 	idPlane *planesPtr = planes;
 	for ( i = 0; i < numIndexes; i += 3 ) {
@@ -2716,7 +2721,7 @@ idSIMD_Generic::CreateTextureSpaceLightVectors
 void VPCALL idSIMD_Generic::CreateTextureSpaceLightVectors( idVec3 *lightVectors, const idVec3 &lightOrigin, const idDrawVert *verts, const int numVerts, const int *indexes, const int numIndexes ) {
 
 	bool *used = (bool *)_alloca16( numVerts * sizeof( used[0] ) );
-	memset( used, 0, numVerts * sizeof( used[0] ) );
+	std::memset( used, 0, numVerts * sizeof( used[0] ) );
 
 	for ( int i = numIndexes - 1; i >= 0; i-- ) {
 		used[indexes[i]] = true;
@@ -2750,7 +2755,7 @@ idSIMD_Generic::CreateSpecularTextureCoords
 void VPCALL idSIMD_Generic::CreateSpecularTextureCoords( idVec4 *texCoords, const idVec3 &lightOrigin, const idVec3 &viewOrigin, const idDrawVert *verts, const int numVerts, const int *indexes, const int numIndexes ) {
 
 	bool *used = (bool *)_alloca16( numVerts * sizeof( used[0] ) );
-	memset( used, 0, numVerts * sizeof( used[0] ) );
+	std::memset( used, 0, numVerts * sizeof( used[0] ) );
 
 	for ( int i = numIndexes - 1; i >= 0; i-- ) {
 		used[indexes[i]] = true;

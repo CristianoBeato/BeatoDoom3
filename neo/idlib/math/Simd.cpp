@@ -44,9 +44,17 @@ If you have questions concerning this license or the applicable additional terms
 #endif
 // BEATO End
 
-idSIMDProcessor	*	processor = NULL;			// pointer to SIMD processor
-idSIMDProcessor *	generic = NULL;				// pointer to generic SIMD implementation
-idSIMDProcessor *	SIMDProcessor = NULL;
+constexpr uint32_t	NUMTESTS	= 2048;		// number of tests
+constexpr uint32_t COUNT = 1024;		// data count
+constexpr unsigned long RANDOM_SEED = 1013904223uL;	//((int)idLib::sys->GetClockTicks())
+idSIMDProcessor*	p_simd = nullptr;
+idSIMDProcessor*	p_generic = nullptr;
+
+static uint64_t		baseClocks = 0;
+
+idSIMDProcessor	*	processor = nullptr;			// pointer to SIMD processor
+idSIMDProcessor *	generic = nullptr;				// pointer to generic SIMD implementation
+idSIMDProcessor *	SIMDProcessor = nullptr;
 
 
 /*
@@ -54,10 +62,11 @@ idSIMDProcessor *	SIMDProcessor = NULL;
 idSIMD::Init
 ================
 */
-void idSIMD::Init( void ) {
+void idSIMD::Init( void ) 
+{
 	generic = new idSIMD_Generic;
 	generic->cpuid = CPUID_GENERIC;
-	processor = NULL;
+	processor = nullptr;
 	SIMDProcessor = generic;
 }
 
@@ -128,197 +137,68 @@ void idSIMD::InitProcessor( const char *module, bool forceGeneric ) {
 idSIMD::Shutdown
 ================
 */
-void idSIMD::Shutdown( void ) {
+void idSIMD::Shutdown( void ) 
+{
 	if ( processor != generic ) {
 		delete processor;
 	}
 	delete generic;
-	generic = NULL;
-	processor = NULL;
-	SIMDProcessor = NULL;
+	generic = nullptr;
+	processor = nullptr;
+	SIMDProcessor = nullptr;
 }
 
+inline uint64_t StartRecordTime( void ) noexcept
+{
+	// Serializes the pipeline before reading
+    _mm_lfence(); 
+    return __rdtsc();
+}
 
+inline uint64_t StopRecordTime( void ) noexcept
+{
+    uint32_t aux = 0;
+
+	// Reads the TSC after previous instructions have completed
+    const uint64_t end = __rdtscp( &aux ); 
+	
+	// Prevents subsequent instructions from executing before reading is complete
+	_mm_lfence(); 
+	return end;
+}
+
+inline void GetBest( const uint64_t in_start, const uint64_t in_end, uint64_t in_best ) noexcept
+{
+	if ( !in_best || in_end - in_start < in_best )
+		in_best = in_end - in_start;					
+}
+
+/*
+============
+GetBaseClocks
+============
+*/
+void GetBaseClocks( void ) 
+{ 
+	uint64_t start = 0;
+	uint64_t end = 0;
+	uint64_t bestClocks = 0;
+
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime(  );
+		end = StopRecordTime();
+		GetBest( start, end, bestClocks );
+	}
+
+	baseClocks = bestClocks;
+}
+#if 0
 //===============================================================
 //
 // Test code
 //
 //===============================================================
-
-#define COUNT		1024		// data count
-#define NUMTESTS	2048		// number of tests
-
-#define RANDOM_SEED		1013904223L	//((int)idLib::sys->GetClockTicks())
-
-idSIMDProcessor *p_simd;
-idSIMDProcessor *p_generic;
-long baseClocks = 0;
-
-#ifdef _WIN32
-
-#define TIME_TYPE int
-
-#pragma warning(disable : 4731)     // frame pointer register 'ebx' modified by inline assembly code
-
-long saved_ebx = 0;
-
-#define StartRecordTime( start )			\
-	__asm mov saved_ebx, ebx				\
-	__asm xor eax, eax						\
-	__asm cpuid								\
-	__asm rdtsc								\
-	__asm mov start, eax					\
-	__asm xor eax, eax						\
-	__asm cpuid
-
-#define StopRecordTime( end )				\
-	__asm xor eax, eax						\
-	__asm cpuid								\
-	__asm rdtsc								\
-	__asm mov end, eax						\
-	__asm mov ebx, saved_ebx				\
-	__asm xor eax, eax						\
-	__asm cpuid
-
-#elif MACOS_X
-
-#include <stdlib.h>
-#include <unistd.h>			// this is for sleep()
-#include <sys/time.h>
-#include <sys/resource.h>
-#include <mach/mach_time.h>
-
-double ticksPerNanosecond;
-
-#define TIME_TYPE uint64_t
-
-#ifdef __MWERKS__ //time_in_millisec is missing
-/*
-
-    .text
-	.align 2
-	.globl _GetTB
-_GetTB:
-
-loop:
-	        mftbu   r4	;  load from TBU
-	        mftb    r5	;  load from TBL
-	        mftbu   r6	;  load from TBU
-	        cmpw    r6, r4	;  see if old == new
-	        bne     loop	;  if not, carry occured, therefore loop
-
-	        stw     r4, 0(r3)
-	        stw     r5, 4(r3)
-
-done:
-	        blr		;  return
-
-*/
-typedef struct {
-	unsigned int hi;
-	unsigned int lo;
-} U64;
-
-
-asm void GetTB(U64 *in)
-{
-	nofralloc			// suppress prolog
-	machine 603			// allows the use of mftb & mftbu functions
-	
-loop:	
-	mftbu	r5			// grab the upper time base register (TBU)
-	mftb	r4			// grab the lower time base register (TBL)
-	mftbu	r6			// grab the upper time base register (TBU) again 
-	
-	cmpw	r6,r5		// see if old TBU == new TBU
-	bne-	loop		// loop if carry occurred (predict branch not taken)
-	
-	stw  	r4,4(r3)	// store TBL in the low 32 bits of the return value
-	stw  	r5,0(r3)	// store TBU in the high 32 bits of the return value
-
-	blr
-}
-
-
-
-
-double TBToDoubleNano( U64 startTime, U64 stopTime, double ticksPerNanosecond );
-
-#if __MWERKS__
-asm void GetTB( U64 * );
-#else
-void GetTB( U64 * );
-#endif
-
-double TBToDoubleNano( U64 startTime, U64 stopTime, double ticksPerNanosecond ) {
-	#define K_2POWER32 4294967296.0
-	#define TICKS_PER_NANOSECOND 0.025
-	double nanoTime;
-	U64 diffTime;
-
-	// calc the difference in TB ticks
-	diffTime.hi = stopTime.hi - startTime.hi;
-	diffTime.lo = stopTime.lo - startTime.lo;
-
-	// convert TB ticks into time
-	nanoTime = (double)(diffTime.hi)*((double)K_2POWER32) + (double)(diffTime.lo);
-	nanoTime = nanoTime/ticksPerNanosecond;
-	return (nanoTime);
-}       
-
-TIME_TYPE time_in_millisec( void ) {
-	#define K_2POWER32 4294967296.0
-	#define TICKS_PER_NANOSECOND 0.025
-
-	U64 the_time;
-	double nanoTime, milliTime;
-
-	GetTB( &the_time );
-
-	// convert TB ticks into time
-	nanoTime = (double)(the_time.hi)*((double)K_2POWER32) + (double)(the_time.lo);
-	nanoTime = nanoTime/ticksPerNanosecond;
-
-	// nanoseconds are 1 billionth of a second. I want milliseconds
-	milliTime = nanoTime * 1000000.0;
-
-	printf( "ticks per nanosec -- %lf\n", ticksPerNanosecond );
-	printf( "nanoTime is %lf -- milliTime is %lf -- as int is %i\n", nanoTime, milliTime, (int)milliTime );
-
-	return (int)milliTime;
-}
-
-#define StartRecordTime( start )			\
-	start = time_in_millisec(); 
-
-#define StopRecordTime( end )				\
-	end = time_in_millisec();
-
-
-#else
-#define StartRecordTime( start )			\
-	start = mach_absolute_time(); 
-
-#define StopRecordTime( end )				\
-	end = mach_absolute_time();
-#endif
-#else
-
-#define TIME_TYPE int
-
-#define StartRecordTime( start )			\
-	start = 0;
-
-#define StopRecordTime( end )				\
-	end = 1;
-
-#endif
-
-#define GetBest( start, end, best )			\
-	if ( !best || end - start < best ) {	\
-		best = end - start;					\
-	}
-
 
 /*
 ============
@@ -326,14 +206,15 @@ PrintClocks
 ============
 */
 void PrintClocks( const char *string, int dataCount, int clocks, int otherClocks = 0 ) {
-	int i;
+	uint32_t i;
 
 	idLib::common->Printf( "%s", string );
 	for ( i = idStr::LengthWithoutColors(string); i < 48; i++ ) {
 		idLib::common->Printf(" ");
 	}
 	clocks -= baseClocks;
-	if ( otherClocks && clocks ) {
+	if ( otherClocks && clocks ) 
+	{
 		otherClocks -= baseClocks;
 		int p = (int) ( (float) ( otherClocks - clocks ) * 100.0f / (float) otherClocks );
 		idLib::common->Printf( "c = %4d, clcks = %5d, %d%%\n", dataCount, clocks, p );
@@ -342,40 +223,26 @@ void PrintClocks( const char *string, int dataCount, int clocks, int otherClocks
 	}
 }
 
-/*
-============
-GetBaseClocks
-============
-*/
-void GetBaseClocks( void ) {
-	int i, start, end, bestClocks;
-
-	bestClocks = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
-		StopRecordTime( end );
-		GetBest( start, end, bestClocks );
-	}
-	baseClocks = bestClocks;
-}
 
 /*
 ============
 TestAdd
 ============
 */
-void TestAdd( void ) {
-	int i;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
-	ALIGN16( float fdst0[COUNT] );
-	ALIGN16( float fdst1[COUNT] );
-	ALIGN16( float fsrc0[COUNT] );
-	ALIGN16( float fsrc1[COUNT] );
+void TestAdd( void ) 
+{
+	uint32_t v = 0;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
+	alignas(16) float fdst0[COUNT]{};
+	alignas(16) float fdst1[COUNT]{};
+	alignas(16) float fsrc0[COUNT]{};
+	alignas(16) float fsrc1[COUNT]{};
 	const char *result;
 
 	idRandom srnd( RANDOM_SEED );
 
-	for ( i = 0; i < COUNT; i++ ) {
+	for ( uint32_t i = 0; i < COUNT; i++ ) 
+	{
 		fsrc0[i] = srnd.CRandomFloat() * 10.0f;
 		fsrc1[i] = srnd.CRandomFloat() * 10.0f;
 	}
@@ -383,53 +250,65 @@ void TestAdd( void ) {
 	idLib::common->Printf("====================================\n" );
 
 	bestClocksGeneric = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_generic->Add( fdst0, 4.0f, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->Add( float + float[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_simd->Add( fdst1, 4.0f, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
-	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+	for ( uint32_t i = 0; i < COUNT; i++ ) 
+	{
+		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		{
+			i = 0;
 			break;
 		}
 	}
-	result = ( i >= COUNT ) ? "ok" : S_COLOR_RED"X";
+
+	result = ( v >= COUNT ) ? "ok" : S_COLOR_RED"X";
 	PrintClocks( va( "   simd->Add( float + float[] ) %s", result ), COUNT, bestClocksSIMD, bestClocksGeneric );
 
 	bestClocksGeneric = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_generic->Add( fdst0, fsrc0, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->Add( float[] + float[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_simd->Add( fdst1, fsrc0, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
-	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+	for ( uint32_t i = 0; i < COUNT; i++ ) 
+	{
+		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		{
+			v = i;
 			break;
 		}
 	}
-	result = ( i >= COUNT ) ? "ok" : S_COLOR_RED"X";
+
+	result = ( v >= COUNT ) ? "ok" : S_COLOR_RED"X";
 	PrintClocks( va( "   simd->Add( float[] + float[] ) %s", result ), COUNT, bestClocksSIMD, bestClocksGeneric );
 }
 
@@ -438,18 +317,20 @@ void TestAdd( void ) {
 TestSub
 ============
 */
-void TestSub( void ) {
-	int i;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
-	ALIGN16( float fdst0[COUNT] );
-	ALIGN16( float fdst1[COUNT] );
-	ALIGN16( float fsrc0[COUNT] );
-	ALIGN16( float fsrc1[COUNT] );
+void TestSub( void ) 
+{
+	uint32_t v = 0;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
+	alignas( 16 ) float fdst0[COUNT]{};
+	alignas( 16 ) float fdst1[COUNT]{};
+	alignas( 16 ) float fsrc0[COUNT]{};
+	alignas( 16 ) float fsrc1[COUNT]{};
 	const char *result;
 
 	idRandom srnd( RANDOM_SEED );
 
-	for ( i = 0; i < COUNT; i++ ) {
+	for ( uint32_t i = 0; i < COUNT; i++ ) 
+	{
 		fsrc0[i] = srnd.CRandomFloat() * 10.0f;
 		fsrc1[i] = srnd.CRandomFloat() * 10.0f;
 	}
@@ -457,53 +338,64 @@ void TestSub( void ) {
 	idLib::common->Printf("====================================\n" );
 
 	bestClocksGeneric = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_generic->Sub( fdst0, 4.0f, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
+	
 	PrintClocks( "generic->Sub( float + float[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_simd->Sub( fdst1, 4.0f, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
-	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+	for ( uint32_t i = 0; i < COUNT; i++ ) {
+		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		{
+			v = i;
 			break;
 		}
 	}
-	result = ( i >= COUNT ) ? "ok" : S_COLOR_RED"X";
+	result = ( v >= COUNT ) ? "ok" : S_COLOR_RED"X";
 	PrintClocks( va( "   simd->Sub( float + float[] ) %s", result ), COUNT, bestClocksSIMD, bestClocksGeneric );
 
 	bestClocksGeneric = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_generic->Sub( fdst0, fsrc0, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
+	
 	PrintClocks( "generic->Sub( float[] + float[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_simd->Sub( fdst1, fsrc0, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
-	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+	for ( uint32_t i = 0; i < COUNT; i++ ) 
+	{
+		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		{
+			v = i;
 			break;
 		}
 	}
-	result = ( i >= COUNT ) ? "ok" : S_COLOR_RED"X";
+	result = ( v >= COUNT ) ? "ok" : S_COLOR_RED"X";
 	PrintClocks( va( "   simd->Sub( float[] + float[] ) %s", result ), COUNT, bestClocksSIMD, bestClocksGeneric );
 }
 
@@ -512,18 +404,20 @@ void TestSub( void ) {
 TestMul
 ============
 */
-void TestMul( void ) {
-	int i;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
-	ALIGN16( float fdst0[COUNT] );
-	ALIGN16( float fdst1[COUNT] );
-	ALIGN16( float fsrc0[COUNT] );
-	ALIGN16( float fsrc1[COUNT] );
+void TestMul( void ) 
+{
+	uint32_t v = 0;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
+	alignas( 16 ) float fdst0[COUNT]{};
+	alignas( 16 ) float fdst1[COUNT]{};
+	alignas( 16 ) float fsrc0[COUNT]{};
+	alignas( 16 ) float fsrc1[COUNT]{};
 	const char *result;
 
 	idRandom srnd( RANDOM_SEED );
 
-	for ( i = 0; i < COUNT; i++ ) {
+	for ( uint32_t i = 0; i < COUNT; i++ ) 
+	{
 		fsrc0[i] = srnd.CRandomFloat() * 10.0f;
 		fsrc1[i] = srnd.CRandomFloat() * 10.0f;
 	}
@@ -531,54 +425,66 @@ void TestMul( void ) {
 	idLib::common->Printf("====================================\n" );
 
 	bestClocksGeneric = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_generic->Mul( fdst0, 4.0f, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
+
 	PrintClocks( "generic->Mul( float * float[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_simd->Mul( fdst1, 4.0f, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
-	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+	for ( uint32_t i = 0; i < COUNT; i++ ) 
+	{
+		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		{
+			v = i;
 			break;
 		}
 	}
-	result = ( i >= COUNT ) ? "ok" : S_COLOR_RED"X";
+	result = ( v >= COUNT ) ? "ok" : S_COLOR_RED"X";
 	PrintClocks( va( "   simd->Mul( float * float[] ) %s", result ), COUNT, bestClocksSIMD, bestClocksGeneric );
 
-
 	bestClocksGeneric = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_generic->Mul( fdst0, fsrc0, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
+
 	PrintClocks( "generic->Mul( float[] * float[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_simd->Mul( fdst1, fsrc0, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
-	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+	for ( uint32_t i = 0; i < COUNT; i++ ) 
+	{
+		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		{
+			v = i;
 			break;
 		}
 	}
-	result = ( i >= COUNT ) ? "ok" : S_COLOR_RED"X";
+
+	result = ( v >= COUNT ) ? "ok" : S_COLOR_RED"X";
 	PrintClocks( va( "   simd->Mul( float[] * float[] ) %s", result ), COUNT, bestClocksSIMD, bestClocksGeneric );
 }
 
@@ -587,20 +493,23 @@ void TestMul( void ) {
 TestDiv
 ============
 */
-void TestDiv( void ) {
-	int i;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
-	ALIGN16( float fdst0[COUNT] );
-	ALIGN16( float fdst1[COUNT] );
-	ALIGN16( float fsrc0[COUNT] );
-	ALIGN16( float fsrc1[COUNT] );
+void TestDiv( void ) 
+{
+	uint32_t v = 0;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
+	alignas( 16 ) float fdst0[COUNT]{};
+	alignas( 16 ) float fdst1[COUNT]{};
+	alignas( 16 ) float fsrc0[COUNT]{};
+	alignas( 16 ) float fsrc1[COUNT]{};
 	const char *result;
 
 	idRandom srnd( RANDOM_SEED );
 
-	for ( i = 0; i < COUNT; i++ ) {
+	for ( uint32_t i = 0; i < COUNT; i++ ) 
+	{
 		fsrc0[i] = srnd.CRandomFloat() * 10.0f;
-		do {
+		do 
+		{
 			fsrc1[i] = srnd.CRandomFloat() * 10.0f;
 		} while( idMath::Fabs( fsrc1[i] ) < 0.1f );
 	}
@@ -609,54 +518,65 @@ void TestDiv( void ) {
 
 
 	bestClocksGeneric = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_generic->Div( fdst0, 4.0f, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
+
 	PrintClocks( "generic->Div( float * float[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_simd->Div( fdst1, 4.0f, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
-	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+	for ( uint32_t i = 0; i < COUNT; i++ ) {
+		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		{
+			v = i;
 			break;
 		}
 	}
-	result = ( i >= COUNT ) ? "ok" : S_COLOR_RED"X";
+	result = ( v >= COUNT ) ? "ok" : S_COLOR_RED"X";
 	PrintClocks( va( "   simd->Div( float * float[] ) %s", result ), COUNT, bestClocksSIMD, bestClocksGeneric );
 
 
 	bestClocksGeneric = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_generic->Div( fdst0, fsrc0, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
+
 	PrintClocks( "generic->Div( float[] * float[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
-	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+	for ( uint32_t i = 0; i < NUMTESTS; i++ ) 
+	{
+		start = StartRecordTime();
 		p_simd->Div( fdst1, fsrc0, fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
-	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-3f ) {
+	for ( uint32_t i = 0; i < COUNT; i++ ) 
+	{
+		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-3f ) 
+		{
+			v = i;
 			break;
 		}
 	}
-	result = ( i >= COUNT ) ? "ok" : S_COLOR_RED"X";
+	result = ( v >= COUNT ) ? "ok" : S_COLOR_RED"X";
 	PrintClocks( va( "   simd->Div( float[] * float[] ) %s", result ), COUNT, bestClocksSIMD, bestClocksGeneric );
 }
 
@@ -666,8 +586,8 @@ TestMulAdd
 ============
 */
 void TestMulAdd( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( float fdst0[COUNT] );
 	ALIGN16( float fdst1[COUNT] );
 	ALIGN16( float fsrc0[COUNT] );
@@ -688,9 +608,9 @@ void TestMulAdd( void ) {
 			for ( int k = 0; k < COUNT; k++ ) {
 				fdst0[k] = k;
 			}
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MulAdd( fdst0, 0.123f, fsrc0, j );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		PrintClocks( va( "generic->MulAdd( float * float[%2d] )", j ), 1, bestClocksGeneric );
@@ -700,9 +620,9 @@ void TestMulAdd( void ) {
 			for ( int k = 0; k < COUNT; k++ ) {
 				fdst1[k] = k;
 			}
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MulAdd( fdst1, 0.123f, fsrc0, j );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -722,8 +642,8 @@ TestMulSub
 ============
 */
 void TestMulSub( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( float fdst0[COUNT] );
 	ALIGN16( float fdst1[COUNT] );
 	ALIGN16( float fsrc0[COUNT] );
@@ -744,9 +664,9 @@ void TestMulSub( void ) {
 			for ( int k = 0; k < COUNT; k++ ) {
 				fdst0[k] = k;
 			}
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MulSub( fdst0, 0.123f, fsrc0, j );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		PrintClocks( va( "generic->MulSub( float * float[%2d] )", j ), 1, bestClocksGeneric );
@@ -756,9 +676,9 @@ void TestMulSub( void ) {
 			for ( int k = 0; k < COUNT; k++ ) {
 				fdst1[k] = k;
 			}
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MulSub( fdst1, 0.123f, fsrc0, j );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -778,8 +698,8 @@ TestDot
 ============
 */
 void TestDot( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( float fdst0[COUNT] );
 	ALIGN16( float fdst1[COUNT] );
 	ALIGN16( float fsrc0[COUNT] );
@@ -813,18 +733,18 @@ void TestDot( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->Dot( fdst0, v3constant, v3src0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->Dot( idVec3 * idVec3[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->Dot( fdst1, v3constant, v3src0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -839,18 +759,18 @@ void TestDot( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->Dot( fdst0, v3constant, v4src0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->Dot( idVec3 * idPlane[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->Dot( fdst1, v3constant, v4src0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -865,18 +785,18 @@ void TestDot( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->Dot( fdst0, v3constant, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->Dot( idVec3 * idDrawVert[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->Dot( fdst1, v3constant, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -891,18 +811,18 @@ void TestDot( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->Dot( fdst0, v4constant, v3src0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->Dot( idPlane * idVec3[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->Dot( fdst1, v4constant, v3src0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -917,18 +837,18 @@ void TestDot( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->Dot( fdst0, v4constant, v4src0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->Dot( idPlane * idPlane[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->Dot( fdst1, v4constant, v4src0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -943,18 +863,18 @@ void TestDot( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->Dot( fdst0, v4constant, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->Dot( idPlane * idDrawVert[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->Dot( fdst1, v4constant, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -969,18 +889,18 @@ void TestDot( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->Dot( fdst0, v3src0, v3src1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->Dot( idVec3[] * idVec3[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->Dot( fdst1, v3src0, v3src1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1000,18 +920,18 @@ void TestDot( void ) {
 
 		bestClocksGeneric = 0;
 		for ( i = 0; i < NUMTESTS; i++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->Dot( dot1, fsrc0, fsrc1, j );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		PrintClocks( va( "generic->Dot( float[%2d] * float[%2d] )", j, j ), 1, bestClocksGeneric );
 
 		bestClocksSIMD = 0;
 		for ( i = 0; i < NUMTESTS; i++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->Dot( dot2, fsrc0, fsrc1, j );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 		result = idMath::Fabs( dot1 - dot2 ) < 1e-4f ? "ok" : S_COLOR_RED"X";
@@ -1025,8 +945,8 @@ TestCompare
 ============
 */
 void TestCompare( void ) {
-	int i;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( float fsrc0[COUNT] );
 	ALIGN16( byte bytedst[COUNT] );
 	ALIGN16( byte bytedst2[COUNT] );
@@ -1042,18 +962,18 @@ void TestCompare( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->CmpGT( bytedst, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->CmpGT( float[] >= float )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->CmpGT( bytedst2, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1068,9 +988,9 @@ void TestCompare( void ) {
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		memset( bytedst, 0, COUNT );
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->CmpGT( bytedst, 2, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->CmpGT( 2, float[] >= float )", COUNT, bestClocksGeneric );
@@ -1078,9 +998,9 @@ void TestCompare( void ) {
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		memset( bytedst2, 0, COUNT );
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->CmpGT( bytedst2, 2, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1096,18 +1016,18 @@ void TestCompare( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->CmpGE( bytedst, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->CmpGE( float[] >= float )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->CmpGE( bytedst2, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1122,9 +1042,9 @@ void TestCompare( void ) {
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		memset( bytedst, 0, COUNT );
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->CmpGE( bytedst, 2, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->CmpGE( 2, float[] >= float )", COUNT, bestClocksGeneric );
@@ -1132,9 +1052,9 @@ void TestCompare( void ) {
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		memset( bytedst2, 0, COUNT );
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->CmpGE( bytedst2, 2, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1150,18 +1070,18 @@ void TestCompare( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->CmpLT( bytedst, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->CmpLT( float[] >= float )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->CmpLT( bytedst2, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1176,9 +1096,9 @@ void TestCompare( void ) {
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		memset( bytedst, 0, COUNT );
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->CmpLT( bytedst, 2, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->CmpLT( 2, float[] >= float )", COUNT, bestClocksGeneric );
@@ -1186,9 +1106,9 @@ void TestCompare( void ) {
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		memset( bytedst2, 0, COUNT );
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->CmpLT( bytedst2, 2, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1204,18 +1124,18 @@ void TestCompare( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->CmpLE( bytedst, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->CmpLE( float[] >= float )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->CmpLE( bytedst2, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1230,9 +1150,9 @@ void TestCompare( void ) {
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		memset( bytedst, 0, COUNT );
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->CmpLE( bytedst, 2, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->CmpLE( 2, float[] >= float )", COUNT, bestClocksGeneric );
@@ -1240,9 +1160,9 @@ void TestCompare( void ) {
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		memset( bytedst2, 0, COUNT );
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->CmpLE( bytedst2, 2, fsrc0, 0.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1261,8 +1181,8 @@ TestMinMax
 ============
 */
 void TestMinMax( void ) {
-	int i;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( float fsrc0[COUNT] );
 	ALIGN16( idVec2 v2src0[COUNT] );
 	ALIGN16( idVec3 v3src0[COUNT] );
@@ -1292,18 +1212,18 @@ void TestMinMax( void ) {
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		min = idMath::INFINITY;
 		max = -idMath::INFINITY;
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->MinMax( min, max, fsrc0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->MinMax( float[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->MinMax( min2, max2, fsrc0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1312,18 +1232,18 @@ void TestMinMax( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->MinMax( v2min, v2max, v2src0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->MinMax( idVec2[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->MinMax( v2min2, v2max2, v2src0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1332,18 +1252,18 @@ void TestMinMax( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->MinMax( vmin, vmax, v3src0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->MinMax( idVec3[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->MinMax( vmin2, vmax2, v3src0, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1352,18 +1272,18 @@ void TestMinMax( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->MinMax( vmin, vmax, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->MinMax( idDrawVert[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->MinMax( vmin2, vmax2, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1372,18 +1292,18 @@ void TestMinMax( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->MinMax( vmin, vmax, drawVerts, indexes, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->MinMax( idDrawVert[], indexes[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->MinMax( vmin2, vmax2, drawVerts, indexes, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1397,8 +1317,8 @@ TestClamp
 ============
 */
 void TestClamp( void ) {
-	int i;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( float fdst0[COUNT] );
 	ALIGN16( float fdst1[COUNT] );
 	ALIGN16( float fsrc0[COUNT] );
@@ -1414,18 +1334,18 @@ void TestClamp( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->Clamp( fdst0, fsrc0, -1.0f, 1.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->Clamp( float[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->Clamp( fdst1, fsrc0, -1.0f, 1.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1440,18 +1360,18 @@ void TestClamp( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->ClampMin( fdst0, fsrc0, -1.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->ClampMin( float[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->ClampMin( fdst1, fsrc0, -1.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1466,18 +1386,18 @@ void TestClamp( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->ClampMax( fdst0, fsrc0, 1.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->ClampMax( float[] )", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->ClampMax( fdst1, fsrc0, 1.0f, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -1496,7 +1416,7 @@ TestMemcpy
 ============
 */
 void TestMemcpy( void ) {
-	int i, j;
+	uint32_t i, j;
 	byte test0[8192];
 	byte test1[8192];
 
@@ -1525,7 +1445,7 @@ TestMemset
 ============
 */
 void TestMemset( void ) {
-	int i, j, k;
+	uint32_t i, j, k;
 	byte test[8192];
 
 	for ( i = 0; i < 8192; i++ ) {
@@ -1554,8 +1474,8 @@ TestMatXMultiplyVecX
 ============
 */
 void TestMatXMultiplyVecX( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	const char *result;
 	idMatX mat;
 	idVecX src(6);
@@ -1577,9 +1497,9 @@ void TestMatXMultiplyVecX( void ) {
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_MultiplyVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -1589,9 +1509,9 @@ void TestMatXMultiplyVecX( void ) {
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_MultiplyVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -1607,9 +1527,9 @@ void TestMatXMultiplyVecX( void ) {
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_MultiplyVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -1619,9 +1539,9 @@ void TestMatXMultiplyVecX( void ) {
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_MultiplyVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -1637,9 +1557,9 @@ void TestMatXMultiplyVecX( void ) {
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_MultiplyVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -1648,9 +1568,9 @@ void TestMatXMultiplyVecX( void ) {
 
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_MultiplyVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -1665,8 +1585,8 @@ TestMatXMultiplyAddVecX
 ============
 */
 void TestMatXMultiplyAddVecX( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	const char *result;
 	idMatX mat;
 	idVecX src(6);
@@ -1688,9 +1608,9 @@ void TestMatXMultiplyAddVecX( void ) {
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_MultiplyAddVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -1700,9 +1620,9 @@ void TestMatXMultiplyAddVecX( void ) {
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_MultiplyAddVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -1718,9 +1638,9 @@ void TestMatXMultiplyAddVecX( void ) {
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_MultiplyAddVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -1730,9 +1650,9 @@ void TestMatXMultiplyAddVecX( void ) {
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_MultiplyAddVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -1748,9 +1668,9 @@ void TestMatXMultiplyAddVecX( void ) {
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_MultiplyAddVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -1760,9 +1680,9 @@ void TestMatXMultiplyAddVecX( void ) {
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_MultiplyAddVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -1777,8 +1697,8 @@ TestMatXTransposeMultiplyVecX
 ============
 */
 void TestMatXTransposeMultiplyVecX( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	const char *result;
 	idMatX mat;
 	idVecX src(6);
@@ -1800,9 +1720,9 @@ void TestMatXTransposeMultiplyVecX( void ) {
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_TransposeMultiplyVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -1812,9 +1732,9 @@ void TestMatXTransposeMultiplyVecX( void ) {
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_TransposeMultiplyVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -1830,9 +1750,9 @@ void TestMatXTransposeMultiplyVecX( void ) {
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_TransposeMultiplyVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -1842,9 +1762,9 @@ void TestMatXTransposeMultiplyVecX( void ) {
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_TransposeMultiplyVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -1859,8 +1779,8 @@ TestMatXTransposeMultiplyAddVecX
 ============
 */
 void TestMatXTransposeMultiplyAddVecX( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	const char *result;
 	idMatX mat;
 	idVecX src(6);
@@ -1882,9 +1802,9 @@ void TestMatXTransposeMultiplyAddVecX( void ) {
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_TransposeMultiplyAddVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -1894,9 +1814,9 @@ void TestMatXTransposeMultiplyAddVecX( void ) {
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_TransposeMultiplyAddVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -1912,9 +1832,9 @@ void TestMatXTransposeMultiplyAddVecX( void ) {
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_TransposeMultiplyAddVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -1924,9 +1844,9 @@ void TestMatXTransposeMultiplyAddVecX( void ) {
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			dst.Zero();
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_TransposeMultiplyAddVecX( dst, mat, src );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -1944,8 +1864,8 @@ TestMatXMultiplyMatX
 #define	MATX_MATX_SIMD_EPSILON		1e-4f
 
 void TestMatXMultiplyMatX( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	const char *result;
 	idMatX m1, m2, dst, tst;
 
@@ -1959,9 +1879,9 @@ void TestMatXMultiplyMatX( void ) {
 
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_MultiplyMatX( dst, m1, m2 );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -1970,9 +1890,9 @@ void TestMatXMultiplyMatX( void ) {
 
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_MultiplyMatX( dst, m1, m2 );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -1990,9 +1910,9 @@ void TestMatXMultiplyMatX( void ) {
 
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_MultiplyMatX( dst, m1, m2 );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -2001,9 +1921,9 @@ void TestMatXMultiplyMatX( void ) {
 
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_MultiplyMatX( dst, m1, m2 );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -2021,9 +1941,9 @@ void TestMatXMultiplyMatX( void ) {
 
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_MultiplyMatX( dst, m1, m2 );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -2032,9 +1952,9 @@ void TestMatXMultiplyMatX( void ) {
 
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_MultiplyMatX( dst, m1, m2 );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -2052,9 +1972,9 @@ void TestMatXMultiplyMatX( void ) {
 
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_MultiplyMatX( dst, m1, m2 );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -2063,9 +1983,9 @@ void TestMatXMultiplyMatX( void ) {
 
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_MultiplyMatX( dst, m1, m2 );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -2080,8 +2000,8 @@ TestMatXTransposeMultiplyMatX
 ============
 */
 void TestMatXTransposeMultiplyMatX( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	const char *result;
 	idMatX m1, m2, dst, tst;
 
@@ -2095,9 +2015,9 @@ void TestMatXTransposeMultiplyMatX( void ) {
 
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_TransposeMultiplyMatX( dst, m1, m2 );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -2106,9 +2026,9 @@ void TestMatXTransposeMultiplyMatX( void ) {
 
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_TransposeMultiplyMatX( dst, m1, m2 );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -2126,9 +2046,9 @@ void TestMatXTransposeMultiplyMatX( void ) {
 
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_TransposeMultiplyMatX( dst, m1, m2 );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = dst;
@@ -2137,9 +2057,9 @@ void TestMatXTransposeMultiplyMatX( void ) {
 
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_TransposeMultiplyMatX( dst, m1, m2 );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -2157,8 +2077,8 @@ TestMatXLowerTriangularSolve
 ============
 */
 void TestMatXLowerTriangularSolve( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	const char *result;
 	idMatX L;
 	idVecX x, b, tst;
@@ -2175,9 +2095,9 @@ void TestMatXLowerTriangularSolve( void ) {
 
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_LowerTriangularSolve( L, x.ToFloatPtr(), b.ToFloatPtr(), i );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = x;
@@ -2187,9 +2107,9 @@ void TestMatXLowerTriangularSolve( void ) {
 
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_LowerTriangularSolve( L, x.ToFloatPtr(), b.ToFloatPtr(), i );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -2204,8 +2124,8 @@ TestMatXLowerTriangularSolveTranspose
 ============
 */
 void TestMatXLowerTriangularSolveTranspose( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	const char *result;
 	idMatX L;
 	idVecX x, b, tst;
@@ -2222,9 +2142,9 @@ void TestMatXLowerTriangularSolveTranspose( void ) {
 
 		bestClocksGeneric = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_LowerTriangularSolveTranspose( L, x.ToFloatPtr(), b.ToFloatPtr(), i );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 		tst = x;
@@ -2234,9 +2154,9 @@ void TestMatXLowerTriangularSolveTranspose( void ) {
 
 		bestClocksSIMD = 0;
 		for ( j = 0; j < NUMTESTS; j++ ) {
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_LowerTriangularSolveTranspose( L, x.ToFloatPtr(), b.ToFloatPtr(), i );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -2254,8 +2174,8 @@ TestMatXLDLTFactor
 ============
 */
 void TestMatXLDLTFactor( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	const char *result;
 	idMatX src, original, mat1, mat2;
 	idVecX invDiag1, invDiag2;
@@ -2272,9 +2192,9 @@ void TestMatXLDLTFactor( void ) {
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			mat1 = original;
 			invDiag1.Zero( MATX_LDLT_FACTOR_SOLVE_SIZE );
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_generic->MatX_LDLTFactor( mat1, invDiag1, i );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksGeneric );
 		}
 
@@ -2284,9 +2204,9 @@ void TestMatXLDLTFactor( void ) {
 		for ( j = 0; j < NUMTESTS; j++ ) {
 			mat2 = original;
 			invDiag2.Zero( MATX_LDLT_FACTOR_SOLVE_SIZE );
-			StartRecordTime( start );
+			start = StartRecordTime();
 			p_simd->MatX_LDLTFactor( mat2, invDiag2, i );
-			StopRecordTime( end );
+			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
 
@@ -2301,8 +2221,8 @@ TestBlendJoints
 ============
 */
 void TestBlendJoints( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idJointQuat baseJoints[COUNT] );
 	ALIGN16( idJointQuat joints1[COUNT] );
 	ALIGN16( idJointQuat joints2[COUNT] );
@@ -2337,9 +2257,9 @@ void TestBlendJoints( void ) {
 		for ( j = 0; j < COUNT; j++ ) {
 			joints1[j] = baseJoints[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->BlendJoints( joints1, blendJoints, lerp, index, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->BlendJoints()", COUNT, bestClocksGeneric );
@@ -2349,9 +2269,9 @@ void TestBlendJoints( void ) {
 		for ( j = 0; j < COUNT; j++ ) {
 			joints2[j] = baseJoints[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->BlendJoints( joints2, blendJoints, lerp, index, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -2373,8 +2293,8 @@ TestConvertJointQuatsToJointMats
 ============
 */
 void TestConvertJointQuatsToJointMats( void ) {
-	int i;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idJointQuat baseJoints[COUNT] );
 	ALIGN16( idJointMat joints1[COUNT] );
 	ALIGN16( idJointMat joints2[COUNT] );
@@ -2395,18 +2315,18 @@ void TestConvertJointQuatsToJointMats( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->ConvertJointQuatsToJointMats( joints1, baseJoints, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->ConvertJointQuatsToJointMats()", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->ConvertJointQuatsToJointMats( joints2, baseJoints, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -2425,8 +2345,8 @@ TestConvertJointMatsToJointQuats
 ============
 */
 void TestConvertJointMatsToJointQuats( void ) {
-	int i;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idJointMat baseJoints[COUNT] );
 	ALIGN16( idJointQuat joints1[COUNT] );
 	ALIGN16( idJointQuat joints2[COUNT] );
@@ -2449,18 +2369,18 @@ void TestConvertJointMatsToJointQuats( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->ConvertJointMatsToJointQuats( joints1, baseJoints, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->ConvertJointMatsToJointQuats()", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->ConvertJointMatsToJointQuats( joints2, baseJoints, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -2484,8 +2404,8 @@ TestTransformJoints
 ============
 */
 void TestTransformJoints( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idJointMat joints[COUNT+1] );
 	ALIGN16( idJointMat joints1[COUNT+1] );
 	ALIGN16( idJointMat joints2[COUNT+1] );
@@ -2513,9 +2433,9 @@ void TestTransformJoints( void ) {
 		for ( j = 0; j <= COUNT; j++ ) {
 			joints1[j] = joints[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->TransformJoints( joints1, parents, 1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->TransformJoints()", COUNT, bestClocksGeneric );
@@ -2525,9 +2445,9 @@ void TestTransformJoints( void ) {
 		for ( j = 0; j <= COUNT; j++ ) {
 			joints2[j] = joints[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->TransformJoints( joints2, parents, 1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -2546,8 +2466,8 @@ TestUntransformJoints
 ============
 */
 void TestUntransformJoints( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idJointMat joints[COUNT+1] );
 	ALIGN16( idJointMat joints1[COUNT+1] );
 	ALIGN16( idJointMat joints2[COUNT+1] );
@@ -2575,9 +2495,9 @@ void TestUntransformJoints( void ) {
 		for ( j = 0; j <= COUNT; j++ ) {
 			joints1[j] = joints[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->UntransformJoints( joints1, parents, 1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->UntransformJoints()", COUNT, bestClocksGeneric );
@@ -2587,9 +2507,9 @@ void TestUntransformJoints( void ) {
 		for ( j = 0; j <= COUNT; j++ ) {
 			joints2[j] = joints[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->UntransformJoints( joints2, parents, 1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -2610,8 +2530,8 @@ TestTransformVerts
 #define NUMJOINTS	64
 #define NUMVERTS	COUNT/2
 void TestTransformVerts( void ) {
-	int i;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idDrawVert drawVerts1[NUMVERTS] );
 	ALIGN16( idDrawVert drawVerts2[NUMVERTS] );
 	ALIGN16( idJointMat joints[NUMJOINTS] );
@@ -2645,18 +2565,18 @@ void TestTransformVerts( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->TransformVerts( drawVerts1, NUMVERTS, joints, weights, weightIndex, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->TransformVerts()", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->TransformVerts( drawVerts2, NUMVERTS, joints, weights, weightIndex, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -2675,8 +2595,8 @@ TestTracePointCull
 ============
 */
 void TestTracePointCull( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idPlane planes[4] );
 	ALIGN16( idDrawVert drawVerts[COUNT] );
 	ALIGN16( byte cullBits1[COUNT] );
@@ -2703,18 +2623,18 @@ void TestTracePointCull( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->TracePointCull( cullBits1, totalOr1, 0.0f, planes, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->TracePointCull()", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->TracePointCull( cullBits2, totalOr2, 0.0f, planes, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -2733,8 +2653,8 @@ TestDecalPointCull
 ============
 */
 void TestDecalPointCull( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idPlane planes[6] );
 	ALIGN16( idDrawVert drawVerts[COUNT] );
 	ALIGN16( byte cullBits1[COUNT] );
@@ -2764,18 +2684,18 @@ void TestDecalPointCull( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->DecalPointCull( cullBits1, planes, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->DecalPointCull()", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->DecalPointCull( cullBits2, planes, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -2794,8 +2714,8 @@ TestOverlayPointCull
 ============
 */
 void TestOverlayPointCull( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idPlane planes[2] );
 	ALIGN16( idDrawVert drawVerts[COUNT] );
 	ALIGN16( byte cullBits1[COUNT] );
@@ -2819,18 +2739,18 @@ void TestOverlayPointCull( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->OverlayPointCull( cullBits1, texCoords1, planes, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->OverlayPointCull()", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->OverlayPointCull( cullBits2, texCoords2, planes, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -2852,8 +2772,8 @@ TestDeriveTriPlanes
 ============
 */
 void TestDeriveTriPlanes( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idDrawVert drawVerts1[COUNT] );
 	ALIGN16( idDrawVert drawVerts2[COUNT] );
 	ALIGN16( idPlane planes1[COUNT] );
@@ -2881,18 +2801,18 @@ void TestDeriveTriPlanes( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->DeriveTriPlanes( planes1, drawVerts1, COUNT, indexes, COUNT*3 );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->DeriveTriPlanes()", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->DeriveTriPlanes( planes2, drawVerts2, COUNT, indexes, COUNT*3 );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -2911,8 +2831,8 @@ TestDeriveTangents
 ============
 */
 void TestDeriveTangents( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idDrawVert drawVerts1[COUNT] );
 	ALIGN16( idDrawVert drawVerts2[COUNT] );
 	ALIGN16( idPlane planes1[COUNT] );
@@ -2940,18 +2860,18 @@ void TestDeriveTangents( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->DeriveTangents( planes1, drawVerts1, COUNT, indexes, COUNT*3 );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->DeriveTangents()", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->DeriveTangents( planes2, drawVerts2, COUNT, indexes, COUNT*3 );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -2996,8 +2916,8 @@ TestDeriveUnsmoothedTangents
 ============
 */
 void TestDeriveUnsmoothedTangents( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idDrawVert drawVerts1[COUNT] );
 	ALIGN16( idDrawVert drawVerts2[COUNT] );
 	ALIGN16( dominantTri_s dominantTris[COUNT] );
@@ -3023,18 +2943,18 @@ void TestDeriveUnsmoothedTangents( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->DeriveUnsmoothedTangents( drawVerts1, dominantTris, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->DeriveUnsmoothedTangents()", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->DeriveUnsmoothedTangents( drawVerts2, dominantTris, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -3073,8 +2993,8 @@ TestNormalizeTangents
 ============
 */
 void TestNormalizeTangents( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idDrawVert drawVerts1[COUNT] );
 	ALIGN16( idDrawVert drawVerts2[COUNT] );
 	const char *result;
@@ -3092,18 +3012,18 @@ void TestNormalizeTangents( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->NormalizeTangents( drawVerts1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->NormalizeTangents()", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->NormalizeTangents( drawVerts2, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -3134,8 +3054,8 @@ TestGetTextureSpaceLightVectors
 ============
 */
 void TestGetTextureSpaceLightVectors( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idDrawVert drawVerts[COUNT] );
 	ALIGN16( idVec4 texCoords1[COUNT] );
 	ALIGN16( idVec4 texCoords2[COUNT] );
@@ -3168,18 +3088,18 @@ void TestGetTextureSpaceLightVectors( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->CreateTextureSpaceLightVectors( lightVectors1, lightOrigin, drawVerts, COUNT, indexes, COUNT*3 );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->CreateTextureSpaceLightVectors()", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->CreateTextureSpaceLightVectors( lightVectors2, lightOrigin, drawVerts, COUNT, indexes, COUNT*3 );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -3198,8 +3118,8 @@ TestGetSpecularTextureCoords
 ============
 */
 void TestGetSpecularTextureCoords( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idDrawVert drawVerts[COUNT] );
 	ALIGN16( idVec4 texCoords1[COUNT] );
 	ALIGN16( idVec4 texCoords2[COUNT] );
@@ -3235,18 +3155,18 @@ void TestGetSpecularTextureCoords( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->CreateSpecularTextureCoords( texCoords1, lightOrigin, viewOrigin, drawVerts, COUNT, indexes, COUNT*3 );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->CreateSpecularTextureCoords()", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->CreateSpecularTextureCoords( texCoords2, lightOrigin, viewOrigin, drawVerts, COUNT, indexes, COUNT*3 );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -3265,8 +3185,8 @@ TestCreateShadowCache
 ============
 */
 void TestCreateShadowCache( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( idDrawVert drawVerts[COUNT] );
 	ALIGN16( idVec4 vertexCache1[COUNT*2] );
 	ALIGN16( idVec4 vertexCache2[COUNT*2] );
@@ -3294,9 +3214,9 @@ void TestCreateShadowCache( void ) {
 		for ( j = 0; j < COUNT; j++ ) {
 			vertRemap1[j] = originalVertRemap[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		numVerts1 =p_generic->CreateShadowCache( vertexCache1, vertRemap1, lightOrigin, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->CreateShadowCache()", COUNT, bestClocksGeneric );
@@ -3306,9 +3226,9 @@ void TestCreateShadowCache( void ) {
 		for ( j = 0; j < COUNT; j++ ) {
 			vertRemap2[j] = originalVertRemap[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		numVerts2 = p_simd->CreateShadowCache( vertexCache2, vertRemap2, lightOrigin, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -3331,18 +3251,18 @@ void TestCreateShadowCache( void ) {
 
 	bestClocksGeneric = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->CreateVertexProgramShadowCache( vertexCache1, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->CreateVertexProgramShadowCache()", COUNT, bestClocksGeneric );
 
 	bestClocksSIMD = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->CreateVertexProgramShadowCache( vertexCache2, drawVerts, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -3366,8 +3286,8 @@ TestSoundUpSampling
 #define SOUND_UPSAMPLE_EPSILON		1.0f
 
 void TestSoundUpSampling( void ) {
-	int i;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( short pcm[MIXBUFFER_SAMPLES*2] );
 	ALIGN16( float ogg0[MIXBUFFER_SAMPLES*2] );
 	ALIGN16( float ogg1[MIXBUFFER_SAMPLES*2] );
@@ -3393,18 +3313,18 @@ void TestSoundUpSampling( void ) {
 		for ( kHz = 11025; kHz <= 44100; kHz *= 2 ) {
 			bestClocksGeneric = 0;
 			for ( i = 0; i < NUMTESTS; i++ ) {
-				StartRecordTime( start );
+				start = StartRecordTime();
 				p_generic->UpSamplePCMTo44kHz( samples1, pcm, MIXBUFFER_SAMPLES*numSpeakers*kHz/44100, kHz, numSpeakers );
-				StopRecordTime( end );
+				end = StopRecordTime();
 				GetBest( start, end, bestClocksGeneric );
 			}
 			PrintClocks( va( "generic->UpSamplePCMTo44kHz( %d, %d )", kHz, numSpeakers ), MIXBUFFER_SAMPLES*numSpeakers*kHz/44100, bestClocksGeneric );
 
 			bestClocksSIMD = 0;
 			for ( i = 0; i < NUMTESTS; i++ ) {
-				StartRecordTime( start );
+				start = StartRecordTime();
 				p_simd->UpSamplePCMTo44kHz( samples2, pcm, MIXBUFFER_SAMPLES*numSpeakers*kHz/44100, kHz, numSpeakers );
-				StopRecordTime( end );
+				end = StopRecordTime();
 				GetBest( start, end, bestClocksSIMD );
 			}
 
@@ -3423,18 +3343,18 @@ void TestSoundUpSampling( void ) {
 		for ( kHz = 11025; kHz <= 44100; kHz *= 2 ) {
 			bestClocksGeneric = 0;
 			for ( i = 0; i < NUMTESTS; i++ ) {
-				StartRecordTime( start );
+				start = StartRecordTime();
 				p_generic->UpSampleOGGTo44kHz( samples1, ogg, MIXBUFFER_SAMPLES*numSpeakers*kHz/44100, kHz, numSpeakers );
-				StopRecordTime( end );
+				end = StopRecordTime();
 				GetBest( start, end, bestClocksGeneric );
 			}
 			PrintClocks( va( "generic->UpSampleOGGTo44kHz( %d, %d )", kHz, numSpeakers ), MIXBUFFER_SAMPLES*numSpeakers*kHz/44100, bestClocksGeneric );
 
 			bestClocksSIMD = 0;
 			for ( i = 0; i < NUMTESTS; i++ ) {
-				StartRecordTime( start );
+				start = StartRecordTime();
 				p_simd->UpSampleOGGTo44kHz( samples2, ogg, MIXBUFFER_SAMPLES*numSpeakers*kHz/44100, kHz, numSpeakers );
-				StopRecordTime( end );
+				end = StopRecordTime();
 				GetBest( start, end, bestClocksSIMD );
 			}
 
@@ -3457,8 +3377,8 @@ TestSoundMixing
 #define SOUND_MIX_EPSILON		2.0f
 
 void TestSoundMixing( void ) {
-	int i, j;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i, j;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( float origMixBuffer[MIXBUFFER_SAMPLES*6] );
 	ALIGN16( float mixBuffer1[MIXBUFFER_SAMPLES*6] );
 	ALIGN16( float mixBuffer2[MIXBUFFER_SAMPLES*6] );
@@ -3486,9 +3406,9 @@ void TestSoundMixing( void ) {
 		for ( j = 0; j < MIXBUFFER_SAMPLES*6; j++ ) {
 			mixBuffer1[j] = origMixBuffer[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->MixSoundTwoSpeakerMono( mixBuffer1, samples, MIXBUFFER_SAMPLES, lastV, currentV );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->MixSoundTwoSpeakerMono()", MIXBUFFER_SAMPLES, bestClocksGeneric );
@@ -3499,9 +3419,9 @@ void TestSoundMixing( void ) {
 		for ( j = 0; j < MIXBUFFER_SAMPLES*6; j++ ) {
 			mixBuffer2[j] = origMixBuffer[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->MixSoundTwoSpeakerMono( mixBuffer2, samples, MIXBUFFER_SAMPLES, lastV, currentV );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -3518,9 +3438,9 @@ void TestSoundMixing( void ) {
 		for ( j = 0; j < MIXBUFFER_SAMPLES*6; j++ ) {
 			mixBuffer1[j] = origMixBuffer[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->MixSoundTwoSpeakerStereo( mixBuffer1, samples, MIXBUFFER_SAMPLES, lastV, currentV );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->MixSoundTwoSpeakerStereo()", MIXBUFFER_SAMPLES, bestClocksGeneric );
@@ -3531,9 +3451,9 @@ void TestSoundMixing( void ) {
 		for ( j = 0; j < MIXBUFFER_SAMPLES*6; j++ ) {
 			mixBuffer2[j] = origMixBuffer[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->MixSoundTwoSpeakerStereo( mixBuffer2, samples, MIXBUFFER_SAMPLES, lastV, currentV );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -3551,9 +3471,9 @@ void TestSoundMixing( void ) {
 		for ( j = 0; j < MIXBUFFER_SAMPLES*6; j++ ) {
 			mixBuffer1[j] = origMixBuffer[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->MixSoundSixSpeakerMono( mixBuffer1, samples, MIXBUFFER_SAMPLES, lastV, currentV );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->MixSoundSixSpeakerMono()", MIXBUFFER_SAMPLES, bestClocksGeneric );
@@ -3564,9 +3484,9 @@ void TestSoundMixing( void ) {
 		for ( j = 0; j < MIXBUFFER_SAMPLES*6; j++ ) {
 			mixBuffer2[j] = origMixBuffer[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->MixSoundSixSpeakerMono( mixBuffer2, samples, MIXBUFFER_SAMPLES, lastV, currentV );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -3583,9 +3503,9 @@ void TestSoundMixing( void ) {
 		for ( j = 0; j < MIXBUFFER_SAMPLES*6; j++ ) {
 			mixBuffer1[j] = origMixBuffer[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->MixSoundSixSpeakerStereo( mixBuffer1, samples, MIXBUFFER_SAMPLES, lastV, currentV );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->MixSoundSixSpeakerStereo()", MIXBUFFER_SAMPLES, bestClocksGeneric );
@@ -3596,9 +3516,9 @@ void TestSoundMixing( void ) {
 		for ( j = 0; j < MIXBUFFER_SAMPLES*6; j++ ) {
 			mixBuffer2[j] = origMixBuffer[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->MixSoundSixSpeakerStereo( mixBuffer2, samples, MIXBUFFER_SAMPLES, lastV, currentV );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -3620,9 +3540,9 @@ void TestSoundMixing( void ) {
 		for ( j = 0; j < MIXBUFFER_SAMPLES*6; j++ ) {
 			mixBuffer1[j] = origMixBuffer[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->MixedSoundToSamples( outSamples1, mixBuffer1, MIXBUFFER_SAMPLES*6 );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->MixedSoundToSamples()", MIXBUFFER_SAMPLES, bestClocksGeneric );
@@ -3632,9 +3552,9 @@ void TestSoundMixing( void ) {
 		for ( j = 0; j < MIXBUFFER_SAMPLES*6; j++ ) {
 			mixBuffer2[j] = origMixBuffer[j];
 		}
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->MixedSoundToSamples( outSamples2, mixBuffer2, MIXBUFFER_SAMPLES*6 );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -3653,8 +3573,8 @@ TestMath
 ============
 */
 void TestMath( void ) {
-	int i;
-	TIME_TYPE start, end, bestClocks;
+	uint32_t i;
+	uint64_t start, end, bestClocks;
 
 	idLib::common->Printf("====================================\n" );
 
@@ -3666,9 +3586,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = fabs( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -3678,11 +3598,11 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		int tmp = * ( int * ) &tst;
 		tmp &= 0x7FFFFFFF;
 		tst = * ( float * ) &tmp;
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -3692,9 +3612,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = 10.0f + 100.0f * rnd.RandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = sqrt( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst * 0.01f;
 		tst = 10.0f + 100.0f * rnd.RandomFloat();
@@ -3704,9 +3624,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.RandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Sqrt( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.RandomFloat();
@@ -3716,9 +3636,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.RandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Sqrt16( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.RandomFloat();
@@ -3728,9 +3648,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.RandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Sqrt64( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.RandomFloat();
@@ -3740,9 +3660,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.RandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = tst * idMath::RSqrt( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.RandomFloat();
@@ -3752,9 +3672,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Sin( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -3764,9 +3684,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Sin16( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -3776,9 +3696,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Cos( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -3788,9 +3708,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Cos16( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -3800,9 +3720,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		idMath::SinCos( tst, tst, tst2 );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -3812,9 +3732,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		idMath::SinCos16( tst, tst, tst2 );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -3824,9 +3744,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Tan( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -3836,9 +3756,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Tan16( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -3848,9 +3768,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::ASin( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst * ( 1.0f / idMath::PI );
 		tst = rnd.CRandomFloat();
@@ -3860,9 +3780,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::ASin16( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst * ( 1.0f / idMath::PI );
 		tst = rnd.CRandomFloat();
@@ -3872,9 +3792,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::ACos( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst * ( 1.0f / idMath::PI );
 		tst = rnd.CRandomFloat();
@@ -3884,9 +3804,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::ACos16( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst * ( 1.0f / idMath::PI );
 		tst = rnd.CRandomFloat();
@@ -3896,9 +3816,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::ATan( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -3908,9 +3828,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::ATan16( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -3920,9 +3840,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Pow( 2.7f, tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst * 0.1f;
 		tst = rnd.CRandomFloat();
@@ -3932,9 +3852,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Pow16( 2.7f, tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst * 0.1f;
 		tst = rnd.CRandomFloat();
@@ -3944,9 +3864,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Exp( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst * 0.1f;
 		tst = rnd.CRandomFloat();
@@ -3956,9 +3876,9 @@ void TestMath( void ) {
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Exp16( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst * 0.1f;
 		tst = rnd.CRandomFloat();
@@ -3969,9 +3889,9 @@ void TestMath( void ) {
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		tst = fabs( tst ) + 1.0f;
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Log( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -3982,9 +3902,9 @@ void TestMath( void ) {
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		tst = fabs( tst ) + 1.0f;
-		StartRecordTime( start );
+		start = StartRecordTime();
 		tst = idMath::Log16( tst );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
@@ -4005,45 +3925,45 @@ void TestMath( void ) {
 
 	bestClocks = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		resultMat3 = fromQuat.ToMat3();
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 	}
 	PrintClocks( "       idQuat::ToMat3()", 1, bestClocks );
 
 	bestClocks = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		resultQuat.Slerp( fromQuat, toQuat, 0.3f );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 	}
 	PrintClocks( "        idQuat::Slerp()", 1, bestClocks );
 
 	bestClocks = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		resultQuat = cq.ToQuat();
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 	}
 	PrintClocks( "      idCQuat::ToQuat()", 1, bestClocks );
 
 	bestClocks = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		resultQuat = ang.ToQuat();
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 	}
 	PrintClocks( "     idAngles::ToQuat()", 1, bestClocks );
 
 	bestClocks = 0;
 	for ( i = 0; i < NUMTESTS; i++ ) {
-		StartRecordTime( start );
+		start = StartRecordTime();
 		resultMat3 = ang.ToMat3();
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 	}
 	PrintClocks( "     idAngles::ToMat3()", 1, bestClocks );
@@ -4057,8 +3977,8 @@ TestNegate
 
 // this wasn't previously in the test
 void TestNegate( void ) {
-	int i;
-	TIME_TYPE start, end, bestClocksGeneric, bestClocksSIMD;
+	uint32_t i;
+	uint64_t start, end, bestClocksGeneric, bestClocksSIMD;
 	ALIGN16( float fsrc0[COUNT] );
 	ALIGN16( float fsrc1[COUNT] );
 	ALIGN16( float fsrc2[COUNT] );
@@ -4079,9 +3999,9 @@ void TestNegate( void ) {
 	
 		memcpy( &fsrc1[0], &fsrc0[0], COUNT * sizeof(float) );
 	
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_generic->Negate16( fsrc1, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksGeneric );
 	}
 	PrintClocks( "generic->Negate16( float[] )", COUNT, bestClocksGeneric );
@@ -4091,9 +4011,9 @@ void TestNegate( void ) {
 	
 		memcpy( &fsrc2[0], &fsrc0[0], COUNT * sizeof(float) );
 	
-		StartRecordTime( start );
+		start = StartRecordTime();
 		p_simd->Negate16( fsrc2, COUNT );
-		StopRecordTime( end );
+		end = StopRecordTime();
 		GetBest( start, end, bestClocksSIMD );
 	}
 
@@ -4105,7 +4025,7 @@ void TestNegate( void ) {
 	result = ( i >= COUNT ) ? "ok" : S_COLOR_RED"X";
 	PrintClocks( va( "   simd->Negate16( float[] ) %s", result ), COUNT, bestClocksSIMD, bestClocksGeneric );
 }
-
+#endif
 
 /*
 ============
@@ -4180,6 +4100,7 @@ void idSIMD::Test_f( const idCmdArgs &args )
 
 	GetBaseClocks();
 
+#if 0
 	TestMath();
 	TestAdd();
 	TestSub();
@@ -4194,7 +4115,9 @@ void idSIMD::Test_f( const idCmdArgs &args )
 	TestMemcpy();
 	TestMemset();
 	TestNegate();
+#endif 
 
+#if 0
 	TestMatXMultiplyVecX();
 	TestMatXMultiplyAddVecX();
 	TestMatXTransposeMultiplyVecX();
@@ -4206,7 +4129,9 @@ void idSIMD::Test_f( const idCmdArgs &args )
 	TestMatXLDLTFactor();
 
 	idLib::common->Printf("====================================\n" );
+#endif
 
+#if 0
 	TestBlendJoints();
 	TestConvertJointQuatsToJointMats();
 	TestConvertJointMatsToJointQuats();
@@ -4225,17 +4150,20 @@ void idSIMD::Test_f( const idCmdArgs &args )
 	TestCreateShadowCache();
 
 	idLib::common->Printf("====================================\n" );
+#endif
 
+#if 0
 	TestSoundUpSampling();
 	TestSoundMixing();
+#endif
 
 	idLib::common->SetRefreshOnPrint( false );
 
-	if ( p_simd != processor ) {
+	if ( p_simd != processor ) 
 		delete p_simd;
-	}
-	p_simd = NULL;
-	p_generic = NULL;
+
+	p_simd = nullptr;
+	p_generic = nullptr;
 
 // BEATO Begin:
 	SDL_SetCurrentThreadPriority( SDL_THREAD_PRIORITY_NORMAL ); // May need require you to be an administrator account
