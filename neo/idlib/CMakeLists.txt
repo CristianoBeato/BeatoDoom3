@@ -238,4 +238,4 @@ SET( IDLIB_SOURCES_ALL
 	)
 
 add_library( idlib STATIC ${IDLIB_SOURCES_ALL} )
-target_precompile_headers( idlib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/precompiled.h)
+target_precompile_headers( idlib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/precompiled.h )

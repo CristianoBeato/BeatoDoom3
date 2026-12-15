@@ -926,11 +926,18 @@ ID_INLINE void idCurve_CubicBezier<type>::BasisSecondDerivative( const float t, 
 ===============================================================================
 */
 
+enum boundary_t : uint8_t 
+{ 
+	BT_FREE, 
+	BT_CLAMPED, 
+	BT_CLOSED 
+};
+
 template< class type >
 class idCurve_Spline : public idCurve<type> {
 
 public:
-	enum				boundary_t { BT_FREE, BT_CLAMPED, BT_CLOSED };
+	
 
 						idCurve_Spline( void );
 
@@ -2524,13 +2531,19 @@ ID_INLINE float idCurve_NURBS<type>::WeightForIndex( const int index ) const {
 	int n = weights.Num()-1;
 
 	if ( index < 0 ) {
-		if ( this->boundaryType == idCurve_Spline<type>::BT_CLOSED ) {
+		if ( this->boundaryType == BT_CLOSED ) 
+		{
 			return weights[ weights.Num() + index % weights.Num() ];
-		} else {
+		} 
+		else 
+		{
 			return weights[0] + index * ( weights[1] - weights[0] );
 		}
-	} else if ( index > n ) {
-		if ( this->boundaryType == idCurve_Spline<type>::BT_CLOSED ) {
+	} 
+	else if ( index > n ) 
+	{
+		if ( this->boundaryType == BT_CLOSED ) 
+		{
 			return weights[ index % weights.Num() ];
 		} else {
 			return weights[n] + ( index - n ) * ( weights[n] - weights[n-1] );

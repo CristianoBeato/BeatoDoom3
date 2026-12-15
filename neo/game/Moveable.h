@@ -166,12 +166,14 @@ public:
 	};
 
 private:
-	typedef enum {
+	typedef enum : uint8_t
+	{
 		NORMAL = 0,
 		BURNING,
 		BURNEXPIRED,
 		EXPLODING
 	} explode_state_t;
+	
 	explode_state_t			state;
 
 	idVec3					spawnOrigin;

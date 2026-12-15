@@ -49,13 +49,15 @@ class idUserInterface;
 class idSoundEmitter;
 
 // moved from image.h for default parm
-typedef enum {
+typedef enum : uint8_t
+{
 	TF_LINEAR,
 	TF_NEAREST,
 	TF_DEFAULT				// use the user-specified r_textureFilter
 } textureFilter_t;
 
-typedef enum {
+typedef enum : uint8_t
+{
 	TR_REPEAT,
 	TR_CLAMP,
 	TR_CLAMP_TO_BORDER,		// this should replace TR_CLAMP_TO_ZERO and TR_CLAMP_TO_ZERO_ALPHA,
@@ -73,7 +75,8 @@ typedef struct {
 	float	end[4];			// vertex color at fade-out (possibly out of 0.0 - 1.0 range, will clamp after calc)
 } decalInfo_t;
 
-typedef enum {
+typedef enum : uint8_t
+{
 	DFRM_NONE,
 	DFRM_SPRITE,
 	DFRM_TUBE,
@@ -86,7 +89,8 @@ typedef enum {
 	DFRM_TURB
 } deform_t;
 
-typedef enum {
+typedef enum : uint8_t
+{
 	DI_STATIC,
 	DI_SCRATCH,		// video, screen wipe, etc
 	DI_CUBE_RENDER,
@@ -96,7 +100,8 @@ typedef enum {
 } dynamicidImage_t;
 
 // note: keep opNames[] in sync with changes
-typedef enum {
+typedef enum : uint8_t
+{
 	OP_TYPE_ADD,
 	OP_TYPE_SUBTRACT,
 	OP_TYPE_MULTIPLY,
@@ -114,7 +119,8 @@ typedef enum {
 	OP_TYPE_SOUND
 } expOpType_t;
 
-typedef enum {
+typedef enum : uint8_t
+{
 	EXP_REG_TIME,
 
 	EXP_REG_PARM0,
@@ -153,7 +159,7 @@ typedef struct
 	int				registers[4];
 } colorStage_t;
 
-typedef enum 
+typedef enum : uint8_t
 {
 	TG_EXPLICIT,
 	TG_DIFFUSE_CUBE,
@@ -180,7 +186,7 @@ typedef struct
 } textureStage_t;
 
 // the order BUMP / DIFFUSE / SPECULAR is necessary for interactions to draw correctly on low end cards
-typedef enum 
+typedef enum : uint8_t
 {
 	SL_AMBIENT,						// execute after lighting
 	SL_BUMP,
@@ -190,15 +196,15 @@ typedef enum
 
 // cross-blended terrain textures need to modulate the color by
 // the vertex color to smoothly blend between two textures
-typedef enum 
+typedef enum : uint8_t
 {
 	SVC_IGNORE,
 	SVC_MODULATE,
 	SVC_INVERSE_MODULATE
 } stageVertexColor_t;
 
-static const int	MAX_FRAGMENT_IMAGES = 8;
-static const int	MAX_VERTEX_PARMS = 4;
+inline constexpr int	MAX_FRAGMENT_IMAGES = 8;
+inline constexpr int	MAX_VERTEX_PARMS = 4;
 
 typedef struct 
 {
@@ -227,7 +233,7 @@ typedef struct
 	newShaderStage_t	*newStage;			// vertex / fragment program based stage
 } shaderStage_t;
 
-typedef enum 
+typedef enum : uint8_t
 {
 	MC_BAD,
 	MC_OPAQUE,			// completely fills the triangle, will have black drawn on fillDepthBuffer
@@ -235,7 +241,7 @@ typedef enum
 	MC_TRANSLUCENT		// blended with background
 } materialCoverage_t;
 
-typedef enum 
+typedef enum : int8_t
 {
 	SS_SUBVIEW = -3,	// mirrors, viewscreens, etc
 	SS_GUI = -2,		// guis
@@ -257,7 +263,7 @@ typedef enum
 	SS_POST_PROCESS = 100	// after a screen copy to texture
 } materialSort_t;
 
-typedef enum 
+typedef enum : uint8_t
 {
 	CT_FRONT_SIDED,
 	CT_BACK_SIDED,
@@ -265,12 +271,12 @@ typedef enum
 } cullType_t;
 
 // these don't effect per-material storage, so they can be very large
-static const int MAX_SHADER_STAGES			= 256;
-static const int MAX_TEXGEN_REGISTERS		= 4;
-static const int MAX_ENTITY_SHADER_PARMS	= 12;
+inline constexpr int MAX_SHADER_STAGES			= 256;
+inline constexpr int MAX_TEXGEN_REGISTERS		= 4;
+inline constexpr int MAX_ENTITY_SHADER_PARMS	= 12;
 
 // material flags
-typedef enum 
+typedef enum : uint8_t
 {
 	MF_DEFAULTED				= BIT(0),
 	MF_POLYGONOFFSET			= BIT(1),
@@ -282,7 +288,8 @@ typedef enum
 } materialFlags_t;
 
 // contents flags, NOTE: make sure to keep the defines in doom_defs.script up to date with these!
-typedef enum {
+typedef enum : uint8_t
+{
 	CONTENTS_SOLID				= BIT(0),	// an eye is never valid in a solid
 	CONTENTS_OPAQUE				= BIT(1),	// blocks visibility (for ai)
 	CONTENTS_WATER				= BIT(2),	// used for water
@@ -308,10 +315,11 @@ typedef enum {
 } contentsFlags_t;
 
 // surface types
-const int NUM_SURFACE_BITS		= 4;
-const int MAX_SURFACE_TYPES		= 1 << NUM_SURFACE_BITS;
+inline constexpr int NUM_SURFACE_BITS		= 4;
+inline constexpr int MAX_SURFACE_TYPES		= 1 << NUM_SURFACE_BITS;
 
-typedef enum {
+typedef enum : uint8_t
+{
 	SURFTYPE_NONE,					// default type
     SURFTYPE_METAL,
 	SURFTYPE_STONE,
@@ -331,7 +339,8 @@ typedef enum {
 } surfTypes_t;
 
 // surface flags
-typedef enum {
+typedef enum : uint8_t
+{
 	SURF_TYPE_BIT0				= BIT(0),	// encodes the material type (metal, flesh, concrete, etc.)
 	SURF_TYPE_BIT1				= BIT(1),	// "
 	SURF_TYPE_BIT2				= BIT(2),	// "

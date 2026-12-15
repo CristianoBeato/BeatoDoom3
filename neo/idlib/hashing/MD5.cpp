@@ -250,8 +250,8 @@ void MD5_Final( MD5_CTX *ctx, unsigned char digest[16] ) {
     ((unsigned int *) ctx->in)[15] = LittleLong( val1 );
 
     MD5_Transform( ctx->state, (unsigned int *) ctx->in );
-    memcpy( digest, ctx->state, 16 );
-    memset( ctx, 0, sizeof( ctx ) );        /* In case it's sensitive */
+    std::memcpy( digest, ctx->state, 16 );
+    std::memset( ctx, 0, sizeof( MD5_CTX ) );        /* In case it's sensitive */
 }
 
 /*

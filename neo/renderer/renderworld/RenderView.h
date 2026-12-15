@@ -29,8 +29,8 @@ along with Beato idTech 4  Source Code.  If not, see <http://www.gnu.org/license
 #include "renderer/ScreenRect.h"
 #include "renderer/RenderMatrix.h"
 
-static const uint32_t MAX_GLOBAL_SHADER_PARMS	= 12;
-static const uint32_t MAX_CLIP_PLANES	= 1;				// we may expand this to six for some subview issues
+inline constexpr uint32_t MAX_GLOBAL_SHADER_PARMS	= 12;
+inline constexpr uint32_t MAX_CLIP_PLANES	= 1;				// we may expand this to six for some subview issues
 
 class crRenderAllocator;
 class idMaterial;

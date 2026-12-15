@@ -42,7 +42,7 @@ void crThread::Create( const char *in_Name, const int64_t in_Stacksize )
 	/// Store thread properties
 	SDL_SetStringProperty( threadPropertires, SDL_PROP_THREAD_CREATE_NAME_STRING, in_Name );
 	SDL_SetPointerProperty( threadPropertires, SDL_PROP_THREAD_CREATE_USERDATA_POINTER, reinterpret_cast<void*>( this ) );
-	SDL_SetPointerProperty( threadPropertires, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, &ThreadEntryPoint );
+	SDL_SetPointerProperty( threadPropertires, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, reinterpret_cast<void*>(ThreadEntryPoint));
 	SDL_SetNumberProperty( threadPropertires, SDL_PROP_THREAD_CREATE_STACKSIZE_NUMBER, in_Stacksize );
 
 	/// Create thread handle
@@ -82,11 +82,3 @@ SDLCALL int crThread::ThreadEntryPoint(void *in_ClassPtr)
     return EXIT_SUCCESS;
 }
 
-
-crWorkerThread::crWorkerThread( void ) : m_pendingWork( nullptr )
-{
-}
-
-crWorkerThread::~crWorkerThread( void )
-{
-}

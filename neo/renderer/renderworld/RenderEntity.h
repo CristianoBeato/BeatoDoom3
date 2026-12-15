@@ -27,7 +27,7 @@ along with Beato idTech 4  Source Code.  If not, see <http://www.gnu.org/license
 #define __RENDER_ENTITY_H__
 
 // guis
-static const int MAX_RENDERENTITY_GUI = 3;
+inline constexpr int MAX_RENDERENTITY_GUI = 3;
 
 typedef bool(*deferredEntityCallback_t)( renderEntity_s *, const renderView_s * );
 

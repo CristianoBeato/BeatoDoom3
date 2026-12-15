@@ -223,7 +223,7 @@ uint64_t Sys_GetDriveFreeSpace( const char *directory )
 	const std::filesystem::space_info si = std::filesystem::space( fs::path( directory ), err );
 	if (err.value() != 0)
 	{
-		common->Error( " Sys_GetDriveFreeSpace Fail: %s\n", err );
+		common->Error( " Sys_GetDriveFreeSpace Fail: %d\n", err );
 		return 0;
 	}
 

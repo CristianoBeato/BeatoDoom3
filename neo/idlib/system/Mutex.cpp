@@ -37,7 +37,7 @@ crMutex::~crMutex( void )
 {
 	if ( m_handle != nullptr )
 	{
-		SDL_DestroyMutex( m_handle )
+		SDL_DestroyMutex( m_handle );
 		m_handle = nullptr;
 	}
 }
@@ -64,7 +64,7 @@ crCondition::~crCondition( void )
 	if ( m_handle != nullptr )
 	{
 		SDL_DestroyCondition( m_handle );
-		m_cndhnd = nullptr;
+		m_handle = nullptr;
 	}
 }
 
@@ -89,8 +89,8 @@ void crCondition::Wait( const crMutex * in_Lock, const uint32_t in_Timeout ) con
 	
 	crScopeLock inPlace( in_Lock );
 	
-	if (timeout > 0)
-		SDL_WaitConditionTimeout( m_handle, in_Lock->m_handle, timeout );
+	if ( in_Timeout > 0)
+		SDL_WaitConditionTimeout( m_handle, in_Lock->m_handle, in_Timeout );
 	else
 		SDL_WaitCondition( m_handle, in_Lock->m_handle );
 }

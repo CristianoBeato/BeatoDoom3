@@ -71,7 +71,7 @@ idParser::RemoveGlobalDefine
 int idParser::RemoveGlobalDefine( const char *name ) {
 	define_t *d, *prev;
 
-	for ( prev = NULL, d = idParser::globaldefines; d; prev = d, d = d->next ) {
+	for ( prev = nullptr, d = idParser::globaldefines; d; prev = d, d = d->next ) {
 		if ( !strcmp( d->name, name ) ) {
 			break;
 		}
@@ -187,7 +187,7 @@ define_t *idParser::FindHashedDefine( define_t **definehash, const char *name ) 
 			return d;
 		}
 	}
-	return NULL;
+	return nullptr;
 }
 
 /*
@@ -203,7 +203,7 @@ define_t *idParser::FindDefine( define_t *defines, const char *name ) {
 			return d;
 		}
 	}
-	return NULL;
+	return nullptr;
 }
 
 /*
@@ -242,22 +242,22 @@ define_t *idParser::CopyDefine( define_t *define ) {
 	newdefine->builtin = define->builtin;
 	newdefine->numparms = define->numparms;
 	//the define is not linked
-	newdefine->next = NULL;
-	newdefine->hashnext = NULL;
+	newdefine->next = nullptr;
+	newdefine->hashnext = nullptr;
 	//copy the define tokens
-	newdefine->tokens = NULL;
-	for (lasttoken = NULL, token = define->tokens; token; token = token->next) {
+	newdefine->tokens = nullptr;
+	for (lasttoken = nullptr, token = define->tokens; token; token = token->next) {
 		newtoken = new idToken(token);
-		newtoken->next = NULL;
+		newtoken->next = nullptr;
 		if (lasttoken) lasttoken->next = newtoken;
 		else newdefine->tokens = newtoken;
 		lasttoken = newtoken;
 	}
 	//copy the define parameters
-	newdefine->parms = NULL;
-	for (lasttoken = NULL, token = define->parms; token; token = token->next) {
+	newdefine->parms = nullptr;
+	for (lasttoken = nullptr, token = define->parms; token; token = token->next) {
 		newtoken = new idToken(token);
-		newtoken->next = NULL;
+		newtoken->next = nullptr;
 		if (lasttoken) lasttoken->next = newtoken;
 		else newdefine->parms = newtoken;
 		lasttoken = newtoken;
@@ -297,12 +297,12 @@ define_t *idParser::DefineFromString( const char *string ) {
 	define_t *def;
 
 	if ( !src.LoadMemory(string, strlen(string), "*defineString") ) {
-		return NULL;
+		return nullptr;
 	}
 	// create a define from the source
 	if ( !src.Directive_define() ) {
 		src.FreeSource();
-		return NULL;
+		return nullptr;
 	}
 	def = src.CopyFirstDefine();
 	src.FreeSource();
@@ -323,7 +323,7 @@ void idParser::Error( const char *str, ... ) const {
 	vsprintf(text, str, ap);
 	va_end(ap);
 	if ( idParser::scriptstack ) {
-		idParser::scriptstack->Error( text );
+		idParser::scriptstack->Error( "%s", text );
 	}
 }
 
@@ -340,7 +340,7 @@ void idParser::Warning( const char *str, ... ) const {
 	vsprintf(text, str, ap);
 	va_end(ap);
 	if ( idParser::scriptstack ) {
-		idParser::scriptstack->Warning( text );
+		idParser::scriptstack->Warning( "%s", text );
 	}
 }
 
@@ -495,7 +495,7 @@ int idParser::ReadDefineParms( define_t *define, idToken **parms, int maxparms )
 	}
 
 	for ( i = 0; i < define->numparms; i++ ) {
-		parms[i] = NULL;
+		parms[i] = nullptr;
 	}
 	// if no leading "("
 	if ( token != "(" ) {
@@ -509,9 +509,9 @@ int idParser::ReadDefineParms( define_t *define, idToken **parms, int maxparms )
 			idParser::Error( "define '%s' with too many parameters", define->name );
 			return false;
 		}
-		parms[numparms] = NULL;
+		parms[numparms] = nullptr;
 		lastcomma = 1;
-		last = NULL;
+		last = nullptr;
 		while( !done ) {
 
 			if ( !idParser::ReadSourceToken( &token ) ) {
@@ -559,7 +559,7 @@ int idParser::ReadDefineParms( define_t *define, idToken **parms, int maxparms )
 			if ( numparms < define->numparms ) {
 
 				t = new idToken( token );
-				t->next = NULL;
+				t->next = nullptr;
 				if (last) last->next = t;
 				else parms[numparms] = t;
 				last = t;
@@ -579,8 +579,8 @@ int idParser::StringizeTokens( idToken *tokens, idToken *token ) {
 	idToken *t;
 
 	token->type = TT_STRING;
-	token->whiteSpaceStart_p = NULL;
-	token->whiteSpaceEnd_p = NULL;
+	token->whiteSpaceStart_p = nullptr;
+	token->whiteSpaceEnd_p = nullptr;
 	(*token) = "";
 	for ( t = tokens; t; t = t->next ) {
 		token->Append( t->c_str() );
@@ -633,7 +633,7 @@ void idParser::AddBuiltinDefines( void ) {
 		{ "__DATE__",	BUILTIN_DATE },
 		{ "__TIME__",	BUILTIN_TIME },
 		{ "__STDC__", BUILTIN_STDC },
-		{ NULL, 0 }
+		{ nullptr, 0 }
 	};
 
 	for (i = 0; builtin[i].string; i++) {
@@ -643,8 +643,8 @@ void idParser::AddBuiltinDefines( void ) {
 		define->flags = DEFINE_FIXED;
 		define->builtin = builtin[i].id;
 		define->numparms = 0;
-		define->parms = NULL;
-		define->tokens = NULL;
+		define->parms = nullptr;
+		define->tokens = nullptr;
 		// add the define to the source
 		AddDefineToHash(define, idParser::definehash);
 	}
@@ -663,7 +663,7 @@ define_t *idParser::CopyFirstDefine( void ) {
 			return CopyDefine(idParser::definehash[i]);
 		}
 	}
-	return NULL;
+	return nullptr;
 }
 
 /*
@@ -705,7 +705,7 @@ int idParser::ExpandBuiltinDefine( idToken *deftoken, define_t *define, idToken 
 			break;
 		}
 		case BUILTIN_DATE: {
-			t = time(NULL);
+			t = time(nullptr);
 			curtime = ctime(&t);
 			(*token) = "\"";
 			token->Append( curtime+4 );
@@ -724,7 +724,7 @@ int idParser::ExpandBuiltinDefine( idToken *deftoken, define_t *define, idToken 
 			break;
 		}
 		case BUILTIN_TIME: {
-			t = time(NULL);
+			t = time(nullptr);
 			curtime = ctime(&t);
 			(*token) = "\"";
 			token->Append( curtime+11 );
@@ -742,13 +742,13 @@ int idParser::ExpandBuiltinDefine( idToken *deftoken, define_t *define, idToken 
 		}
 		case BUILTIN_STDC: {
 			idParser::Warning( "__STDC__ not supported\n" );
-			*firsttoken = NULL;
-			*lasttoken = NULL;
+			*firsttoken = nullptr;
+			*lasttoken = nullptr;
 			break;
 		}
 		default: {
-			*firsttoken = NULL;
-			*lasttoken = NULL;
+			*firsttoken = nullptr;
+			*lasttoken = nullptr;
 			break;
 		}
 	}
@@ -784,8 +784,8 @@ int idParser::ExpandDefine( idToken *deftoken, define_t *define, idToken **first
 #endif //DEBUG_EVAL
 	}
 	// empty list at first
-	first = NULL;
-	last = NULL;
+	first = nullptr;
+	last = nullptr;
 	// create a list with tokens of the expanded define
 	for ( dt = define->tokens; dt; dt = dt->next ) {
 		parmnum = -1;
@@ -798,7 +798,7 @@ int idParser::ExpandDefine( idToken *deftoken, define_t *define, idToken **first
 			for ( pt = parms[parmnum]; pt; pt = pt->next ) {
 				t = new idToken(pt);
 				//add the token to the list
-				t->next = NULL;
+				t->next = nullptr;
 				if (last) last->next = t;
 				else first = t;
 				last = t;
@@ -836,7 +836,7 @@ int idParser::ExpandDefine( idToken *deftoken, define_t *define, idToken **first
 				t->line = deftoken->line;
 			}
 			// add the token to the list
-			t->next = NULL;
+			t->next = nullptr;
 // the token being read from the define list should use the line number of
 // the original file, not the header file			
 			t->line = deftoken->line;
@@ -961,7 +961,7 @@ int idParser::Directive_include( void ) {
 				path = includepath + token;
 				if ( !script->LoadFile( path, OSPath ) ) {
 					delete script;
-					script = NULL;
+					script = nullptr;
 				}
 			}
 		}
@@ -991,7 +991,7 @@ int idParser::Directive_include( void ) {
 		script = new idLexer;
 		if ( !script->LoadFile( includepath + path, OSPath ) ) {
 			delete script;
-			script = NULL;
+			script = nullptr;
 		}
 	}
 	else {
@@ -1030,7 +1030,7 @@ int idParser::Directive_undef( void ) {
 	}
 
 	hash = PC_NameHash( token.c_str() );
-	for (lastdefine = NULL, define = idParser::definehash[hash]; define; define = define->hashnext) {
+	for (lastdefine = nullptr, define = idParser::definehash[hash]; define; define = define->hashnext) {
 		if (!strcmp(define->name, token.c_str()))
 		{
 			if (define->flags & DEFINE_FIXED) {
@@ -1098,7 +1098,7 @@ int idParser::Directive_define( void ) {
 	// if it is a define with parameters
 	if ( token.WhiteSpaceBeforeToken() == 0 && token == "(" ) {
 		// read the define parameters
-		last = NULL;
+		last = nullptr;
 		if ( !idParser::CheckTokenString(")") ) {
 			while(1) {
 				if ( !idParser::ReadLine( &token ) ) {
@@ -1118,7 +1118,7 @@ int idParser::Directive_define( void ) {
 				// add the define parm
 				t = new idToken(token);
 				t->ClearTokenWhiteSpace();
-				t->next = NULL;
+				t->next = nullptr;
 				if (last) last->next = t;
 				else define->parms = t;
 				last = t;
@@ -1144,7 +1144,7 @@ int idParser::Directive_define( void ) {
 		}
 	}
 	// read the defined stuff
-	last = NULL;
+	last = nullptr;
 	do
 	{
 		t = new idToken(token);
@@ -1153,7 +1153,7 @@ int idParser::Directive_define( void ) {
 			idParser::Warning( "recursive define (removed recursion)" );
 		}
 		t->ClearTokenWhiteSpace();
-		t->next = NULL;
+		t->next = nullptr;
 		if ( last ) last->next = t;
 		else define->tokens = t;
 		last = t;
@@ -1219,7 +1219,7 @@ int idParser::Directive_if_def( int type ) {
 		return false;
 	}
 	d = FindHashedDefine(idParser::definehash, token.c_str());
-	skip = (type == INDENT_IFDEF) == (d == NULL);
+	skip = (type == INDENT_IFDEF) == (d == nullptr);
 	idParser::PushIndent( type, skip );
 	return true;
 }
@@ -1384,8 +1384,8 @@ int idParser::EvaluateTokens( idToken *tokens, signed long int *intvalue, double
 	value_t value_heap[MAX_VALUES];
 	int numvalues = 0;
 
-	firstoperator = lastoperator = NULL;
-	firstvalue = lastvalue = NULL;
+	firstoperator = lastoperator = nullptr;
+	firstvalue = lastvalue = nullptr;
 	if (intvalue) *intvalue = 0;
 	if (floatvalue) *floatvalue = 0;
 	for ( t = tokens; t; t = t->next ) {
@@ -1423,7 +1423,7 @@ int idParser::EvaluateTokens( idToken *tokens, signed long int *intvalue, double
 					v->floatvalue = 0;
 				}
 				v->parentheses = parentheses;
-				v->next = NULL;
+				v->next = nullptr;
 				v->prev = lastvalue;
 				if (lastvalue) lastvalue->next = v;
 				else firstvalue = v;
@@ -1459,7 +1459,7 @@ int idParser::EvaluateTokens( idToken *tokens, signed long int *intvalue, double
 					v->floatvalue = t->GetFloatValue();
 				}
 				v->parentheses = parentheses;
-				v->next = NULL;
+				v->next = nullptr;
 				v->prev = lastvalue;
 				if (lastvalue) lastvalue->next = v;
 				else firstvalue = v;
@@ -1570,7 +1570,7 @@ int idParser::EvaluateTokens( idToken *tokens, signed long int *intvalue, double
 					o->op = t->subtype;
 					o->priority = PC_OperatorPriority(t->subtype);
 					o->parentheses = parentheses;
-					o->next = NULL;
+					o->next = nullptr;
 					o->prev = lastoperator;
 					if (lastoperator) lastoperator->next = o;
 					else firstoperator = o;
@@ -1807,15 +1807,15 @@ int idParser::Evaluate( signed long int *intvalue, double *floatvalue, int integ
 		idParser::Error( "no value after #if/#elif" );
 		return false;
 	}
-	firsttoken = NULL;
-	lasttoken = NULL;
+	firsttoken = nullptr;
+	lasttoken = nullptr;
 	do {
 		//if the token is a name
 		if (token.type == TT_NAME) {
 			if (defined) {
 				defined = false;
 				t = new idToken(token);
-				t->next = NULL;
+				t->next = nullptr;
 				if (lasttoken) lasttoken->next = t;
 				else firsttoken = t;
 				lasttoken = t;
@@ -1823,7 +1823,7 @@ int idParser::Evaluate( signed long int *intvalue, double *floatvalue, int integ
 			else if ( token == "defined" ) {
 				defined = true;
 				t = new idToken(token);
-				t->next = NULL;
+				t->next = nullptr;
 				if (lasttoken) lasttoken->next = t;
 				else firsttoken = t;
 				lasttoken = t;
@@ -1843,7 +1843,7 @@ int idParser::Evaluate( signed long int *intvalue, double *floatvalue, int integ
 		//if the token is a number or a punctuation
 		else if (token.type == TT_NUMBER || token.type == TT_PUNCTUATION) {
 			t = new idToken(token);
-			t->next = NULL;
+			t->next = nullptr;
 			if (lasttoken) lasttoken->next = t;
 			else firsttoken = t;
 			lasttoken = t;
@@ -1903,15 +1903,15 @@ int idParser::DollarEvaluate( signed long int *intvalue, double *floatvalue, int
 		return false;
 	}
 	indent = 1;
-	firsttoken = NULL;
-	lasttoken = NULL;
+	firsttoken = nullptr;
+	lasttoken = nullptr;
 	do {
 		//if the token is a name
 		if (token.type == TT_NAME) {
 			if (defined) {
 				defined = false;
 				t = new idToken(token);
-				t->next = NULL;
+				t->next = nullptr;
 				if (lasttoken) lasttoken->next = t;
 				else firsttoken = t;
 				lasttoken = t;
@@ -1919,7 +1919,7 @@ int idParser::DollarEvaluate( signed long int *intvalue, double *floatvalue, int
 			else if ( token == "defined" ) {
 				defined = true;
 				t = new idToken(token);
-				t->next = NULL;
+				t->next = nullptr;
 				if (lasttoken) lasttoken->next = t;
 				else firsttoken = t;
 				lasttoken = t;
@@ -1944,7 +1944,7 @@ int idParser::DollarEvaluate( signed long int *intvalue, double *floatvalue, int
 				break;
 			}
 			t = new idToken(token);
-			t->next = NULL;
+			t->next = nullptr;
 			if (lasttoken) lasttoken->next = t;
 			else firsttoken = t;
 			lasttoken = t;
@@ -1991,7 +1991,7 @@ int idParser::Directive_elif( void ) {
 		idParser::Error( "misplaced #elif" );
 		return false;
 	}
-	if ( !idParser::Evaluate( &value, NULL, true ) ) {
+	if ( !idParser::Evaluate( &value, nullptr, true ) ) {
 		return false;
 	}
 	skip = (value == 0);
@@ -2008,7 +2008,7 @@ int idParser::Directive_if( void ) {
 	signed long int value;
 	int skip;
 
-	if ( !idParser::Evaluate( &value, NULL, true ) ) {
+	if ( !idParser::Evaluate( &value, nullptr, true ) ) {
 		return false;
 	}
 	skip = (value == 0);
@@ -2085,8 +2085,8 @@ void idParser::UnreadSignToken( void ) {
 	idToken token;
 
 	token.line = idParser::scriptstack->GetLineNum();
-	token.whiteSpaceStart_p = NULL;
-	token.whiteSpaceEnd_p = NULL;
+	token.whiteSpaceStart_p = nullptr;
+	token.whiteSpaceEnd_p = nullptr;
 	token.linesCrossed = 0;
 	token.flags = 0;
 	token = "-";
@@ -2100,21 +2100,22 @@ void idParser::UnreadSignToken( void ) {
 idParser::Directive_eval
 ================
 */
-int idParser::Directive_eval( void ) {
+int idParser::Directive_eval( void ) 
+{
 	signed long int value;
 	idToken token;
 	char buf[128];
 
-	if ( !idParser::Evaluate( &value, NULL, true ) ) {
+	if ( !idParser::Evaluate( &value, nullptr, true ) ) {
 		return false;
 	}
 
 	token.line = idParser::scriptstack->GetLineNum();
-	token.whiteSpaceStart_p = NULL;
-	token.whiteSpaceEnd_p = NULL;
+	token.whiteSpaceStart_p = nullptr;
+	token.whiteSpaceEnd_p = nullptr;
 	token.linesCrossed = 0;
 	token.flags = 0;
-	sprintf(buf, "%d", abs(value));
+	sprintf( buf, "%ld", std::abs(value));
 	token = buf;
 	token.type = TT_NUMBER;
 	token.subtype = TT_INTEGER|TT_LONG|TT_DECIMAL;
@@ -2135,13 +2136,13 @@ int idParser::Directive_evalfloat( void ) {
 	idToken token;
 	char buf[128];
 
-	if ( !idParser::Evaluate( NULL, &value, false ) ) {
+	if ( !idParser::Evaluate( nullptr, &value, false ) ) {
 		return false;
 	}
 
 	token.line = idParser::scriptstack->GetLineNum();
-	token.whiteSpaceStart_p = NULL;
-	token.whiteSpaceEnd_p = NULL;
+	token.whiteSpaceStart_p = nullptr;
+	token.whiteSpaceEnd_p = nullptr;
 	token.linesCrossed = 0;
 	token.flags = 0;
 	sprintf(buf, "%1.2f", idMath::Fabs(value));
@@ -2244,21 +2245,21 @@ int idParser::DollarDirective_evalint( void ) {
 	idToken token;
 	char buf[128];
 
-	if ( !idParser::DollarEvaluate( &value, NULL, true ) ) {
+	if ( !idParser::DollarEvaluate( &value, nullptr, true ) ) {
 		return false;
 	}
 
 	token.line = idParser::scriptstack->GetLineNum();
-	token.whiteSpaceStart_p = NULL;
-	token.whiteSpaceEnd_p = NULL;
+	token.whiteSpaceStart_p = nullptr;
+	token.whiteSpaceEnd_p = nullptr;
 	token.linesCrossed = 0;
 	token.flags = 0;
-	sprintf( buf, "%d", abs( value ) );
+	sprintf( buf, "%ld", std::abs( value ) );
 	token = buf;
 	token.type = TT_NUMBER;
 	token.subtype = TT_INTEGER | TT_LONG | TT_DECIMAL | TT_VALUESVALID;
-	token.intvalue = abs( value );
-	token.floatvalue = abs( value );
+	token.intvalue = std::abs( value );
+	token.floatvalue = std::abs( value );
 	idParser::UnreadSourceToken( &token );
 	if ( value < 0 ) {
 		idParser::UnreadSignToken();
@@ -2276,21 +2277,21 @@ int idParser::DollarDirective_evalfloat( void ) {
 	idToken token;
 	char buf[128];
 
-	if ( !idParser::DollarEvaluate( NULL, &value, false ) ) {
+	if ( !idParser::DollarEvaluate( nullptr, &value, false ) ) {
 		return false;
 	}
 
 	token.line = idParser::scriptstack->GetLineNum();
-	token.whiteSpaceStart_p = NULL;
-	token.whiteSpaceEnd_p = NULL;
+	token.whiteSpaceStart_p = nullptr;
+	token.whiteSpaceEnd_p = nullptr;
 	token.linesCrossed = 0;
 	token.flags = 0;
-	sprintf( buf, "%1.2f", fabs( value ) );
+	sprintf( buf, "%1.2f", std::abs( value ) );
 	token = buf;
 	token.type = TT_NUMBER;
 	token.subtype = TT_FLOAT | TT_LONG | TT_DECIMAL | TT_VALUESVALID;
-	token.intvalue = (unsigned long) fabs( value );
-	token.floatvalue = fabs( value );
+	token.intvalue = (unsigned long) std::abs( value );
+	token.floatvalue = std::abs( value );
 	idParser::UnreadSourceToken( &token );
 	if ( value < 0 ) {
 		idParser::UnreadSignToken();
@@ -2916,7 +2917,7 @@ idParser::SetMarker
 ================
 */
 void idParser::SetMarker( void ) {
-	marker_p = NULL;
+	marker_p = nullptr;
 }
 
 /*
@@ -2930,7 +2931,7 @@ void idParser::GetStringFromMarker( idStr& out, bool clean ) {
 	char*	p;
 	char	save;
 
-	if ( marker_p == NULL ) {
+	if ( marker_p == nullptr ) {
 		marker_p = scriptstack->buffer;
 	}
 		
@@ -2940,7 +2941,7 @@ void idParser::GetStringFromMarker( idStr& out, bool clean ) {
 		p = (char*)scriptstack->script_p;
 	}
 	
-	// Set the end character to NULL to give us a complete string
+	// Set the end character to nullptr to give us a complete string
 	save = *p;
 	*p = 0;
 	
@@ -2955,7 +2956,7 @@ void idParser::GetStringFromMarker( idStr& out, bool clean ) {
 		out = marker_p;
 	}
 	
-	// restore the character we set to NULL
+	// restore the character we set to nullptr
 	*p = save;		
 }
 
@@ -3024,17 +3025,17 @@ int idParser::LoadFile( const char *filename, bool OSPath ) {
 	}
 	script->SetFlags( idParser::flags );
 	script->SetPunctuations( idParser::punctuations );
-	script->next = NULL;
+	script->next = nullptr;
 	idParser::OSPath = OSPath;
 	idParser::filename = filename;
 	idParser::scriptstack = script;
-	idParser::tokens = NULL;
-	idParser::indentstack = NULL;
+	idParser::tokens = nullptr;
+	idParser::indentstack = nullptr;
 	idParser::skip = 0;
 	idParser::loaded = true;
 
 	if ( !idParser::definehash ) {
-		idParser::defines = NULL;
+		idParser::defines = nullptr;
 		idParser::definehash = (define_t **) Mem_ClearedAlloc( DEFINEHASHSIZE * sizeof(define_t *) );
 		idParser::AddGlobalDefinesToSource();
 	}
@@ -3060,16 +3061,16 @@ int idParser::LoadMemory(const char *ptr, int length, const char *name ) {
 	}
 	script->SetFlags( idParser::flags );
 	script->SetPunctuations( idParser::punctuations );
-	script->next = NULL;
+	script->next = nullptr;
 	idParser::filename = name;
 	idParser::scriptstack = script;
-	idParser::tokens = NULL;
-	idParser::indentstack = NULL;
+	idParser::tokens = nullptr;
+	idParser::indentstack = nullptr;
 	idParser::skip = 0;
 	idParser::loaded = true;
 
 	if ( !idParser::definehash ) {
-		idParser::defines = NULL;
+		idParser::defines = nullptr;
 		idParser::definehash = (define_t **) Mem_ClearedAlloc( DEFINEHASHSIZE * sizeof(define_t *) );
 		idParser::AddGlobalDefinesToSource();
 	}
@@ -3117,9 +3118,9 @@ void idParser::FreeSource( bool keepDefines ) {
 					FreeDefine(define);
 				}
 			}
-			defines = NULL;
+			defines = nullptr;
 			Mem_Free( idParser::definehash );
-			definehash = NULL;
+			definehash = nullptr;
 		}
 	}
 	loaded = false;
@@ -3177,12 +3178,12 @@ idParser::idParser() {
 	this->OSPath = false;
 	this->punctuations = 0;
 	this->flags = 0;
-	this->scriptstack = NULL;
-	this->indentstack = NULL;
-	this->definehash = NULL;
-	this->defines = NULL;
-	this->tokens = NULL;
-	this->marker_p = NULL;
+	this->scriptstack = nullptr;
+	this->indentstack = nullptr;
+	this->definehash = nullptr;
+	this->defines = nullptr;
+	this->tokens = nullptr;
+	this->marker_p = nullptr;
 }
 
 /*
@@ -3195,12 +3196,12 @@ idParser::idParser( int flags ) {
 	this->OSPath = false;
 	this->punctuations = 0;
 	this->flags = flags;
-	this->scriptstack = NULL;
-	this->indentstack = NULL;
-	this->definehash = NULL;
-	this->defines = NULL;
-	this->tokens = NULL;
-	this->marker_p = NULL;
+	this->scriptstack = nullptr;
+	this->indentstack = nullptr;
+	this->definehash = nullptr;
+	this->defines = nullptr;
+	this->tokens = nullptr;
+	this->marker_p = nullptr;
 }
 
 /*
@@ -3213,12 +3214,12 @@ idParser::idParser( const char *filename, int flags, bool OSPath ) {
 	this->OSPath = true;
 	this->punctuations = 0;
 	this->flags = flags;
-	this->scriptstack = NULL;
-	this->indentstack = NULL;
-	this->definehash = NULL;
-	this->defines = NULL;
-	this->tokens = NULL;
-	this->marker_p = NULL;
+	this->scriptstack = nullptr;
+	this->indentstack = nullptr;
+	this->definehash = nullptr;
+	this->defines = nullptr;
+	this->tokens = nullptr;
+	this->marker_p = nullptr;
 	LoadFile( filename, OSPath );
 }
 
@@ -3232,12 +3233,12 @@ idParser::idParser( const char *ptr, int length, const char *name, int flags ) {
 	this->OSPath = false;
 	this->punctuations = 0;
 	this->flags = flags;
-	this->scriptstack = NULL;
-	this->indentstack = NULL;
-	this->definehash = NULL;
-	this->defines = NULL;
-	this->tokens = NULL;
-	this->marker_p = NULL;
+	this->scriptstack = nullptr;
+	this->indentstack = nullptr;
+	this->definehash = nullptr;
+	this->defines = nullptr;
+	this->tokens = nullptr;
+	this->marker_p = nullptr;
 	LoadMemory( ptr, length, name );
 }
 
