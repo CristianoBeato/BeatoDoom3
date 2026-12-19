@@ -589,7 +589,7 @@ static bool R_ClipLineToLight(	const idVec3 &a, const idVec3 &b, const idPlane f
 		}
 
 #if 0
-		if ( idMath::Fabs(d1 - d2) < 0.001 ) {
+		if ( std::abs(d1 - d2) < 0.001 ) {
 			d2 = d1 - 0.1;
 		}
 #endif
@@ -1074,9 +1074,9 @@ void crFrontend::MakeShadowFrustums( idRenderLightLocal *light )
 		// increase the light radius to cover any origin offsets.
 		// this will cause some shadows to extend out of the exact light
 		// volume, but is simpler than adjusting all the frustums
-		adjustedRadius[0] = light->parms.lightRadius[0] + idMath::Fabs( light->parms.lightCenter[0] );
-		adjustedRadius[1] = light->parms.lightRadius[1] + idMath::Fabs( light->parms.lightCenter[1] );
-		adjustedRadius[2] = light->parms.lightRadius[2] + idMath::Fabs( light->parms.lightCenter[2] );
+		adjustedRadius[0] = light->parms.lightRadius[0] + std::abs( light->parms.lightCenter[0] );
+		adjustedRadius[1] = light->parms.lightRadius[1] + std::abs( light->parms.lightCenter[1] );
+		adjustedRadius[2] = light->parms.lightRadius[2] + std::abs( light->parms.lightCenter[2] );
 
 		light->numShadowFrustums = 0;
 		// a point light has to project against six planes

@@ -1309,11 +1309,11 @@ cm_polygon_t *idCollisionModelManagerLocal::TryMergePolygons( cm_model_t *model,
 	if ( p1->material != p2->material ) {
 		return NULL;
 	}
-	if ( idMath::Fabs( p1->plane.Dist() - p2->plane.Dist() ) > NORMAL_EPSILON ) {
+	if ( std::abs( p1->plane.Dist() - p2->plane.Dist() ) > NORMAL_EPSILON ) {
 		return NULL;
 	}
 	for ( i = 0; i < 3; i++ ) {
-		if ( idMath::Fabs( p1->plane.Normal()[i] - p2->plane.Normal()[i] ) > NORMAL_EPSILON ) {
+		if ( std::abs( p1->plane.Normal()[i] - p2->plane.Normal()[i] ) > NORMAL_EPSILON ) {
 			return NULL;
 		}
 		if ( p1->bounds[0][i] > p2->bounds[1][i] ) {
@@ -1685,11 +1685,11 @@ void idCollisionModelManagerLocal::FindInternalEdgesOnPolygon( cm_model_t *model
 		else {
 			// both vertices should be on the plane of the other polygon
 			d = p2->plane.Distance( *v1 );
-			if ( idMath::Fabs(d) > VERTEX_EPSILON ) {
+			if ( std::abs(d) > VERTEX_EPSILON ) {
 				continue;
 			}
 			d = p2->plane.Distance( *v2 );
-			if ( idMath::Fabs(d) > VERTEX_EPSILON ) {
+			if ( std::abs(d) > VERTEX_EPSILON ) {
 				continue;
 			}
 		}
@@ -2278,7 +2278,7 @@ int idCollisionModelManagerLocal::GetVertex( cm_model_t *model, const idVec3 &v,
 	idVec3 vert, *p;
 	
 	for (i = 0; i < 3; i++) {
-		if ( idMath::Fabs(v[i] - idMath::Rint(v[i])) < INTEGRAL_EPSILON )
+		if ( std::abs(v[i] - idMath::Rint(v[i])) < INTEGRAL_EPSILON )
 			vert[i] = idMath::Rint(v[i]);
 		else
 			vert[i] = v[i];
@@ -2289,9 +2289,9 @@ int idCollisionModelManagerLocal::GetVertex( cm_model_t *model, const idVec3 &v,
 	for (vn = cm_vertexHash->First( hashKey ); vn >= 0; vn = cm_vertexHash->Next( vn ) ) {
 		p = &model->vertices[vn].p;
 		// first compare z-axis because hash is based on x-y plane
-		if (idMath::Fabs(vert[2] - (*p)[2]) < VERTEX_EPSILON &&
-			idMath::Fabs(vert[0] - (*p)[0]) < VERTEX_EPSILON &&
-			idMath::Fabs(vert[1] - (*p)[1]) < VERTEX_EPSILON )
+		if (std::abs(vert[2] - (*p)[2]) < VERTEX_EPSILON &&
+			std::abs(vert[0] - (*p)[0]) < VERTEX_EPSILON &&
+			std::abs(vert[1] - (*p)[1]) < VERTEX_EPSILON )
 		{
 			*vertexNum = vn;
 			return true;
@@ -2539,7 +2539,7 @@ void idCollisionModelManagerLocal::CreatePatchPolygons( cm_model_t *model, idSur
 				plane.FitThroughPoint( mesh[v1].xyz );
 				dot = plane.Distance( mesh[v4].xyz );
 				// if we can turn it into a quad
-				if ( idMath::Fabs(dot) < 0.1f ) {
+				if ( std::abs(dot) < 0.1f ) {
 					w.Clear();
 					w += mesh[v1].xyz;
 					w += mesh[v2].xyz;

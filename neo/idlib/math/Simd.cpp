@@ -270,7 +270,7 @@ void TestAdd( void )
 
 	for ( uint32_t i = 0; i < COUNT; i++ ) 
 	{
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
 		{
 			i = 0;
 			break;
@@ -301,7 +301,7 @@ void TestAdd( void )
 
 	for ( uint32_t i = 0; i < COUNT; i++ ) 
 	{
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
 		{
 			v = i;
 			break;
@@ -358,7 +358,7 @@ void TestSub( void )
 	}
 
 	for ( uint32_t i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
 		{
 			v = i;
 			break;
@@ -389,7 +389,7 @@ void TestSub( void )
 
 	for ( uint32_t i = 0; i < COUNT; i++ ) 
 	{
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
 		{
 			v = i;
 			break;
@@ -446,7 +446,7 @@ void TestMul( void )
 
 	for ( uint32_t i = 0; i < COUNT; i++ ) 
 	{
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
 		{
 			v = i;
 			break;
@@ -477,7 +477,7 @@ void TestMul( void )
 
 	for ( uint32_t i = 0; i < COUNT; i++ ) 
 	{
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
 		{
 			v = i;
 			break;
@@ -511,7 +511,7 @@ void TestDiv( void )
 		do 
 		{
 			fsrc1[i] = srnd.CRandomFloat() * 10.0f;
-		} while( idMath::Fabs( fsrc1[i] ) < 0.1f );
+		} while( std::abs( fsrc1[i] ) < 0.1f );
 	}
 
 	idLib::common->Printf("====================================\n" );
@@ -538,7 +538,7 @@ void TestDiv( void )
 	}
 
 	for ( uint32_t i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) 
 		{
 			v = i;
 			break;
@@ -570,7 +570,7 @@ void TestDiv( void )
 
 	for ( uint32_t i = 0; i < COUNT; i++ ) 
 	{
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-3f ) 
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-3f ) 
 		{
 			v = i;
 			break;
@@ -627,7 +627,7 @@ void TestMulAdd( void ) {
 		}
 
 		for ( i = 0; i < COUNT; i++ ) {
-			if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+			if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
 				break;
 			}
 		}
@@ -683,7 +683,7 @@ void TestMulSub( void ) {
 		}
 
 		for ( i = 0; i < COUNT; i++ ) {
-			if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+			if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
 				break;
 			}
 		}
@@ -749,7 +749,7 @@ void TestDot( void ) {
 	}
 
 	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
 			break;
 		}
 	}
@@ -775,7 +775,7 @@ void TestDot( void ) {
 	}
 
 	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
 			break;
 		}
 	}
@@ -801,7 +801,7 @@ void TestDot( void ) {
 	}
 
 	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
 			break;
 		}
 	}
@@ -827,7 +827,7 @@ void TestDot( void ) {
 	}
 
 	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
 			break;
 		}
 	}
@@ -853,7 +853,7 @@ void TestDot( void ) {
 	}
 
 	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
 			break;
 		}
 	}
@@ -879,7 +879,7 @@ void TestDot( void ) {
 	}
 
 	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-5f ) {
 			break;
 		}
 	}
@@ -905,7 +905,7 @@ void TestDot( void ) {
 	}
 
 	for ( i = 0; i < COUNT; i++ ) {
-		if ( idMath::Fabs( fdst0[i] - fdst1[i] ) > 1e-4f ) {
+		if ( std::abs( fdst0[i] - fdst1[i] ) > 1e-4f ) {
 			break;
 		}
 	}
@@ -934,7 +934,7 @@ void TestDot( void ) {
 			end = StopRecordTime();
 			GetBest( start, end, bestClocksSIMD );
 		}
-		result = idMath::Fabs( dot1 - dot2 ) < 1e-4f ? "ok" : S_COLOR_RED"X";
+		result = std::abs( dot1 - dot2 ) < 1e-4f ? "ok" : S_COLOR_RED"X";
 		PrintClocks( va( "   simd->Dot( float[%2d] * float[%2d] ) %s", j, j, result ), 1, bestClocksSIMD, bestClocksGeneric );
 	}
 }
@@ -3329,7 +3329,7 @@ void TestSoundUpSampling( void ) {
 			}
 
 			for ( i = 0; i < MIXBUFFER_SAMPLES*numSpeakers; i++ ) {
-				if ( idMath::Fabs( samples1[i] - samples2[i] ) > SOUND_UPSAMPLE_EPSILON ) {
+				if ( std::abs( samples1[i] - samples2[i] ) > SOUND_UPSAMPLE_EPSILON ) {
 					break;
 				}
 			}
@@ -3359,7 +3359,7 @@ void TestSoundUpSampling( void ) {
 			}
 
 			for ( i = 0; i < MIXBUFFER_SAMPLES*numSpeakers; i++ ) {
-				if ( idMath::Fabs( samples1[i] - samples2[i] ) > SOUND_UPSAMPLE_EPSILON ) {
+				if ( std::abs( samples1[i] - samples2[i] ) > SOUND_UPSAMPLE_EPSILON ) {
 					break;
 				}
 			}
@@ -3426,7 +3426,7 @@ void TestSoundMixing( void ) {
 	}
 
 	for ( i = 0; i < MIXBUFFER_SAMPLES*6; i++ ) {
-		if ( idMath::Fabs( mixBuffer1[i] - mixBuffer2[i] ) > SOUND_MIX_EPSILON ) {
+		if ( std::abs( mixBuffer1[i] - mixBuffer2[i] ) > SOUND_MIX_EPSILON ) {
 			break;
 		}
 	}
@@ -3458,7 +3458,7 @@ void TestSoundMixing( void ) {
 	}
 
 	for ( i = 0; i < MIXBUFFER_SAMPLES*6; i++ ) {
-		if ( idMath::Fabs( mixBuffer1[i] - mixBuffer2[i] ) > SOUND_MIX_EPSILON ) {
+		if ( std::abs( mixBuffer1[i] - mixBuffer2[i] ) > SOUND_MIX_EPSILON ) {
 			break;
 		}
 	}
@@ -3491,7 +3491,7 @@ void TestSoundMixing( void ) {
 	}
 
 	for ( i = 0; i < MIXBUFFER_SAMPLES*6; i++ ) {
-		if ( idMath::Fabs( mixBuffer1[i] - mixBuffer2[i] ) > SOUND_MIX_EPSILON ) {
+		if ( std::abs( mixBuffer1[i] - mixBuffer2[i] ) > SOUND_MIX_EPSILON ) {
 			break;
 		}
 	}
@@ -3523,7 +3523,7 @@ void TestSoundMixing( void ) {
 	}
 
 	for ( i = 0; i < MIXBUFFER_SAMPLES*6; i++ ) {
-		if ( idMath::Fabs( mixBuffer1[i] - mixBuffer2[i] ) > SOUND_MIX_EPSILON ) {
+		if ( std::abs( mixBuffer1[i] - mixBuffer2[i] ) > SOUND_MIX_EPSILON ) {
 			break;
 		}
 	}
@@ -3607,7 +3607,7 @@ void TestMath( void ) {
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
 	}
-	PrintClocks( "    idMath::Fabs( tst )", 1, bestClocks );
+	PrintClocks( "    std::abs( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = 10.0f + 100.0f * rnd.RandomFloat();
@@ -3625,37 +3625,37 @@ void TestMath( void ) {
 	tst = rnd.RandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		start = StartRecordTime();
-		tst = idMath::Sqrt( tst );
+		tst = std::sqrt( tst );
 		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.RandomFloat();
 	}
-	PrintClocks( "    idMath::Sqrt( tst )", 1, bestClocks );
+	PrintClocks( "    std::sqrt( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = rnd.RandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		start = StartRecordTime();
-		tst = idMath::Sqrt16( tst );
+		tst = std::sqrt16( tst );
 		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.RandomFloat();
 	}
-	PrintClocks( "  idMath::Sqrt16( tst )", 1, bestClocks );
+	PrintClocks( "  std::sqrt16( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = rnd.RandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		start = StartRecordTime();
-		tst = idMath::Sqrt64( tst );
+		tst = std::sqrt64( tst );
 		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.RandomFloat();
 	}
-	PrintClocks( "  idMath::Sqrt64( tst )", 1, bestClocks );
+	PrintClocks( "  std::sqrt64( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = rnd.RandomFloat();
@@ -3673,49 +3673,49 @@ void TestMath( void ) {
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		start = StartRecordTime();
-		tst = idMath::Sin( tst );
+		tst = std::sin( tst );
 		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
 	}
-	PrintClocks( "     idMath::Sin( tst )", 1, bestClocks );
+	PrintClocks( "     std::sin( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		start = StartRecordTime();
-		tst = idMath::Sin16( tst );
+		tst = std::sin( tst );
 		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
 	}
-	PrintClocks( "   idMath::Sin16( tst )", 1, bestClocks );
+	PrintClocks( "   std::sin( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		start = StartRecordTime();
-		tst = idMath::Cos( tst );
+		tst = std::cos( tst );
 		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
 	}
-	PrintClocks( "     idMath::Cos( tst )", 1, bestClocks );
+	PrintClocks( "     std::cos( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		start = StartRecordTime();
-		tst = idMath::Cos16( tst );
+		tst = std::cos( tst );
 		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
 	}
-	PrintClocks( "   idMath::Cos16( tst )", 1, bestClocks );
+	PrintClocks( "   std::cos( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
@@ -3757,13 +3757,13 @@ void TestMath( void ) {
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		start = StartRecordTime();
-		tst = idMath::Tan16( tst );
+		tst = std::tan( tst );
 		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
 	}
-	PrintClocks( "   idMath::Tan16( tst )", 1, bestClocks );
+	PrintClocks( "   std::tan( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
@@ -3793,13 +3793,13 @@ void TestMath( void ) {
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		start = StartRecordTime();
-		tst = idMath::ACos( tst );
+		tst = std::acos( tst );
 		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst * ( 1.0f / idMath::PI );
 		tst = rnd.CRandomFloat();
 	}
-	PrintClocks( "    idMath::ACos( tst )", 1, bestClocks );
+	PrintClocks( "    std::acos( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
@@ -3829,25 +3829,25 @@ void TestMath( void ) {
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		start = StartRecordTime();
-		tst = idMath::ATan16( tst );
+		tst = std::atan( tst );
 		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
 	}
-	PrintClocks( "  idMath::ATan16( tst )", 1, bestClocks );
+	PrintClocks( "  std::atan( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		start = StartRecordTime();
-		tst = idMath::Pow( 2.7f, tst );
+		tst = std::pow( 2.7f, tst );
 		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst * 0.1f;
 		tst = rnd.CRandomFloat();
 	}
-	PrintClocks( "    idMath::Pow( tst )", 1, bestClocks );
+	PrintClocks( "    std::pow( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
@@ -3865,13 +3865,13 @@ void TestMath( void ) {
 	tst = rnd.CRandomFloat();
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		start = StartRecordTime();
-		tst = idMath::Exp( tst );
+		tst = std::exp( tst );
 		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst * 0.1f;
 		tst = rnd.CRandomFloat();
 	}
-	PrintClocks( "    idMath::Exp( tst )", 1, bestClocks );
+	PrintClocks( "    std::exp( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();
@@ -3890,13 +3890,13 @@ void TestMath( void ) {
 	for ( i = 0; i < NUMTESTS; i++ ) {
 		tst = fabs( tst ) + 1.0f;
 		start = StartRecordTime();
-		tst = idMath::Log( tst );
+		tst = std::log( tst );
 		end = StopRecordTime();
 		GetBest( start, end, bestClocks );
 		testvar = ( testvar + tst ) * tst;
 		tst = rnd.CRandomFloat();
 	}
-	PrintClocks( "    idMath::Log( tst )", 1, bestClocks );
+	PrintClocks( "    std::log( tst )", 1, bestClocks );
 
 	bestClocks = 0;
 	tst = rnd.CRandomFloat();

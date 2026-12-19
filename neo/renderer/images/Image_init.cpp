@@ -475,7 +475,7 @@ static void CreateSquareLight( void ) {
 			} else {
 				dy = 0;
 			}
-			d = (byte)idMath::Sqrt( dx * dx + dy * dy );
+			d = (byte)std::sqrt( dx * dx + dy * dy );
 			if ( d > 32 ) {
 				d = 32;
 			}
@@ -729,7 +729,7 @@ for ( i = 0 ; i < 256 ; i++ ) {
 		for (y=0 ; y<FOG_SIZE ; y++) {
 			float	d;
 
-			d = idMath::Sqrt( (x - FOG_SIZE/2) * (x - FOG_SIZE/2) 
+			d = std::sqrt( (x - FOG_SIZE/2) * (x - FOG_SIZE/2) 
 				+ (y - FOG_SIZE/2) * (y - FOG_SIZE / 2) );
 			d /= FOG_SIZE/2-1;
 
@@ -765,7 +765,7 @@ Height values below zero are inside the fog volume
 static const float	RAMP_RANGE =	8;
 static const float	DEEP_RANGE =	-30;
 static float	FogFraction( float viewHeight, float targetHeight ) {
-	float	total = idMath::Fabs( targetHeight - viewHeight );
+	float	total = std::abs( targetHeight - viewHeight );
 
 //	return targetHeight >= 0 ? 0 : 1.0;
 
@@ -883,7 +883,7 @@ void R_QuadraticImage( idImage *image ) {
 			float	d;
 
 			d = x - (QUADRATIC_WIDTH/2 - 0.5);
-			d = idMath::Fabs( d );
+			d = std::abs( d );
 			d -= 0.5;
 			d /= QUADRATIC_WIDTH/2;
 		
@@ -1330,7 +1330,7 @@ void idImageManager::SetNormalPalette( void )
 		float	f, y;
 
 		f = ( i + 1 ) / 8.5;
-		y = idMath::Sqrt( 1.0 - f * f );
+		y = std::sqrt( 1.0 - f * f );
 		y = 1.0 - y;
 
 		compressedToOriginal[7-i] = 127 - (int)( y * 127 + 0.5 );
@@ -1367,7 +1367,7 @@ void idImageManager::SetNormalPalette( void )
 			if ( t < 0 ) {
 				t = 0;
 			}
-			v[2] = idMath::Sqrt( t );
+			v[2] = std::sqrt( t );
 
 			temptable[(i*16+j)*3+0] = 128 + floor( 127 * v[0] + 0.5 );
 			temptable[(i*16+j)*3+1] = 128 + floor( 127 * v[1] );
@@ -1385,7 +1385,7 @@ void idImageManager::SetNormalPalette( void )
 			if ( t < 0 ) {
 				t = 0;
 			}
-			v[2] = idMath::Sqrt( t );
+			v[2] = std::sqrt( t );
 
 			temptable[(i*16+j)*3+0] = (byte)(128 + floor( 127 * v[0] + 0.5 ));
 			temptable[(i*16+j)*3+1] = (byte)(128 + floor( 127 * v[1] ));

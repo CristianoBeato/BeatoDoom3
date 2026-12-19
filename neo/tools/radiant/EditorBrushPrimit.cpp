@@ -65,19 +65,19 @@ void ComputeAxisBase(idVec3 &normal, idVec3D &texS, idVec3D &texT) {
 	double	RotY, RotZ;
 
 	// do some cleaning
-	if (idMath::Fabs(normal[0]) < 1e-6) {
+	if (std::abs(normal[0]) < 1e-6) {
 		normal[0] = 0.0f;
 	}
 
-	if (idMath::Fabs(normal[1]) < 1e-6) {
+	if (std::abs(normal[1]) < 1e-6) {
 		normal[1] = 0.0f;
 	}
 
-	if (idMath::Fabs(normal[2]) < 1e-6) {
+	if (std::abs(normal[2]) < 1e-6) {
 		normal[2] = 0.0f;
 	}
 
-	RotY = -atan2(normal[2], idMath::Sqrt(normal[1] * normal[1] + normal[0] * normal[0]));
+	RotY = -atan2(normal[2], std::sqrt(normal[1] * normal[1] + normal[0] * normal[0]));
 	RotZ = atan2(normal[1], normal[0]);
 
 	// rotate (0,1,0) and (0,0,1) to compute texS and texT
@@ -371,23 +371,23 @@ void TexMatToFakeTexCoords(float texMat[2][3], float shift[2], float *rot, float
 #ifdef _DEBUG
 
 	// check this matrix is orthogonal
-	if (idMath::Fabs(texMat[0][0] * texMat[0][1] + texMat[1][0] * texMat[1][1]) > ZERO_EPSILON) {
+	if (std::abs(texMat[0][0] * texMat[0][1] + texMat[1][0] * texMat[1][1]) > ZERO_EPSILON) {
 		common->Printf("Warning : non orthogonal texture matrix in TexMatToFakeTexCoords\n");
 	}
 #endif
-	scale[0] = idMath::Sqrt(texMat[0][0] * texMat[0][0] + texMat[1][0] * texMat[1][0]);
-	scale[1] = idMath::Sqrt(texMat[0][1] * texMat[0][1] + texMat[1][1] * texMat[1][1]);
+	scale[0] = std::sqrt(texMat[0][0] * texMat[0][0] + texMat[1][0] * texMat[1][0]);
+	scale[1] = std::sqrt(texMat[0][1] * texMat[0][1] + texMat[1][1] * texMat[1][1]);
 #ifdef _DEBUG
 	if (scale[0] < ZERO_EPSILON || scale[1] < ZERO_EPSILON) {
 		common->Printf("Warning : unexpected scale==0 in TexMatToFakeTexCoords\n");
 	}
 #endif
 	// compute rotate value
-	if (idMath::Fabs(texMat[0][0]) < ZERO_EPSILON)
+	if (std::abs(texMat[0][0]) < ZERO_EPSILON)
 	{
 #ifdef _DEBUG
 		// check brushprimit_texdef[1][0] is not zero
-		if (idMath::Fabs(texMat[1][0]) < ZERO_EPSILON) {
+		if (std::abs(texMat[1][0]) < ZERO_EPSILON) {
 			common->Printf("Warning : unexpected texdef[1][0]==0 in TexMatToFakeTexCoords\n");
 		}
 #endif
@@ -532,7 +532,7 @@ void ComputeBest2DVector(idVec3 v, idVec3 X, idVec3 Y, int &x, int &y) {
 	double	sx, sy;
 	sx = DotProduct(v, X);
 	sy = DotProduct(v, Y);
-	if (idMath::Fabs(sy) > idMath::Fabs(sx)) {
+	if (std::abs(sy) > std::abs(sx)) {
 		x = 0;
 		if (sy > 0.0) {
 			y = 1;
@@ -1007,11 +1007,11 @@ void Face_GetScale_BrushPrimit(face_t *face, float *s, float *t, float *rot) {
 	// apply a given scale (on S and T)
 	ConvertTexMatWithQTexture(BPO, face->d_texture, aux, NULL);
 
-	*s = idMath::Sqrt(aux[0][0] * aux[0][0] + aux[1][0] * aux[1][0]);
-	*t = idMath::Sqrt(aux[0][1] * aux[0][1] + aux[1][1] * aux[1][1]);
+	*s = std::sqrt(aux[0][0] * aux[0][0] + aux[1][0] * aux[1][0]);
+	*t = std::sqrt(aux[0][1] * aux[0][1] + aux[1][1] * aux[1][1]);
 
 	// compute rotate value
-	if (idMath::Fabs(face->brushprimit_texdef.coords[0][0]) < ZERO_EPSILON)
+	if (std::abs(face->brushprimit_texdef.coords[0][0]) < ZERO_EPSILON)
 	{
 		// rotate is +-90
 		if (face->brushprimit_texdef.coords[1][0] > 0) {
@@ -1068,8 +1068,8 @@ void Face_SetExplicitScale_BrushPrimit(face_t *face, float s, float t) {
 
 	// reset the scale (normalize the matrix)
 	double	v1, v2;
-	v1 = idMath::Sqrt(aux[0][0] * aux[0][0] + aux[1][0] * aux[1][0]);
-	v2 = idMath::Sqrt(aux[0][1] * aux[0][1] + aux[1][1] * aux[1][1]);
+	v1 = std::sqrt(aux[0][0] * aux[0][0] + aux[1][0] * aux[1][0]);
+	v2 = std::sqrt(aux[0][1] * aux[0][1] + aux[1][1] * aux[1][1]);
 
 	if (s == 0.0) {
 		s = v1;
@@ -1187,8 +1187,8 @@ void Face_SetAxialScale_BrushPrimit(face_t *face, bool y) {
 	}
 
 	double dist = len.Length();
-	double width = idMath::Fabs(max.x - min.x);
-	double height = idMath::Fabs(max.z - min.z);
+	double width = std::abs(max.x - min.x);
+	double height = std::abs(max.z - min.z);
 
 	//len = maxs[2] - mins[2];
 	//double yDist = len.Length();

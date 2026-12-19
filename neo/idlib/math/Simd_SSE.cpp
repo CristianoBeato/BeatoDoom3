@@ -11674,9 +11674,9 @@ void VPCALL idSIMD_SSE::BlendJoints( idJointQuat *joints, const idJointQuat *ble
 		scale0 = 1.0f - cosom * cosom;
 		scale0 = ( scale0 <= 0.0f ) ? SIMD_SP_tiny[0] : scale0;
 		sinom = idMath::InvSqrt( scale0 );
-		omega = idMath::ATan16( scale0 * sinom, cosom );
-		scale0 = idMath::Sin16( ( 1.0f - lerp ) * omega ) * sinom;
-		scale1 = idMath::Sin16( lerp * omega ) * sinom;
+		omega = std::atan( scale0 * sinom, cosom );
+		scale0 = std::sin( ( 1.0f - lerp ) * omega ) * sinom;
+		scale1 = std::sin( lerp * omega ) * sinom;
 
 		(*(unsigned long *)&scale1) ^= signBit;
 

@@ -92,7 +92,7 @@ bool idLCP_Square::FactorClamped( void ) {
 
 	for ( i = 0; i < numClamped; i++ ) {
 
-		s = idMath::Fabs( clamped[i][i] );
+		s = std::abs( clamped[i][i] );
 
 		if ( s == 0.0f ) {
 			return false;
@@ -421,7 +421,7 @@ void idLCP_Square::GetMaxStep( int d, float dir, float &maxStep, int &limit, int
 	float s;
 
 	// default to a full step for the current variable
-	if ( idMath::Fabs( delta_a[d] ) > LCP_DELTA_ACCEL_EPSILON ) {
+	if ( std::abs( delta_a[d] ) > LCP_DELTA_ACCEL_EPSILON ) {
 		maxStep = -a[d] / delta_a[d];
 	} else {
 		maxStep = 0.0f;
@@ -622,10 +622,10 @@ bool idLCP_Square::Solve( const idMatX &o_m, idVecX &o_x, const idVecX &o_b, con
 			for ( j = boxStartIndex; j < m.GetNumRows(); j++ ) {
 				s = o_x[boxIndex[j]];
 				if ( lo[j] != -idMath::INFINITY ) {
-					lo[j] = - idMath::Fabs( lo[j] * s );
+					lo[j] = - std::abs( lo[j] * s );
 				}
 				if ( hi[j] != idMath::INFINITY ) {
-					hi[j] = idMath::Fabs( hi[j] * s );
+					hi[j] = std::abs( hi[j] * s );
 				}
 			}
 		}
@@ -647,7 +647,7 @@ bool idLCP_Square::Solve( const idMatX &o_m, idVecX &o_x, const idVecX &o_b, con
 		}
 
 		// if inside the clamped region
-		if ( idMath::Fabs( a[i] ) <= LCP_ACCEL_EPSILON ) {
+		if ( std::abs( a[i] ) <= LCP_ACCEL_EPSILON ) {
 			side[i] = 0;
 			AddClamped( i );
 			continue;
@@ -766,7 +766,7 @@ bool idLCP_Square::Solve( const idMatX &o_m, idVecX &o_x, const idVecX &o_b, con
 				if ( lo[i] != hi[i] && a[i] > LCP_ACCEL_EPSILON ) {
 					int bah2 = 1;
 				}
-			} else if ( f[i] < lo[i] || f[i] > hi[i] || idMath::Fabs( a[i] ) > 1.0f ) {
+			} else if ( f[i] < lo[i] || f[i] > hi[i] || std::abs( a[i] ) > 1.0f ) {
 				int bah3 = 1;
 			}
 		}
@@ -1211,7 +1211,7 @@ void idLCP_Symmetric::GetMaxStep( int d, float dir, float &maxStep, int &limit, 
 	float s;
 
 	// default to a full step for the current variable
-	if ( idMath::Fabs( delta_a[d] ) > LCP_DELTA_ACCEL_EPSILON ) {
+	if ( std::abs( delta_a[d] ) > LCP_DELTA_ACCEL_EPSILON ) {
 		maxStep = -a[d] / delta_a[d];
 	} else {
 		maxStep = 0.0f;
@@ -1416,10 +1416,10 @@ bool idLCP_Symmetric::Solve( const idMatX &o_m, idVecX &o_x, const idVecX &o_b, 
 			for ( j = boxStartIndex; j < m.GetNumRows(); j++ ) {
 				s = o_x[boxIndex[j]];
 				if ( lo[j] != -idMath::INFINITY ) {
-					lo[j] = - idMath::Fabs( lo[j] * s );
+					lo[j] = - std::abs( lo[j] * s );
 				}
 				if ( hi[j] != idMath::INFINITY ) {
-					hi[j] = idMath::Fabs( hi[j] * s );
+					hi[j] = std::abs( hi[j] * s );
 				}
 			}
 		}
@@ -1441,7 +1441,7 @@ bool idLCP_Symmetric::Solve( const idMatX &o_m, idVecX &o_x, const idVecX &o_b, 
 		}
 
 		// if inside the clamped region
-		if ( idMath::Fabs( a[i] ) <= LCP_ACCEL_EPSILON ) {
+		if ( std::abs( a[i] ) <= LCP_ACCEL_EPSILON ) {
 			side[i] = 0;
 			AddClamped( i, false );
 			continue;
@@ -1560,7 +1560,7 @@ bool idLCP_Symmetric::Solve( const idMatX &o_m, idVecX &o_x, const idVecX &o_b, 
 				if ( lo[i] != hi[i] && a[i] > LCP_ACCEL_EPSILON ) {
 					int bah2 = 1;
 				}
-			} else if ( f[i] < lo[i] || f[i] > hi[i] || idMath::Fabs( a[i] ) > 1.0f ) {
+			} else if ( f[i] < lo[i] || f[i] > hi[i] || std::abs( a[i] ) > 1.0f ) {
 				int bah3 = 1;
 			}
 		}

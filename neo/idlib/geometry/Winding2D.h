@@ -154,7 +154,7 @@ ID_INLINE bool idWinding2D::Plane2DIntersection( const idVec3 &plane1, const idV
 	n11 = plane2.x * plane2.x + plane2.y * plane2.y;
 	det = n00 * n11 - n01 * n01;
 
-	if ( idMath::Fabs(det) < 1e-6f ) {
+	if ( std::abs(det) < 1e-6f ) {
 		return false;
 	}
 

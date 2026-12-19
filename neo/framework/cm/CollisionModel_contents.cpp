@@ -600,10 +600,10 @@ int idCollisionModelManagerLocal::ContentsTrm( trace_t *results, const idVec3 &s
 			tw.bounds[0][i] = tw.end[i] + tw.size[0][i] - CM_BOX_EPSILON;
 			tw.bounds[1][i] = tw.start[i] + tw.size[1][i] + CM_BOX_EPSILON;
 		}
-		if ( idMath::Fabs(tw.size[0][i]) > idMath::Fabs(tw.size[1][i]) ) {
-			tw.extents[i] = idMath::Fabs( tw.size[0][i] ) + CM_BOX_EPSILON;
+		if ( std::abs(tw.size[0][i]) > std::abs(tw.size[1][i]) ) {
+			tw.extents[i] = std::abs( tw.size[0][i] ) + CM_BOX_EPSILON;
 		} else {
-			tw.extents[i] = idMath::Fabs( tw.size[1][i] ) + CM_BOX_EPSILON;
+			tw.extents[i] = std::abs( tw.size[1][i] ) + CM_BOX_EPSILON;
 		}
 	}
 

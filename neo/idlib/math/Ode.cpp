@@ -335,7 +335,7 @@ float idODE_RK4Adaptive::Evaluate( const float *state, float *newState, float t0
 		// get max estimated error
         max = 0.0;
 		for ( i = 0; i < dimension; i++ ) {
-			error = idMath::Fabs( (newState[i] - tmpState[i]) / (delta * d1[i] + 1e-10) );
+			error = std::abs( (newState[i] - tmpState[i]) / (delta * d1[i] + 1e-10) );
 			if ( error > max ) {
 				max = error;
 			}

@@ -2765,7 +2765,7 @@ void idAFConstraint_Spring::Evaluate( float invTimeStep ) {
 	force = a2 - a1;
 	d = force * force;
 	if ( d != 0.0f ) {
-		dampingForce = damping * idMath::Fabs( (velocity2 - velocity1) * force ) / d;
+		dampingForce = damping * std::abs( (velocity2 - velocity1) * force ) / d;
 	}
 	else {
 		dampingForce = 0.0f;
@@ -3539,7 +3539,7 @@ void idAFConstraint_ConeLimit::DebugDraw( void ) {
 
 	// draw cone
 	ax.NormalVectors( x, y );
-	sinAngle = idMath::Sqrt( 1.0f - cosAngle * cosAngle );
+	sinAngle = std::sqrt( 1.0f - cosAngle * cosAngle );
 	x *= size * sinAngle;
 	y *= size * sinAngle;
 	z = anchor + ax * size * cosAngle;
@@ -3987,7 +3987,7 @@ void idAFConstraint_Suspension::Evaluate( float invTimeStep ) {
 	suspensionLength = suspensionUp + suspensionDown;
 	springDir = trace.endpos - start;
 	springLength = trace.fraction * suspensionLength;
-	dampingForce = suspensionDamping * idMath::Fabs( ( vel2 - vel1 ) * springDir ) / ( 1.0f + springLength * springLength );
+	dampingForce = suspensionDamping * std::abs( ( vel2 - vel1 ) * springDir ) / ( 1.0f + springLength * springLength );
 	compression = suspensionLength - springLength;
 	springForce = compression * compression * suspensionKCompress - dampingForce;
 
@@ -5655,7 +5655,7 @@ bool idPhysics_AF::EvaluateContacts( void ) {
 						if ( ( contacts[k].point - contactInfo[j].point ).LengthSqr() < Square( 2.0f ) ) {
 							break;
 						}
-						if ( idMath::Fabs( contacts[k].normal * contactInfo[j].normal ) > 0.9f ) {
+						if ( std::abs( contacts[k].normal * contactInfo[j].normal ) > 0.9f ) {
 							numBodyContacts++;
 						}
 					}

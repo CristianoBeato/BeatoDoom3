@@ -72,7 +72,7 @@ static void AxializeVector( idVec3 &v ) {
 	}
 
 	for (i = 0; i < 3; i++) {
-		a[i] = idMath::Fabs(v[i]);
+		a[i] = std::abs(v[i]);
 	}
 
 	if (a[0] > a[1] && a[0] > a[2]) {

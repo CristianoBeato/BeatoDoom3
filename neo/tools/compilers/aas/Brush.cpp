@@ -337,7 +337,7 @@ bool idBrush::FromWinding( const idWinding &w, const idPlane &windingPlane ) {
 
 	bestAxis = 0;
 	for ( i = 1; i < 3; i++ ) {
-		if ( idMath::Fabs( windingPlane.Normal()[i] ) > idMath::Fabs( windingPlane.Normal()[bestAxis] ) ) {
+		if ( std::abs( windingPlane.Normal()[i] ) > std::abs( windingPlane.Normal()[bestAxis] ) ) {
 			bestAxis = i;
 		}
 	}
@@ -1440,7 +1440,7 @@ void idBrushList::SetFlagOnFacingBrushSides( const idPlane &plane, int flag ) {
 	const idWinding *w;
 
 	for ( b = head; b; b = b->next ) {
-		if ( idMath::Fabs( b->GetBounds().PlaneDistance( plane ) ) > 0.1f ) {
+		if ( std::abs( b->GetBounds().PlaneDistance( plane ) ) > 0.1f ) {
 			continue;
 		}
 		for ( i = 0; i < b->GetNumSides(); i++ ) {

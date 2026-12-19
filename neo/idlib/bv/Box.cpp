@@ -333,9 +333,9 @@ float idBox::PlaneDistance( const idPlane &plane ) const {
 	float d1, d2;
 
 	d1 = plane.Distance( center );
-	d2 = idMath::Fabs( extents[0] * plane.Normal()[0] ) +
-			idMath::Fabs( extents[1] * plane.Normal()[1] ) +
-				idMath::Fabs( extents[2] * plane.Normal()[2] );
+	d2 = std::abs( extents[0] * plane.Normal()[0] ) +
+			std::abs( extents[1] * plane.Normal()[1] ) +
+				std::abs( extents[2] * plane.Normal()[2] );
 
 	if ( d1 - d2 > 0.0f ) {
 		return d1 - d2;
@@ -355,9 +355,9 @@ int idBox::PlaneSide( const idPlane &plane, const float epsilon ) const {
 	float d1, d2;
 
 	d1 = plane.Distance( center );
-	d2 = idMath::Fabs( extents[0] * plane.Normal()[0] ) +
-			idMath::Fabs( extents[1] * plane.Normal()[1] ) +
-				idMath::Fabs( extents[2] * plane.Normal()[2] );
+	d2 = std::abs( extents[0] * plane.Normal()[0] ) +
+			std::abs( extents[1] * plane.Normal()[1] ) +
+				std::abs( extents[2] * plane.Normal()[2] );
 
 	if ( d1 - d2 > epsilon ) {
 		return PLANESIDE_FRONT;
@@ -387,11 +387,11 @@ bool idBox::IntersectsBox( const idBox &a ) const {
     c[0][1] = axis[0] * a.axis[1];
     c[0][2] = axis[0] * a.axis[2];
     axisdir[0] = axis[0] * dir;
-    ac[0][0] = idMath::Fabs( c[0][0] );
-    ac[0][1] = idMath::Fabs( c[0][1] );
-    ac[0][2] = idMath::Fabs( c[0][2] );
+    ac[0][0] = std::abs( c[0][0] );
+    ac[0][1] = std::abs( c[0][1] );
+    ac[0][2] = std::abs( c[0][2] );
 
-    d = idMath::Fabs( axisdir[0] );
+    d = std::abs( axisdir[0] );
 	e0 = extents[0];
     e1 = a.extents[0] * ac[0][0] + a.extents[1] * ac[0][1] + a.extents[2] * ac[0][2];
 	if ( d > e0 + e1 ) {
@@ -403,11 +403,11 @@ bool idBox::IntersectsBox( const idBox &a ) const {
     c[1][1] = axis[1] * a.axis[1];
     c[1][2] = axis[1] * a.axis[2];
     axisdir[1] = axis[1] * dir;
-    ac[1][0] = idMath::Fabs( c[1][0] );
-    ac[1][1] = idMath::Fabs( c[1][1] );
-    ac[1][2] = idMath::Fabs( c[1][2] );
+    ac[1][0] = std::abs( c[1][0] );
+    ac[1][1] = std::abs( c[1][1] );
+    ac[1][2] = std::abs( c[1][2] );
 
-    d = idMath::Fabs( axisdir[1] );
+    d = std::abs( axisdir[1] );
 	e0 = extents[1];
     e1 = a.extents[0] * ac[1][0] + a.extents[1] * ac[1][1] + a.extents[2] * ac[1][2];
 	if ( d > e0 + e1 ) {
@@ -419,11 +419,11 @@ bool idBox::IntersectsBox( const idBox &a ) const {
     c[2][1] = axis[2] * a.axis[1];
     c[2][2] = axis[2] * a.axis[2];
     axisdir[2] = axis[2] * dir;
-    ac[2][0] = idMath::Fabs( c[2][0] );
-    ac[2][1] = idMath::Fabs( c[2][1] );
-    ac[2][2] = idMath::Fabs( c[2][2] );
+    ac[2][0] = std::abs( c[2][0] );
+    ac[2][1] = std::abs( c[2][1] );
+    ac[2][2] = std::abs( c[2][2] );
 
-    d = idMath::Fabs( axisdir[2] );
+    d = std::abs( axisdir[2] );
 	e0 = extents[2];
     e1 = a.extents[0] * ac[2][0] + a.extents[1] * ac[2][1] + a.extents[2] * ac[2][2];
 	if ( d > e0 + e1 ) {
@@ -431,7 +431,7 @@ bool idBox::IntersectsBox( const idBox &a ) const {
 	}
 
     // axis C0 + t * B0
-    d = idMath::Fabs( a.axis[0] * dir );
+    d = std::abs( a.axis[0] * dir );
     e0 = extents[0] * ac[0][0] + extents[1] * ac[1][0] + extents[2] * ac[2][0];
 	e1 = a.extents[0];
 	if ( d > e0 + e1 ) {
@@ -439,7 +439,7 @@ bool idBox::IntersectsBox( const idBox &a ) const {
 	}
 
     // axis C0 + t * B1
-    d = idMath::Fabs( a.axis[1] * dir );
+    d = std::abs( a.axis[1] * dir );
     e0 = extents[0] * ac[0][1] + extents[1] * ac[1][1] + extents[2] * ac[2][1];
 	e1 = a.extents[1];
 	if ( d > e0 + e1 ) {
@@ -447,7 +447,7 @@ bool idBox::IntersectsBox( const idBox &a ) const {
 	}
 
     // axis C0 + t * B2
-    d = idMath::Fabs( a.axis[2] * dir );
+    d = std::abs( a.axis[2] * dir );
     e0 = extents[0] * ac[0][2] + extents[1] * ac[1][2] + extents[2] * ac[2][2];
 	e1 = a.extents[2];
 	if ( d > e0 + e1 ) {
@@ -455,7 +455,7 @@ bool idBox::IntersectsBox( const idBox &a ) const {
 	}
 
     // axis C0 + t * A0xB0
-    d = idMath::Fabs( axisdir[2] * c[1][0] - axisdir[1] * c[2][0] );
+    d = std::abs( axisdir[2] * c[1][0] - axisdir[1] * c[2][0] );
     e0 = extents[1] * ac[2][0] + extents[2] * ac[1][0];
     e1 = a.extents[1] * ac[0][2] + a.extents[2] * ac[0][1];
 	if ( d > e0 + e1 ) {
@@ -463,7 +463,7 @@ bool idBox::IntersectsBox( const idBox &a ) const {
 	}
 
     // axis C0 + t * A0xB1
-    d = idMath::Fabs( axisdir[2] * c[1][1] - axisdir[1] * c[2][1] );
+    d = std::abs( axisdir[2] * c[1][1] - axisdir[1] * c[2][1] );
     e0 = extents[1] * ac[2][1] + extents[2] * ac[1][1];
     e1 = a.extents[0] * ac[0][2] + a.extents[2] * ac[0][0];
 	if ( d > e0 + e1 ) {
@@ -471,7 +471,7 @@ bool idBox::IntersectsBox( const idBox &a ) const {
 	}
 
     // axis C0 + t * A0xB2
-    d = idMath::Fabs( axisdir[2] * c[1][2] - axisdir[1] * c[2][2] );
+    d = std::abs( axisdir[2] * c[1][2] - axisdir[1] * c[2][2] );
     e0 = extents[1] * ac[2][2] + extents[2] * ac[1][2];
     e1 = a.extents[0] * ac[0][1] + a.extents[1] * ac[0][0];
     if ( d > e0 + e1 ) {
@@ -479,7 +479,7 @@ bool idBox::IntersectsBox( const idBox &a ) const {
 	}
 
     // axis C0 + t * A1xB0
-    d = idMath::Fabs( axisdir[0] * c[2][0] - axisdir[2] * c[0][0] );
+    d = std::abs( axisdir[0] * c[2][0] - axisdir[2] * c[0][0] );
     e0 = extents[0] * ac[2][0] + extents[2] * ac[0][0];
     e1 = a.extents[1] * ac[1][2] + a.extents[2] * ac[1][1];
 	if ( d > e0 + e1 ) {
@@ -487,7 +487,7 @@ bool idBox::IntersectsBox( const idBox &a ) const {
 	}
 
     // axis C0 + t * A1xB1
-    d = idMath::Fabs( axisdir[0] * c[2][1] - axisdir[2] * c[0][1] );
+    d = std::abs( axisdir[0] * c[2][1] - axisdir[2] * c[0][1] );
     e0 = extents[0] * ac[2][1] + extents[2] * ac[0][1];
     e1 = a.extents[0] * ac[1][2] + a.extents[2] * ac[1][0];
 	if ( d > e0 + e1 ) {
@@ -495,7 +495,7 @@ bool idBox::IntersectsBox( const idBox &a ) const {
 	}
 
     // axis C0 + t * A1xB2
-    d = idMath::Fabs( axisdir[0] * c[2][2] - axisdir[2] * c[0][2] );
+    d = std::abs( axisdir[0] * c[2][2] - axisdir[2] * c[0][2] );
     e0 = extents[0] * ac[2][2] + extents[2] * ac[0][2];
     e1 = a.extents[0] * ac[1][1] + a.extents[1] * ac[1][0];
 	if ( d > e0 + e1 ) {
@@ -503,7 +503,7 @@ bool idBox::IntersectsBox( const idBox &a ) const {
 	}
 
     // axis C0 + t * A2xB0
-    d = idMath::Fabs( axisdir[1] * c[0][0] - axisdir[0] * c[1][0] );
+    d = std::abs( axisdir[1] * c[0][0] - axisdir[0] * c[1][0] );
     e0 = extents[0] * ac[1][0] + extents[1] * ac[0][0];
     e1 = a.extents[1] * ac[2][2] + a.extents[2] * ac[2][1];
 	if ( d > e0 + e1 ) {
@@ -511,7 +511,7 @@ bool idBox::IntersectsBox( const idBox &a ) const {
 	}
 
     // axis C0 + t * A2xB1
-    d = idMath::Fabs( axisdir[1] * c[0][1] - axisdir[0] * c[1][1] );
+    d = std::abs( axisdir[1] * c[0][1] - axisdir[0] * c[1][1] );
     e0 = extents[0] * ac[1][1] + extents[1] * ac[0][1];
     e1 = a.extents[0] * ac[2][2] + a.extents[2] * ac[2][0];
 	if ( d > e0 + e1 ) {
@@ -519,7 +519,7 @@ bool idBox::IntersectsBox( const idBox &a ) const {
 	}
 
     // axis C0 + t * A2xB2
-    d = idMath::Fabs( axisdir[1] * c[0][2] - axisdir[0] * c[1][2] );
+    d = std::abs( axisdir[1] * c[0][2] - axisdir[0] * c[1][2] );
     e0 = extents[0] * ac[1][2] + extents[1] * ac[0][2];
     e1 = a.extents[0] * ac[2][1] + a.extents[1] * ac[2][0];
 	if ( d > e0 + e1 ) {
@@ -541,32 +541,32 @@ bool idBox::LineIntersection( const idVec3 &start, const idVec3 &end ) const {
     idVec3 lineCenter = start + lineDir;
     idVec3 dir = lineCenter - center;
 
-    ld[0] = idMath::Fabs( lineDir * axis[0] );
-	if ( idMath::Fabs( dir * axis[0] ) > extents[0] + ld[0] ) {
+    ld[0] = std::abs( lineDir * axis[0] );
+	if ( std::abs( dir * axis[0] ) > extents[0] + ld[0] ) {
         return false;
 	}
 
-    ld[1] = idMath::Fabs( lineDir * axis[1] );
-	if ( idMath::Fabs( dir * axis[1] ) > extents[1] + ld[1] ) {
+    ld[1] = std::abs( lineDir * axis[1] );
+	if ( std::abs( dir * axis[1] ) > extents[1] + ld[1] ) {
         return false;
 	}
 
-    ld[2] = idMath::Fabs( lineDir * axis[2] );
-	if ( idMath::Fabs( dir * axis[2] ) > extents[2] + ld[2] ) {
+    ld[2] = std::abs( lineDir * axis[2] );
+	if ( std::abs( dir * axis[2] ) > extents[2] + ld[2] ) {
         return false;
 	}
 
     idVec3 cross = lineDir.Cross( dir );
 
-	if ( idMath::Fabs( cross * axis[0] ) > extents[1] * ld[2] + extents[2] * ld[1] ) {
+	if ( std::abs( cross * axis[0] ) > extents[1] * ld[2] + extents[2] * ld[1] ) {
         return false;
 	}
 
-	if ( idMath::Fabs( cross * axis[1] ) > extents[0] * ld[2] + extents[2] * ld[0] ) {
+	if ( std::abs( cross * axis[1] ) > extents[0] * ld[2] + extents[2] * ld[0] ) {
         return false;
 	}
 
-	if ( idMath::Fabs( cross * axis[2] ) > extents[0] * ld[1] + extents[1] * ld[0] ) {
+	if ( std::abs( cross * axis[2] ) > extents[0] * ld[1] + extents[1] * ld[0] ) {
         return false;
 	}
 

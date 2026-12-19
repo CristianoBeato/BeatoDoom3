@@ -2414,7 +2414,7 @@ void idAI::Turn( void ) {
 		current_yaw += turnAmount;
 		current_yaw = idMath::AngleNormalize180( current_yaw );
 		diff2 = idMath::AngleNormalize180( ideal_yaw - current_yaw );
-		if ( idMath::Fabs( diff2 ) < 0.1f ) {
+		if ( std::abs( diff2 ) < 0.1f ) {
 			current_yaw = ideal_yaw;
 		}
 	}
@@ -2442,7 +2442,7 @@ bool idAI::FacingIdeal( void ) {
 	}
 
 	diff = idMath::AngleNormalize180( current_yaw - ideal_yaw );
-	if ( idMath::Fabs( diff ) < 0.01f ) {
+	if ( std::abs( diff ) < 0.01f ) {
 		// force it to be exact
 		current_yaw = ideal_yaw;
 		return true;
@@ -2923,7 +2923,7 @@ void idAI::AddFlyBob( idVec3 &vel ) {
 
 	if ( fly_bob_strength ) {
 		t = MS2SEC( gameLocal.time + entityNumber * 497 );
-		fly_bob_add = ( viewAxis[ 1 ] * idMath::Sin16( t * fly_bob_horz ) + viewAxis[ 2 ] * idMath::Sin16( t * fly_bob_vert ) ) * fly_bob_strength;
+		fly_bob_add = ( viewAxis[ 1 ] * std::sin( t * fly_bob_horz ) + viewAxis[ 2 ] * std::sin( t * fly_bob_vert ) ) * fly_bob_strength;
 		vel += fly_bob_add * MS2SEC( gameLocal.msec );
 		if ( ai_debugMove.GetBool() ) {
 			const idVec3 &origin = physicsObj.GetOrigin();
@@ -4162,8 +4162,8 @@ idProjectile *idAI::LaunchProjectile( const char *jointname, idEntity *target, b
 
 	// adjust his aim so it's not perfect.  uses sine based movement so the tracers appear less random in their spread.
 	float t = MS2SEC( gameLocal.time + entityNumber * 497 );
-	ang.pitch += idMath::Sin16( t * 5.1 ) * attack_accuracy;
-	ang.yaw	+= idMath::Sin16( t * 6.7 ) * attack_accuracy;
+	ang.pitch += std::sin( t * 5.1 ) * attack_accuracy;
+	ang.yaw	+= std::sin( t * 6.7 ) * attack_accuracy;
 
 	if ( clampToAttackCone ) {
 		// clamp the attack direction to be within monster's attack cone so he doesn't do
@@ -4181,9 +4181,9 @@ idProjectile *idAI::LaunchProjectile( const char *jointname, idEntity *target, b
 	float spreadRad = DEG2RAD( projectile_spread );
 	for( i = 0; i < num_projectiles; i++ ) {
 		// spread the projectiles out
-		angle = idMath::Sin( spreadRad * gameLocal.random.RandomFloat() );
+		angle = std::sin( spreadRad * gameLocal.random.RandomFloat() );
 		spin = (float)DEG2RAD( 360.0f ) * gameLocal.random.RandomFloat();
-		dir = axis[ 0 ] + axis[ 2 ] * ( angle * idMath::Sin( spin ) ) - axis[ 1 ] * ( angle * idMath::Cos( spin ) );
+		dir = axis[ 0 ] + axis[ 2 ] * ( angle * std::sin( spin ) ) - axis[ 1 ] * ( angle * std::cos( spin ) );
 		dir.Normalize();
 
 		// launch the projectile
@@ -4820,7 +4820,7 @@ bool idAI::UpdateAnimationControllers( void ) {
 		}
 	}
 
-	if ( idMath::Fabs( newLookAng.yaw ) < 0.1f ) {
+	if ( std::abs( newLookAng.yaw ) < 0.1f ) {
 		alignHeadTime = gameLocal.time;
 	}
 
@@ -5031,7 +5031,7 @@ void idCombatNode::DrawDebugInfo( void ) {
 
 		const idMat3 &axis = node->GetPhysics()->GetAxis();
 		float cone_dot = node->cone_right * axis[ 1 ];
-		if ( idMath::Fabs( cone_dot ) > 0.1 ) {
+		if ( std::abs( cone_dot ) > 0.1 ) {
 			float cone_dist = node->max_dist / cone_dot;
 			idVec3 pos1 = org + leftDir * node->min_dist;
 			idVec3 pos2 = org + leftDir * cone_dist;

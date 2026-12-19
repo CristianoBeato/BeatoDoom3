@@ -42,15 +42,15 @@ float idBounds::GetRadius( void ) const {
 
 	total = 0.0f;
 	for ( i = 0; i < 3; i++ ) {
-		b0 = (float)idMath::Fabs( b[0][i] );
-		b1 = (float)idMath::Fabs( b[1][i] );
+		b0 = (float)std::abs( b[0][i] );
+		b1 = (float)std::abs( b[1][i] );
 		if ( b0 > b1 ) {
 			total += b0 * b0;
 		} else {
 			total += b1 * b1;
 		}
 	}
-	return idMath::Sqrt( total );
+	return std::sqrt( total );
 }
 
 /*
@@ -64,15 +64,15 @@ float idBounds::GetRadius( const idVec3 &center ) const {
 
 	total = 0.0f;
 	for ( i = 0; i < 3; i++ ) {
-		b0 = (float)idMath::Fabs( center[i] - b[0][i] );
-		b1 = (float)idMath::Fabs( b[1][i] - center[i] );
+		b0 = (float)std::abs( center[i] - b[0][i] );
+		b1 = (float)std::abs( b[1][i] - center[i] );
 		if ( b0 > b1 ) {
 			total += b0 * b0;
 		} else {
 			total += b1 * b1;
 		}
 	}
-	return idMath::Sqrt( total );
+	return std::sqrt( total );
 }
 
 /*
@@ -87,9 +87,9 @@ float idBounds::PlaneDistance( const idPlane &plane ) const {
 	center = ( b[0] + b[1] ) * 0.5f;
 
 	d1 = plane.Distance( center );
-	d2 = idMath::Fabs( ( b[1][0] - center[0] ) * plane.Normal()[0] ) +
-			idMath::Fabs( ( b[1][1] - center[1] ) * plane.Normal()[1] ) +
-				idMath::Fabs( ( b[1][2] - center[2] ) * plane.Normal()[2] );
+	d2 = std::abs( ( b[1][0] - center[0] ) * plane.Normal()[0] ) +
+			std::abs( ( b[1][1] - center[1] ) * plane.Normal()[1] ) +
+				std::abs( ( b[1][2] - center[2] ) * plane.Normal()[2] );
 
 	if ( d1 - d2 > 0.0f ) {
 		return d1 - d2;
@@ -112,9 +112,9 @@ int idBounds::PlaneSide( const idPlane &plane, const float epsilon ) const {
 	center = ( b[0] + b[1] ) * 0.5f;
 
 	d1 = plane.Distance( center );
-	d2 = idMath::Fabs( ( b[1][0] - center[0] ) * plane.Normal()[0] ) +
-			idMath::Fabs( ( b[1][1] - center[1] ) * plane.Normal()[1] ) +
-				idMath::Fabs( ( b[1][2] - center[2] ) * plane.Normal()[2] );
+	d2 = std::abs( ( b[1][0] - center[0] ) * plane.Normal()[0] ) +
+			std::abs( ( b[1][1] - center[1] ) * plane.Normal()[1] ) +
+				std::abs( ( b[1][2] - center[2] ) * plane.Normal()[2] );
 
 	if ( d1 - d2 > epsilon ) {
 		return PLANESIDE_FRONT;
@@ -140,32 +140,32 @@ bool idBounds::LineIntersection( const idVec3 &start, const idVec3 &end ) const 
     idVec3 lineCenter = start + lineDir;
     idVec3 dir = lineCenter - center;
 
-    ld[0] = idMath::Fabs( lineDir[0] );
-	if ( idMath::Fabs( dir[0] ) > extents[0] + ld[0] ) {
+    ld[0] = std::abs( lineDir[0] );
+	if ( std::abs( dir[0] ) > extents[0] + ld[0] ) {
         return false;
 	}
 
-    ld[1] = idMath::Fabs( lineDir[1] );
-	if ( idMath::Fabs( dir[1] ) > extents[1] + ld[1] ) {
+    ld[1] = std::abs( lineDir[1] );
+	if ( std::abs( dir[1] ) > extents[1] + ld[1] ) {
         return false;
 	}
 
-    ld[2] = idMath::Fabs( lineDir[2] );
-	if ( idMath::Fabs( dir[2] ) > extents[2] + ld[2] ) {
+    ld[2] = std::abs( lineDir[2] );
+	if ( std::abs( dir[2] ) > extents[2] + ld[2] ) {
         return false;
 	}
 
     idVec3 cross = lineDir.Cross( dir );
 
-	if ( idMath::Fabs( cross[0] ) > extents[1] * ld[2] + extents[2] * ld[1] ) {
+	if ( std::abs( cross[0] ) > extents[1] * ld[2] + extents[2] * ld[1] ) {
         return false;
 	}
 
-	if ( idMath::Fabs( cross[1] ) > extents[0] * ld[2] + extents[2] * ld[0] ) {
+	if ( std::abs( cross[1] ) > extents[0] * ld[2] + extents[2] * ld[0] ) {
         return false;
 	}
 
-	if ( idMath::Fabs( cross[2] ) > extents[0] * ld[1] + extents[1] * ld[0] ) {
+	if ( std::abs( cross[2] ) > extents[0] * ld[1] + extents[1] * ld[0] ) {
         return false;
 	}
 
@@ -203,7 +203,7 @@ bool idBounds::RayIntersection( const idVec3 &start, const idVec3 &dir, float &s
 			continue;
 		}
 		f = ( start[i] - b[side][i] );
-		if ( ax0 < 0 || idMath::Fabs( f ) > idMath::Fabs( scale * dir[i] ) ) {
+		if ( ax0 < 0 || std::abs( f ) > std::abs( scale * dir[i] ) ) {
 			scale = - ( f / dir[i] );
 			ax0 = i;
 		}
@@ -237,9 +237,9 @@ void idBounds::FromTransformedBounds( const idBounds &bounds, const idVec3 &orig
 	extents = bounds[1] - center;
 
 	for ( i = 0; i < 3; i++ ) {
-		rotatedExtents[i] = idMath::Fabs( extents[0] * axis[0][i] ) +
-							idMath::Fabs( extents[1] * axis[1][i] ) +
-							idMath::Fabs( extents[2] * axis[2][i] );
+		rotatedExtents[i] = std::abs( extents[0] * axis[0][i] ) +
+							std::abs( extents[1] * axis[1][i] ) +
+							std::abs( extents[2] * axis[2][i] );
 	}
 
 	center = origin + center * axis;
@@ -336,10 +336,10 @@ idBounds BoundsForPointRotation( const idVec3 &start, const idRotation &rotation
 			if ( ( 0.5f * (start[i] + end[i]) - origin[i] ) > 0.0f ) 
 			{
 				bounds[0][i] = min( start[i], end[i] );
-				bounds[1][i] = origin[i] + idMath::Sqrt( radiusSqr * ( 1.0f - axis[i] * axis[i] ) );
+				bounds[1][i] = origin[i] + std::sqrt( radiusSqr * ( 1.0f - axis[i] * axis[i] ) );
 			}
 			else {
-				bounds[0][i] = origin[i] - idMath::Sqrt( radiusSqr * ( 1.0f - axis[i] * axis[i] ) );
+				bounds[0][i] = origin[i] - std::sqrt( radiusSqr * ( 1.0f - axis[i] * axis[i] ) );
 				bounds[1][i] = max( start[i], end[i] );
 			}
 		}
@@ -367,7 +367,7 @@ idBounds::FromPointRotation
 void idBounds::FromPointRotation( const idVec3 &point, const idRotation &rotation ) {
 	float radius;
 
-	if ( idMath::Fabs( rotation.GetAngle() ) < 180.0f ) {
+	if ( std::abs( rotation.GetAngle() ) < 180.0f ) {
 		(*this) = BoundsForPointRotation( point, rotation );
 	}
 	else {
@@ -393,7 +393,7 @@ void idBounds::FromBoundsRotation( const idBounds &bounds, const idVec3 &origin,
 	idVec3 point;
 	idBounds rBounds;
 
-	if ( idMath::Fabs( rotation.GetAngle() ) < 180.0f ) {
+	if ( std::abs( rotation.GetAngle() ) < 180.0f ) {
 
 		(*this) = BoundsForPointRotation( bounds[0] * axis + origin, rotation );
 		for ( i = 1; i < 8; i++ ) {

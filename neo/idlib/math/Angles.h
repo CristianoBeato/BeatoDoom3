@@ -206,15 +206,15 @@ ID_INLINE bool idAngles::Compare( const idAngles &a ) const {
 }
 
 ID_INLINE bool idAngles::Compare( const idAngles &a, const float epsilon ) const {
-	if ( idMath::Fabs( pitch - a.pitch ) > epsilon ) {
+	if ( std::abs( pitch - a.pitch ) > epsilon ) {
 		return false;
 	}
 			
-	if ( idMath::Fabs( yaw - a.yaw ) > epsilon ) {
+	if ( std::abs( yaw - a.yaw ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( roll - a.roll ) > epsilon ) {
+	if ( std::abs( roll - a.roll ) > epsilon ) {
 		return false;
 	}
 

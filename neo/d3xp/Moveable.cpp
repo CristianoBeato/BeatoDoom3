@@ -287,7 +287,7 @@ bool idMoveable::Collide( const trace_t &collision, const idVec3 &velocity ) {
 
 	v = -( velocity * collision.c.normal );
 	if ( v > BOUNCE_SOUND_MIN_VELOCITY && gameLocal.time > nextSoundTime ) {
-		f = v > BOUNCE_SOUND_MAX_VELOCITY ? 1.0f : idMath::Sqrt( v - BOUNCE_SOUND_MIN_VELOCITY ) * ( 1.0f / idMath::Sqrt( BOUNCE_SOUND_MAX_VELOCITY - BOUNCE_SOUND_MIN_VELOCITY ) );
+		f = v > BOUNCE_SOUND_MAX_VELOCITY ? 1.0f : std::sqrt( v - BOUNCE_SOUND_MIN_VELOCITY ) * ( 1.0f / std::sqrt( BOUNCE_SOUND_MAX_VELOCITY - BOUNCE_SOUND_MIN_VELOCITY ) );
 		if ( StartSound( "snd_bounce", SND_CHANNEL_ANY, 0, false, NULL ) ) {
 			// don't set the volume unless there is a bounce sound as it overrides the entire channel
 			// which causes footsteps on ai's to not honor their shader parms
@@ -304,7 +304,7 @@ bool idMoveable::Collide( const trace_t &collision, const idVec3 &velocity ) {
 		if ( hasDamage || hasMonsterDamage ) {
 			ent = gameLocal.entities[ collision.c.entityNum ];
 			if ( ent && v > minDamageVelocity ) {
-				f = v > maxDamageVelocity ? 1.0f : idMath::Sqrt( v - minDamageVelocity ) * ( 1.0f / idMath::Sqrt( maxDamageVelocity - minDamageVelocity ) );
+				f = v > maxDamageVelocity ? 1.0f : std::sqrt( v - minDamageVelocity ) * ( 1.0f / std::sqrt( maxDamageVelocity - minDamageVelocity ) );
 				dir = velocity;
 				dir.NormalizeFast();
 				if ( ent->IsType( idAI::Type ) && hasMonsterDamage ) {
@@ -705,16 +705,16 @@ void idBarrel::BarrelThink( void ) {
 			movedDistance = dir.LengthSqr();
 
 			// if the barrel moved and the barrel is not aligned with the gravity direction
-			if ( movedDistance > 0.0f && idMath::Fabs( gravityNormal * curAxis[barrelAxis] ) < 0.7f ) {
+			if ( movedDistance > 0.0f && std::abs( gravityNormal * curAxis[barrelAxis] ) < 0.7f ) {
 
 				// barrel movement since last think frame orthogonal to the barrel axis
-				movedDistance = idMath::Sqrt( movedDistance );
+				movedDistance = std::sqrt( movedDistance );
 				dir *= 1.0f / movedDistance;
-				movedDistance = ( 1.0f - idMath::Fabs( dir * curAxis[barrelAxis] ) ) * movedDistance;
+				movedDistance = ( 1.0f - std::abs( dir * curAxis[barrelAxis] ) ) * movedDistance;
 
 				// get rotation about barrel axis since last think frame
 				angle = lastAxis[(barrelAxis+1)%3] * curAxis[(barrelAxis+1)%3];
-				angle = idMath::ACos( angle );
+				angle = std::acos( angle );
 				// distance along cylinder hull
 				rotatedDistance = angle * radius;
 

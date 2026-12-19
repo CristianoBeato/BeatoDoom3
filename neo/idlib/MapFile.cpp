@@ -71,11 +71,11 @@ static void ComputeAxisBase( const idVec3 &normal, idVec3 &texS, idVec3 &texT ) 
 	idVec3 n;
 
 	// do some cleaning
-	n[0] = ( idMath::Fabs( normal[0] ) < 1e-6f ) ? 0.0f : normal[0];
-	n[1] = ( idMath::Fabs( normal[1] ) < 1e-6f ) ? 0.0f : normal[1];
-	n[2] = ( idMath::Fabs( normal[2] ) < 1e-6f ) ? 0.0f : normal[2];
+	n[0] = ( std::abs( normal[0] ) < 1e-6f ) ? 0.0f : normal[0];
+	n[1] = ( std::abs( normal[1] ) < 1e-6f ) ? 0.0f : normal[1];
+	n[2] = ( std::abs( normal[2] ) < 1e-6f ) ? 0.0f : normal[2];
 
-	RotY = -atan2( n[2], idMath::Sqrt( n[1] * n[1] + n[0] * n[0]) );
+	RotY = -atan2( n[2], std::sqrt( n[1] * n[1] + n[0] * n[0]) );
 	RotZ = atan2( n[1], n[0] );
 	// rotate (0,1,0) and (0,0,1) to compute texS and texT
 	texS[0] = -sin(RotZ);

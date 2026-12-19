@@ -1306,7 +1306,7 @@ void idMover::Event_Sway( float speed, float phase, idAngles &depth ) {
 
 	physicsObj.GetLocalAngles( ang );
 	assert ( speed > 0.0f );
-	duration = idMath::Sqrt( depth[0] * depth[0] + depth[1] * depth[1] + depth[2] * depth[2] ) / speed;
+	duration = std::sqrt( depth[0] * depth[0] + depth[1] * depth[1] + depth[2] * depth[2] ) / speed;
 	angSpeed = depth / ( duration * idMath::SQRT_1OVER2 );
 	physicsObj.SetAngularExtrapolation( extrapolation_t(EXTRAPOLATION_DECELSINE|EXTRAPOLATION_NOSTOP), duration * 1000.0f * phase, duration * 1000.0f, ang, angSpeed, ang_zero );
 }
@@ -3265,9 +3265,9 @@ void idDoor::Spawn( void ) {
 	pos1 = GetPhysics()->GetOrigin();
 
 	// calculate second position
-	abs_movedir[0] = idMath::Fabs( movedir[ 0 ] );
-	abs_movedir[1] = idMath::Fabs( movedir[ 1 ] );
-	abs_movedir[2] = idMath::Fabs( movedir[ 2 ] );
+	abs_movedir[0] = std::abs( movedir[ 0 ] );
+	abs_movedir[1] = std::abs( movedir[ 1 ] );
+	abs_movedir[2] = std::abs( movedir[ 2 ] );
 	size = GetPhysics()->GetAbsBounds()[1] - GetPhysics()->GetAbsBounds()[0];
 	distance = ( abs_movedir * size ) - lip;
 	pos2 = pos1 + distance * movedir;
@@ -4542,12 +4542,12 @@ void idPendulum::Spawn( void ) {
 		}
 	} else {
 		// find pendulum length
-		length = idMath::Fabs( GetPhysics()->GetBounds()[0][2] );
+		length = std::abs( GetPhysics()->GetBounds()[0][2] );
 		if ( length < 8 ) {
 			length = 8;
 		}
 
-		freq = 1 / ( idMath::TWO_PI ) * idMath::Sqrt( g_gravity.GetFloat() / ( 3 * length ) );
+		freq = 1 / ( idMath::TWO_PI ) * std::sqrt( g_gravity.GetFloat() / ( 3 * length ) );
 	}
 
 	physicsObj.SetSelf( this );

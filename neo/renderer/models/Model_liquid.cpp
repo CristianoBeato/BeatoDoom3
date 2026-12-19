@@ -164,8 +164,8 @@ void idRenderModelLiquid::WaterDrop( int x, int y, float *page ) {
 		for ( cx = left; cx < right; cx++ ) {
 			square = cy*cy + cx*cx;
 			if ( square < radsquare ) {
-				dist = idMath::Sqrt( (float)square * invlength );
-				page[verts_x*(cy+y) + cx+x] += idMath::Cos16( dist * idMath::PI * 0.5f ) * drop_height;
+				dist = std::sqrt( (float)square * invlength );
+				page[verts_x*(cy+y) + cx+x] += std::cos( dist * idMath::PI * 0.5f ) * drop_height;
 			}
 		}
 	}

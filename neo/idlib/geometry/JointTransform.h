@@ -209,7 +209,7 @@ ID_INLINE bool idJointMat::Compare( const idJointMat &a, const float epsilon ) c
 	int i;
 
 	for ( i = 0; i < 12; i++ ) {
-		if ( idMath::Fabs( mat[i] - a.mat[i] ) > epsilon ) {
+		if ( std::abs( mat[i] - a.mat[i] ) > epsilon ) {
 			return false;
 		}
 	}

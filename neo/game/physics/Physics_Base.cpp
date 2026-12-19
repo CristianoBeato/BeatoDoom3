@@ -803,7 +803,7 @@ void idPhysics_Base::DrawVelocity( int id, float linearScale, float angularScale
 		}
 		axis = GetAxis( id );
 		vec = axis[2];
-		if ( idMath::Fabs( dir * vec ) > 0.99f ) {
+		if ( std::abs( dir * vec ) > 0.99f ) {
 			vec = axis[0];
 		}
 		vec -= vec * dir * vec;

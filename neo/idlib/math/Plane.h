@@ -189,19 +189,19 @@ ID_INLINE bool idPlane::Compare( const idPlane &p ) const {
 }
 
 ID_INLINE bool idPlane::Compare( const idPlane &p, const float epsilon ) const {
-	if ( idMath::Fabs( a - p.a ) > epsilon ) {
+	if ( std::abs( a - p.a ) > epsilon ) {
 		return false;
 	}
 			
-	if ( idMath::Fabs( b - p.b ) > epsilon ) {
+	if ( std::abs( b - p.b ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( c - p.c ) > epsilon ) {
+	if ( std::abs( c - p.c ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( d - p.d ) > epsilon ) {
+	if ( std::abs( d - p.d ) > epsilon ) {
 		return false;
 	}
 
@@ -209,7 +209,7 @@ ID_INLINE bool idPlane::Compare( const idPlane &p, const float epsilon ) const {
 }
 
 ID_INLINE bool idPlane::Compare( const idPlane &p, const float normalEps, const float distEps ) const {
-	if ( idMath::Fabs( d - p.d ) > distEps ) {
+	if ( std::abs( d - p.d ) > distEps ) {
 		return false;
 	}
 	if ( !Normal().Compare( p.Normal(), normalEps ) ) {
@@ -261,7 +261,7 @@ ID_INLINE bool idPlane::FixDegeneracies( float distEpsilon ) {
 	bool fixedNormal = FixDegenerateNormal();
 	// only fix dist if the normal was degenerate
 	if ( fixedNormal ) {
-		if ( idMath::Fabs( d - idMath::Rint( d ) ) < distEpsilon ) {
+		if ( std::abs( d - idMath::Rint( d ) ) < distEpsilon ) {
 			d = idMath::Rint( d );
 		}
 	}

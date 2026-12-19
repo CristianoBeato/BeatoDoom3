@@ -1414,9 +1414,9 @@ void idTraceModel::VolumeIntegrals( struct volumeIntegrals_s &integrals ) const 
 	for ( i = 0; i < numPolys; i++ ) {
 		poly = &polys[i];
 
-		nx = idMath::Fabs( poly->normal[0] );
-		ny = idMath::Fabs( poly->normal[1] );
-		nz = idMath::Fabs( poly->normal[2] );
+		nx = std::abs( poly->normal[0] );
+		ny = std::abs( poly->normal[1] );
+		nz = std::abs( poly->normal[2] );
 		if ( nx > ny && nx > nz ) {
 			c = 0;
 		}

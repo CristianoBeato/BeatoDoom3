@@ -526,7 +526,7 @@ bool MA_QuickIsVertShared(int faceIndex, int vertIndex) {
 	for( int i = 0; i < 3; i++) {
 		int edge = pMesh->faces[faceIndex].edge[i];
 		if(edge < 0) {
-			edge = idMath::Fabs(edge)-1;
+			edge = std::abs(edge)-1;
 		}
 		if(pMesh->edges[edge].z == 1 && (pMesh->edges[edge].x == vertNum || pMesh->edges[edge].y == vertNum)) {
 			return true;
@@ -548,7 +548,7 @@ void MA_GetSharedFace(int faceIndex, int vertIndex, int& sharedFace, int& shared
 
 		int edge = pMesh->faces[faceIndex].edge[edgeIndex];
 		if(edge < 0) {
-			edge = idMath::Fabs(edge)-1;
+			edge = std::abs(edge)-1;
 		}
 
 		if(pMesh->edges[edge].z == 1 && (pMesh->edges[edge].x == vertNum || pMesh->edges[edge].y == vertNum)) {
@@ -635,7 +635,7 @@ void MA_ParseMesh(idParser& parser) {
 		for(int j = 0; j < 3; j++) {
 			int edge = pMesh->faces[i].edge[j];
 			if(edge < 0) {
-				edge = idMath::Fabs(edge)-1;
+				edge = std::abs(edge)-1;
 				pMesh->faces[i].vertexNum[j] = pMesh->edges[edge].y;
 			} else {
 				pMesh->faces[i].vertexNum[j] = pMesh->edges[edge].x;
@@ -881,8 +881,8 @@ void MA_BuildScale(idMat4& mat, float x, float y, float z) {
 
 void MA_BuildAxisRotation(idMat4& mat, float ang, int axis) {
 
-	float sinAng = idMath::Sin(ang);
-	float cosAng = idMath::Cos(ang);
+	float sinAng = std::sin(ang);
+	float cosAng = std::cos(ang);
 
 	mat.Identity();
 	switch(axis) {

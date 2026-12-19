@@ -557,13 +557,13 @@ void idCollisionModelManagerLocal::RotateTrmEdgeThroughPolygon( cm_traceWork_t *
 				// moving towards the polygon edge so stop immediately
 				tanHalfAngle = 0.0f;
 			}
-			else if ( idMath::Fabs( startTan ) >= tw->maxTan ) {
+			else if ( std::abs( startTan ) >= tw->maxTan ) {
 				// never going to get beyond the start tangent during the current rotation
 				continue;
 			}
 			else {
 				// collide with the epsilon expanded edge
-				if ( !RotateEdgeThroughEdge(tw, trmEdge->plzaxis, v1->p + epsDir, v2->p + epsDir, idMath::Fabs( startTan ), tanHalfAngle ) ) {
+				if ( !RotateEdgeThroughEdge(tw, trmEdge->plzaxis, v1->p + epsDir, v2->p + epsDir, std::abs( startTan ), tanHalfAngle ) ) {
 					tanHalfAngle = startTan;
 				}
 			}
@@ -576,7 +576,7 @@ void idCollisionModelManagerLocal::RotateTrmEdgeThroughPolygon( cm_traceWork_t *
 			}
 		}
 
-		if ( idMath::Fabs( tanHalfAngle ) >= tw->maxTan ) {
+		if ( std::abs( tanHalfAngle ) >= tw->maxTan ) {
 			continue;
 		}
 
@@ -593,7 +593,7 @@ void idCollisionModelManagerLocal::RotateTrmEdgeThroughPolygon( cm_traceWork_t *
 		}
 
 		// fill in trace structure
-		tw->maxTan = idMath::Fabs( tanHalfAngle );
+		tw->maxTan = std::abs( tanHalfAngle );
 		tw->trace.c.normal = collisionNormal;
 		tw->trace.c.normal.Normalize();
 		tw->trace.c.dist = tw->trace.c.normal * v1->p;
@@ -885,13 +885,13 @@ int idCollisionModelManagerLocal::RotatePointThroughEpsilonPlane( const cm_trace
 			// moving towards the polygon plane so stop immediately
 			tanHalfAngle = 0.0f;
 		}
-		else if ( idMath::Fabs( startTan ) >= tw->maxTan ) {
+		else if ( std::abs( startTan ) >= tw->maxTan ) {
 			// never going to get beyond the start tangent during the current rotation
 			return false;
 		}
 		else {
 			// calculate collision with epsilon expanded plane
-			if ( !RotatePointThroughPlane( tw, point, epsPlane, angle, idMath::Fabs( startTan ), tanHalfAngle ) ) {
+			if ( !RotatePointThroughPlane( tw, point, epsPlane, angle, std::abs( startTan ), tanHalfAngle ) ) {
 				tanHalfAngle = startTan;
 			}
 		}
@@ -948,7 +948,7 @@ void idCollisionModelManagerLocal::RotateTrmVertexThroughPolygon( cm_traceWork_t
 		return;
 	}
 
-	if ( idMath::Fabs( tanHalfAngle ) < tw->maxTan ) {
+	if ( std::abs( tanHalfAngle ) < tw->maxTan ) {
 		// verify if 'collisionPoint' moving along 'endDir' moves between polygon edges
 		pl.FromRay( collisionPoint, endDir );
 		for ( i = 0; i < poly->numEdges; i++ ) {
@@ -963,7 +963,7 @@ void idCollisionModelManagerLocal::RotateTrmVertexThroughPolygon( cm_traceWork_t
 				}
 			}
 		}
-		tw->maxTan = idMath::Fabs( tanHalfAngle );
+		tw->maxTan = std::abs( tanHalfAngle );
 		// collision plane is the polygon plane
 		tw->trace.c.normal = poly->plane.Normal();
 		tw->trace.c.dist = poly->plane.Dist();
@@ -1014,7 +1014,7 @@ void idCollisionModelManagerLocal::RotateVertexThroughTrmPolygon( cm_traceWork_t
 		return;
 	}
 
-	if ( idMath::Fabs( tanHalfAngle ) < tw->maxTan ) {
+	if ( std::abs( tanHalfAngle ) < tw->maxTan ) {
 		// verify if 'collisionPoint' moving along 'endDir' moves between polygon edges
 		pl.FromRay( collisionPoint, endDir );
 		for ( i = 0; i < trmpoly->numEdges; i++ ) {
@@ -1031,7 +1031,7 @@ void idCollisionModelManagerLocal::RotateVertexThroughTrmPolygon( cm_traceWork_t
 				}
 			}
 		}
-		tw->maxTan = idMath::Fabs( tanHalfAngle );
+		tw->maxTan = std::abs( tanHalfAngle );
 		// collision plane is the flipped trm polygon plane
 		tw->trace.c.normal = -trmpoly->plane.Normal();
 		tw->trace.c.dist = tw->trace.c.normal * v->p;
@@ -1096,7 +1096,7 @@ bool idCollisionModelManagerLocal::RotateTrmThroughPolygon( cm_traceWork_t *tw, 
 
 	// if the polygon is too far from the first heart plane
 	d = p->bounds.PlaneDistance( tw->heartPlane1 );
-	if ( idMath::Fabs(d) > tw->maxDistFromHeartPlane1 ) {
+	if ( std::abs(d) > tw->maxDistFromHeartPlane1 ) {
 		return false;
 	}
 
@@ -1223,10 +1223,10 @@ void idCollisionModelManagerLocal::BoundsForRotation( const idVec3 &origin, cons
 		if ( ( v1[i] > 0.0f && v2[i] < 0.0f ) || ( v1[i] < 0.0f && v2[i] > 0.0f ) ) {
 			if ( ( 0.5f * (start[i] + end[i]) - origin[i] ) > 0.0f ) {
 				bounds[0][i] = min( start[i], end[i] );
-				bounds[1][i] = origin[i] + idMath::Sqrt( radiusSqr * ( 1.0f - axis[i] * axis[i] ) );
+				bounds[1][i] = origin[i] + std::sqrt( radiusSqr * ( 1.0f - axis[i] * axis[i] ) );
 			}
 			else {
-				bounds[0][i] = origin[i] - idMath::Sqrt( radiusSqr * ( 1.0f - axis[i] * axis[i] ) );
+				bounds[0][i] = origin[i] - std::sqrt( radiusSqr * ( 1.0f - axis[i] * axis[i] ) );
 				bounds[1][i] = max( start[i], end[i] );
 			}
 		}
@@ -1287,7 +1287,7 @@ void idCollisionModelManagerLocal::Rotation180( trace_t *results, const idVec3 &
 	tw.quickExit = false;
 	tw.angle = endAngle - startAngle;
 	assert( tw.angle > -180.0f && tw.angle < 180.0f );
-	tw.maxTan = initialTan = idMath::Fabs( tan( ( idMath::PI / 360.0f ) * tw.angle ) );
+	tw.maxTan = initialTan = std::abs( tan( ( idMath::PI / 360.0f ) * tw.angle ) );
 	tw.model = idCollisionModelManagerLocal::models[model];
 	tw.start = start - modelOrigin;
 	// rotation axis, axis is assumed to be normalized
@@ -1302,7 +1302,7 @@ void idCollisionModelManagerLocal::Rotation180( trace_t *results, const idVec3 &
 	// maximum error of the circle approximation traced through the axial BSP tree
 	d = tw.radius * tw.radius - (CIRCLE_APPROXIMATION_LENGTH*CIRCLE_APPROXIMATION_LENGTH*0.25f);
 	if ( d > 0.0f ) {
-		maxErr = tw.radius - idMath::Sqrt( d );
+		maxErr = tw.radius - std::sqrt( d );
 	} else {
 		maxErr = tw.radius;
 	}
@@ -1377,7 +1377,7 @@ void idCollisionModelManagerLocal::Rotation180( trace_t *results, const idVec3 &
 		if ( tw.maxTan == initialTan ) {
 			results->fraction = 1.0f;
 		} else {
-			results->fraction = idMath::Fabs( atan( tw.maxTan ) * ( 2.0f * 180.0f / idMath::PI ) / tw.angle );
+			results->fraction = std::abs( atan( tw.maxTan ) * ( 2.0f * 180.0f / idMath::PI ) / tw.angle );
 		}
 		assert( results->fraction <= 1.0f );
 		endRotation.Set( rorg, axis, startAngle + (endAngle-startAngle) * results->fraction );
@@ -1524,10 +1524,10 @@ void idCollisionModelManagerLocal::Rotation180( trace_t *results, const idVec3 &
 	for ( i = 0; i < 3; i++ ) {
 		tw.size[0][i] = tw.bounds[0][i] - tw.start[i];
 		tw.size[1][i] = tw.bounds[1][i] - tw.start[i];
-		if ( idMath::Fabs( tw.size[0][i] ) > idMath::Fabs( tw.size[1][i] ) ) {
-			tw.extents[i] = idMath::Fabs( tw.size[0][i] ) + maxErr + CM_BOX_EPSILON;
+		if ( std::abs( tw.size[0][i] ) > std::abs( tw.size[1][i] ) ) {
+			tw.extents[i] = std::abs( tw.size[0][i] ) + maxErr + CM_BOX_EPSILON;
 		} else {
-			tw.extents[i] = idMath::Fabs( tw.size[1][i] ) + maxErr + CM_BOX_EPSILON;
+			tw.extents[i] = std::abs( tw.size[1][i] ) + maxErr + CM_BOX_EPSILON;
 		}
 	}
 
@@ -1568,7 +1568,7 @@ void idCollisionModelManagerLocal::Rotation180( trace_t *results, const idVec3 &
 	tw.heartPlane1.FitThroughPoint( tw.start );
 	tw.maxDistFromHeartPlane1 = 0.0f;
 	for ( i = 0; i < tw.numVerts; i++ ) {
-		d = idMath::Fabs( tw.heartPlane1.Distance( tw.vertices[i].p ) );
+		d = std::abs( tw.heartPlane1.Distance( tw.vertices[i].p ) );
 		if ( d > tw.maxDistFromHeartPlane1 ) {
 			tw.maxDistFromHeartPlane1 = d;
 		}
@@ -1587,7 +1587,7 @@ void idCollisionModelManagerLocal::Rotation180( trace_t *results, const idVec3 &
 	if ( tw.maxTan == initialTan ) {
 		results->fraction = 1.0f;
 	} else {
-		results->fraction = idMath::Fabs( atan( tw.maxTan ) * ( 2.0f * 180.0f / idMath::PI ) / tw.angle );
+		results->fraction = std::abs( atan( tw.maxTan ) * ( 2.0f * 180.0f / idMath::PI ) / tw.angle );
 	}
 	assert( results->fraction <= 1.0f );
 	endRotation.Set( rorg, axis, startAngle + (endAngle-startAngle) * results->fraction );

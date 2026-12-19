@@ -813,19 +813,19 @@ bool idSurface::RayIntersection( const idVec3 &start, const idVec3 &dir, float &
 		if ( s0 & s1 & s2 ) {
 			plane.FromPoints( verts[indexes[i+0]].xyz, verts[indexes[i+1]].xyz, verts[indexes[i+2]].xyz );
 			plane.RayIntersection( start, dir, s );
-			if ( idMath::Fabs( s ) < idMath::Fabs( scale ) ) {
+			if ( std::abs( s ) < std::abs( scale ) ) {
 				scale = s;
 			}
 		} else if ( !backFaceCull && !(s0 | s1 | s2) ) {
 			plane.FromPoints( verts[indexes[i+0]].xyz, verts[indexes[i+1]].xyz, verts[indexes[i+2]].xyz );
 			plane.RayIntersection( start, dir, s );
-			if ( idMath::Fabs( s ) < idMath::Fabs( scale ) ) {
+			if ( std::abs( s ) < std::abs( scale ) ) {
 				scale = s;
 			}
 		}
 	}
 
-	if ( idMath::Fabs( scale ) < idMath::INFINITY ) {
+	if ( std::abs( scale ) < idMath::INFINITY ) {
 		return true;
 	}
 	return false;

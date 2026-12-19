@@ -74,7 +74,7 @@ int idPolynomial::Laguer( const idComplex *coef, const int degree, idComplex &x 
 		{
 			dx = degree / gps;
 		} else {
-			dx = idMath::Exp( idMath::Log( 1.0f + abx ) ) * idComplex( idMath::Cos( i ), idMath::Sin( i ) );
+			dx = std::exp( std::log( 1.0f + abx ) ) * idComplex( std::cos( i ), std::sin( i ) );
 		}
 		cx = x - dx;
 		if ( x == cx ) {
@@ -106,7 +106,7 @@ int idPolynomial::GetRoots( idComplex *roots ) const {
 	for ( i = degree - 1; i >= 0; i-- ) {
 		x.Zero();
 		Laguer( coef, i + 1, x );
-		if ( idMath::Fabs( x.i ) < 2.0f * EPSILON * idMath::Fabs( x.r ) ) {
+		if ( std::abs( x.i ) < 2.0f * EPSILON * std::abs( x.r ) ) {
 			x.i = 0.0f;
 		}
 		roots[i] = x;
@@ -198,35 +198,35 @@ void idPolynomial::Test( void ) {
 	num = p.GetRoots( roots );
 	for ( i = 0; i < num; i++ ) {
 		value = p.GetValue( roots[i] );
-		assert( idMath::Fabs( value ) < 1e-4f );
+		assert( std::abs( value ) < 1e-4f );
 	}
 
 	p = idPolynomial( -5.0f, 4.0f, 3.0f );
 	num = p.GetRoots( roots );
 	for ( i = 0; i < num; i++ ) {
 		value = p.GetValue( roots[i] );
-		assert( idMath::Fabs( value ) < 1e-4f );
+		assert( std::abs( value ) < 1e-4f );
 	}
 
 	p = idPolynomial( 1.0f, 4.0f, 3.0f, -2.0f );
 	num = p.GetRoots( roots );
 	for ( i = 0; i < num; i++ ) {
 		value = p.GetValue( roots[i] );
-		assert( idMath::Fabs( value ) < 1e-4f );
+		assert( std::abs( value ) < 1e-4f );
 	}
 
 	p = idPolynomial( 5.0f, 4.0f, 3.0f, -2.0f );
 	num = p.GetRoots( roots );
 	for ( i = 0; i < num; i++ ) {
 		value = p.GetValue( roots[i] );
-		assert( idMath::Fabs( value ) < 1e-4f );
+		assert( std::abs( value ) < 1e-4f );
 	}
 
 	p = idPolynomial( -5.0f, 4.0f, 3.0f, 2.0f, 1.0f );
 	num = p.GetRoots( roots );
 	for ( i = 0; i < num; i++ ) {
 		value = p.GetValue( roots[i] );
-		assert( idMath::Fabs( value ) < 1e-4f );
+		assert( std::abs( value ) < 1e-4f );
 	}
 
 	p = idPolynomial( 1.0f, 4.0f, 3.0f, -2.0f );
@@ -234,8 +234,8 @@ void idPolynomial::Test( void ) {
 	for ( i = 0; i < num; i++ ) 
 	{
 		complexValue = p.GetValue( complexRoots[i] );
-		float r = idMath::Fabs( complexValue.r );
-		float i = idMath::Fabs( complexValue.i ); 
+		float r = std::abs( complexValue.r );
+		float i = std::abs( complexValue.i ); 
 		assert( r < 1e-4f && i < 1e-4f );
 	}
 
@@ -243,6 +243,6 @@ void idPolynomial::Test( void ) {
 	num = p.GetRoots( complexRoots );
 	for ( i = 0; i < num; i++ ) {
 		complexValue = p.GetValue( complexRoots[i] );
-		assert( idMath::Fabs( complexValue.r ) < 1e-4f && idMath::Fabs( complexValue.i ) < 1e-4f );
+		assert( std::abs( complexValue.r ) < 1e-4f && std::abs( complexValue.i ) < 1e-4f );
 	}
 }

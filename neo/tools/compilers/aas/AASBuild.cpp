@@ -415,7 +415,7 @@ idBrushList idAASBuild::AddBrushesForMapPatch( const idMapPatch *mapPatch, const
 				plane.FitThroughPoint( mesh[v1].xyz );
 				dot = plane.Distance( mesh[v4].xyz );
 				// if we can turn it into a quad
-				if ( idMath::Fabs(dot) < 0.1f ) {
+				if ( std::abs(dot) < 0.1f ) {
 					w.Clear();
 					w += mesh[v1].xyz;
 					w += mesh[v2].xyz;

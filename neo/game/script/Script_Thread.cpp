@@ -1273,7 +1273,7 @@ idThread::Event_GetSine
 ================
 */
 void idThread::Event_GetSine( float angle ) {
-	ReturnFloat( idMath::Sin( DEG2RAD( angle ) ) );
+	ReturnFloat( std::sin( DEG2RAD( angle ) ) );
 }
 
 /*
@@ -1282,7 +1282,7 @@ idThread::Event_GetCosine
 ================
 */
 void idThread::Event_GetCosine( float angle ) {
-	ReturnFloat( idMath::Cos( DEG2RAD( angle ) ) );
+	ReturnFloat( std::cos( DEG2RAD( angle ) ) );
 }
 
 /*
@@ -1291,7 +1291,7 @@ idThread::Event_GetSquareRoot
 ================
 */
 void idThread::Event_GetSquareRoot( float theSquare ) {
-	ReturnFloat( idMath::Sqrt( theSquare ) );
+	ReturnFloat( std::sqrt( theSquare ) );
 }
 
 /*

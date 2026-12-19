@@ -119,7 +119,7 @@ void idLedge::CreateBevels( const idVec3 &gravityDir ) {
 	planes[2].FitThroughPoint( end );
 	numExpandedPlanes = 3;
 	// if additional bevels are required
-	if ( idMath::Fabs( size[!i] ) > 0.01f ) {
+	if ( std::abs( size[!i] ) > 0.01f ) {
 		normal = vec3_origin;
 		normal[!i] = 1.0f;
 		j = end[!i] > start[!i];
@@ -411,10 +411,10 @@ void idAASBuild::AddLedge( const idVec3 &v1, const idVec3 &v2, idBrushBSPNode *n
 	for ( i = 0; i < ledgeList.Num(); i++ ) {
 
 		for ( j = 0; j < 2; j++ ) {
-			if ( idMath::Fabs( ledgeList[i].planes[j].Distance( v1 ) ) > LEDGE_EPSILON ) {
+			if ( std::abs( ledgeList[i].planes[j].Distance( v1 ) ) > LEDGE_EPSILON ) {
 				break;
 			}
-			if ( idMath::Fabs( ledgeList[i].planes[j].Distance( v2 ) ) > LEDGE_EPSILON ) {
+			if ( std::abs( ledgeList[i].planes[j].Distance( v2 ) ) > LEDGE_EPSILON ) {
 				break;
 			}
 		}

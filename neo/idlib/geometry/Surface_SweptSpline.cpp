@@ -96,9 +96,9 @@ void idSurface_SweptSpline::GetFrame( const idMat3 &previousFrame, const idVec3 
 	v = d.Cross( previousFrame[2] );
 	v.Normalize();
 
-	a = idMath::ACos( previousFrame[2] * d ) * 0.5f;
-	c = idMath::Cos( a );
-	s = idMath::Sqrt( 1.0f - c * c );
+	a = std::acos( previousFrame[2] * d ) * 0.5f;
+	c = std::cos( a );
+	s = std::sqrt( 1.0f - c * c );
 
 	x = v[0] * s;
 	y = v[1] * s;

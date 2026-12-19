@@ -112,7 +112,7 @@ float idVec3::ToPitch( void ) const {
 			pitch = 270.0f;
 		}
 	} else {
-		forward = ( float )idMath::Sqrt( x * x + y * y );
+		forward = ( float )std::sqrt( x * x + y * y );
 		pitch = RAD2DEG( atan2( z, forward ) );
 		if ( pitch < 0.0f ) {
 			pitch += 360.0f;
@@ -145,7 +145,7 @@ idAngles idVec3::ToAngles( void ) const {
 			yaw += 360.0f;
 		}
 
-		forward = ( float )idMath::Sqrt( x * x + y * y );
+		forward = ( float )std::sqrt( x * x + y * y );
 		pitch = RAD2DEG( atan2( z, forward ) );
 		if ( pitch < 0.0f ) {
 			pitch += 360.0f;
@@ -178,13 +178,13 @@ idPolar3 idVec3::ToPolar( void ) const {
 			yaw += 360.0f;
 		}
 
-		forward = ( float )idMath::Sqrt( x * x + y * y );
+		forward = ( float )std::sqrt( x * x + y * y );
 		pitch = RAD2DEG( atan2( z, forward ) );
 		if ( pitch < 0.0f ) {
 			pitch += 360.0f;
 		}
 	}
-	return idPolar3( idMath::Sqrt( x * x + y * y + z * z ), yaw, -pitch );
+	return idPolar3( std::sqrt( x * x + y * y + z * z ), yaw, -pitch );
 }
 
 /*

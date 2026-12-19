@@ -119,7 +119,7 @@ bool idAASBuild::GetVertex( const idVec3 &v, int *vertexNum ) {
 	aasVertex_t vert, *p;
 	
 	for (i = 0; i < 3; i++) {
-		if ( idMath::Fabs(v[i] - idMath::Rint(v[i])) < INTEGRAL_EPSILON ) {
+		if ( std::abs(v[i] - idMath::Rint(v[i])) < INTEGRAL_EPSILON ) {
 			vert[i] = idMath::Rint(v[i]);
 		}
 		else {
@@ -132,9 +132,9 @@ bool idAASBuild::GetVertex( const idVec3 &v, int *vertexNum ) {
 	for ( vn = aas_vertexHash->First( hashKey ); vn >= 0; vn = aas_vertexHash->Next( vn ) ) {
 		p = &file->vertices[vn];
 		// first compare z-axis because hash is based on x-y plane
-		if (idMath::Fabs( vert.z - p->z ) < VERTEX_EPSILON &&
-			idMath::Fabs( vert.x - p->x ) < VERTEX_EPSILON &&
-			idMath::Fabs( vert.y - p->y ) < VERTEX_EPSILON )
+		if (std::abs( vert.z - p->z ) < VERTEX_EPSILON &&
+			std::abs( vert.x - p->x ) < VERTEX_EPSILON &&
+			std::abs( vert.y - p->y ) < VERTEX_EPSILON )
 		{
 			*vertexNum = vn;
 			return true;

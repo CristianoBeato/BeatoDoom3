@@ -224,7 +224,7 @@ float ShadeForNormal(idVec3 normal) {
 
 	// axial plane
 	for (i = 0; i < 3; i++) {
-		if ( idMath::Fabs(normal[i]) > 0.9f ) {
+		if ( std::abs(normal[i]) > 0.9f ) {
 			f = lightaxis[i];
 			return f;
 		}
@@ -232,7 +232,7 @@ float ShadeForNormal(idVec3 normal) {
 
 	// between two axial planes
 	for (i = 0; i < 3; i++) {
-		if ( idMath::Fabs(normal[i]) < 0.1f ) {
+		if ( std::abs(normal[i]) < 0.1f ) {
 			f = (lightaxis[(i + 1) % 3] + lightaxis[(i + 2) % 3]) / 2;
 			return f;
 		}
@@ -701,7 +701,7 @@ idWinding *Brush_MakeFaceWinding(brush_t *b, face_t *face, bool keepOnPlaneWindi
 		}
 
 		if ( DotProduct(face->plane, clip->plane) > 0.999f &&
-				idMath::Fabs(face->plane[3] - clip->plane[3]) < 0.01f ) { // identical plane, use the later one
+				std::abs(face->plane[3] - clip->plane[3]) < 0.01f ) { // identical plane, use the later one
 			if (past) {
 				delete w;
 				common->Printf("Unable to create face winding on brush\n");
@@ -1201,7 +1201,7 @@ int Brush_MoveVertex(brush_t *b, const idVec3 &vertex, const idVec3 &delta, idVe
 			}
 
 			// if there's no movement orthogonal to this plane at all
-			if ( idMath::Fabs(front - back) < 0.001f ) {
+			if ( std::abs(front - back) < 0.001f ) {
 				continue;
 			}
 
@@ -2916,7 +2916,7 @@ void Brush_SelectFaceForDragging(brush_t *b, face_t *f, bool shear) {
 
 		for (f2 = b2->brush_faces; f2; f2 = f2->next) {
 			for (i = 0; i < 3; i++) {
-				if (idMath::Fabs(DotProduct(f2->planepts[i], f->plane) + f->plane[3]) > ON_EPSILON) {
+				if (std::abs(DotProduct(f2->planepts[i], f->plane) + f->plane[3]) > ON_EPSILON) {
 					break;
 				}
 			}
@@ -4347,7 +4347,7 @@ void Brush_DrawCombatNode( brush_t *b, bool cameraView, bool bSelected ) {
 	idVec3 org = b->owner->origin + offset;
 	idVec3 entorg = b->owner->origin;
 	float cone_dot = cone_right * axis[ 1 ];
-	if ( idMath::Fabs( cone_dot ) > 0.1 ) {
+	if ( std::abs( cone_dot ) > 0.1 ) {
 		idVec3 pt, pt1, pt2, pt3, pt4;
 		float cone_dist = max_dist / cone_dot;
 		pt1 = org + leftDir * min_dist;

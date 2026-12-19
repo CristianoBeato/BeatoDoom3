@@ -173,7 +173,7 @@ ID_INLINE type idExtrapolate<type>::GetCurrentValue( float time ) const {
 				currentValue = startValue;
 			} else {
 				deltaTime = ( time - startTime ) / duration;
-				s = ( 1.0f - idMath::Cos( deltaTime * idMath::HALF_PI ) ) * duration * 0.001f * idMath::SQRT_1OVER2;
+				s = ( 1.0f - std::cos( deltaTime * idMath::HALF_PI ) ) * duration * 0.001f * idMath::SQRT_1OVER2;
 				currentValue = startValue + deltaTime * baseSpeed + s * speed;
 			}
 			break;
@@ -183,7 +183,7 @@ ID_INLINE type idExtrapolate<type>::GetCurrentValue( float time ) const {
 				currentValue = startValue;
 			} else {
 				deltaTime = ( time - startTime ) / duration;
-				s = idMath::Sin( deltaTime * idMath::HALF_PI ) * duration * 0.001f * idMath::SQRT_1OVER2;
+				s = std::sin( deltaTime * idMath::HALF_PI ) * duration * 0.001f * idMath::SQRT_1OVER2;
 				currentValue = startValue + deltaTime * baseSpeed + s * speed;
 			}
 			break;
@@ -228,12 +228,12 @@ ID_INLINE type idExtrapolate<type>::GetCurrentSpeed( float time ) const {
 		}
 		case EXTRAPOLATION_ACCELSINE: {
 			deltaTime = ( time - startTime ) / duration;
-			s = idMath::Sin( deltaTime * idMath::HALF_PI );
+			s = std::sin( deltaTime * idMath::HALF_PI );
 			return baseSpeed + s * speed;
 		}
 		case EXTRAPOLATION_DECELSINE: {
 			deltaTime = ( time - startTime ) / duration;
-			s = idMath::Cos( deltaTime * idMath::HALF_PI );
+			s = std::cos( deltaTime * idMath::HALF_PI );
 			return baseSpeed + s * speed;
 		}
 		default: {

@@ -133,7 +133,7 @@ ID_INLINE bool idSphere::Compare( const idSphere &a ) const {
 }
 
 ID_INLINE bool idSphere::Compare( const idSphere &a, const float epsilon ) const {
-	return ( origin.Compare( a.origin, epsilon ) && idMath::Fabs( radius - a.radius ) <= epsilon );
+	return ( origin.Compare( a.origin, epsilon ) && std::abs( radius - a.radius ) <= epsilon );
 }
 
 ID_INLINE bool idSphere::operator==( const idSphere &a ) const {
@@ -183,7 +183,7 @@ ID_INLINE bool idSphere::AddPoint( const idVec3 &p ) {
 	else {
 		float r = ( p - origin ).LengthSqr();
 		if ( r > radius * radius ) {
-			r = idMath::Sqrt( r );
+			r = std::sqrt( r );
 			origin += ( p - origin ) * 0.5f * (1.0f - radius / r );
 			radius += 0.5f * ( r - radius );
 			return true;
@@ -201,7 +201,7 @@ ID_INLINE bool idSphere::AddSphere( const idSphere &s ) {
 	else {
 		float r = ( s.origin - origin ).LengthSqr();
 		if ( r > ( radius + s.radius ) * ( radius + s.radius ) ) {
-			r = idMath::Sqrt( r );
+			r = std::sqrt( r );
 			origin += ( s.origin - origin ) * 0.5f * (1.0f - radius / ( r + s.radius ) );
 			radius += 0.5f * ( ( r + s.radius ) - radius );
 			return true;
@@ -245,24 +245,24 @@ ID_INLINE bool idSphere::IntersectsSphere( const idSphere &s ) const {
 
 ID_INLINE void idSphere::FromPointTranslation( const idVec3 &point, const idVec3 &translation ) {
 	origin = point + 0.5f * translation;
-	radius = idMath::Sqrt( 0.5f * translation.LengthSqr() );
+	radius = std::sqrt( 0.5f * translation.LengthSqr() );
 }
 
 ID_INLINE void idSphere::FromSphereTranslation( const idSphere &sphere, const idVec3 &start, const idVec3 &translation ) {
 	origin = start + sphere.origin + 0.5f * translation;
-	radius = idMath::Sqrt( 0.5f * translation.LengthSqr() ) + sphere.radius;
+	radius = std::sqrt( 0.5f * translation.LengthSqr() ) + sphere.radius;
 }
 
 ID_INLINE void idSphere::FromPointRotation( const idVec3 &point, const idRotation &rotation ) {
 	idVec3 end = rotation * point;
 	origin = ( point + end ) * 0.5f;
-	radius = idMath::Sqrt( 0.5f * ( end - point ).LengthSqr() );
+	radius = std::sqrt( 0.5f * ( end - point ).LengthSqr() );
 }
 
 ID_INLINE void idSphere::FromSphereRotation( const idSphere &sphere, const idVec3 &start, const idRotation &rotation ) {
 	idVec3 end = rotation * sphere.origin;
 	origin = start + ( sphere.origin + end ) * 0.5f;
-	radius = idMath::Sqrt( 0.5f * ( end - sphere.origin ).LengthSqr() ) + sphere.radius;
+	radius = std::sqrt( 0.5f * ( end - sphere.origin ).LengthSqr() ) + sphere.radius;
 }
 
 ID_INLINE void idSphere::AxisProjection( const idVec3 &dir, float &min, float &max ) const {

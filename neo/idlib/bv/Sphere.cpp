@@ -119,7 +119,7 @@ bool idSphere::RayIntersection( const idVec3 &start, const idVec3 &dir, float &s
 		return false;
 	}
 
-	sqrtd = idMath::Sqrt( d );
+	sqrtd = std::sqrt( d );
 	a = 1.0f / a;
 
 	scale1 = ( -b + sqrtd ) * a;
@@ -151,5 +151,5 @@ void idSphere::FromPoints( const idVec3 *points, const int numPoints ) {
 			radiusSqr = dist;
 		}
 	}
-	radius = idMath::Sqrt( radiusSqr );
+	radius = std::sqrt( radiusSqr );
 }

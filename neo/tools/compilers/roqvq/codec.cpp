@@ -1549,13 +1549,13 @@ void codec::VQ( const int numEntries, const int dimension, const unsigned char *
 							g1 = (float)vectors[jbase+x+1];
 							b0 = (float)vectors[ibase+x+2];
 							b1 = (float)vectors[jbase+x+2];
-							dist += idMath::Sqrt16( (r0-r1)*(r0-r1) + (g0-g1)*(g0-g1) + (b0-b1)*(b0-b1) );
+							dist += std::sqrt16( (r0-r1)*(r0-r1) + (g0-g1)*(g0-g1) + (b0-b1)*(b0-b1) );
 #else
 							// JDC: optimization
 							int	dr = vectors[ibase+x] - vectors[jbase+x];
 							int	dg = vectors[ibase+x+1] - vectors[jbase+x+1];
 							int	db = vectors[ibase+x+2] - vectors[jbase+x+2];
-							dist += idMath::Sqrt16( dr * dr + dg * dg + db * db );
+							dist += std::sqrt16( dr * dr + dg * dg + db * db );
 #endif
 						}
 						simport = import[i] * import[j];
@@ -1635,13 +1635,13 @@ void codec::VQ( const int numEntries, const int dimension, const unsigned char *
 							g1 = (float)vectors[jbase+x+1];
 							b0 = (float)vectors[ibase+x+2];
 							b1 = (float)vectors[jbase+x+2];
-							dist += idMath::Sqrt16( (r0-r1)*(r0-r1) + (g0-g1)*(g0-g1) + (b0-b1)*(b0-b1) );
+							dist += std::sqrt16( (r0-r1)*(r0-r1) + (g0-g1)*(g0-g1) + (b0-b1)*(b0-b1) );
 #else
 							// JDC: optimization
 							int	dr = vectors[ibase+x] - vectors[jbase+x];
 							int	dg = vectors[ibase+x+1] - vectors[jbase+x+1];
 							int	db = vectors[ibase+x+2] - vectors[jbase+x+2];
-							dist += idMath::Sqrt16( dr * dr + dg * dg + db * db );
+							dist += std::sqrt16( dr * dr + dg * dg + db * db );
 							if ( dist > scaledBestDist ) {
 								break;
 							}

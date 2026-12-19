@@ -591,7 +591,7 @@ bool idProjectile::Collide( const trace_t &collision, const idVec3 &velocity ) {
 			if ( !StartSound( "snd_ricochet", SND_CHANNEL_ITEM, 0, true, NULL ) ) {
 				float len = velocity.Length();
 				if ( len > BOUNCE_SOUND_MIN_VELOCITY ) {
-					SetSoundVolume( len > BOUNCE_SOUND_MAX_VELOCITY ? 1.0f : idMath::Sqrt( len - BOUNCE_SOUND_MIN_VELOCITY ) * ( 1.0f / idMath::Sqrt( BOUNCE_SOUND_MAX_VELOCITY - BOUNCE_SOUND_MIN_VELOCITY ) ) );
+					SetSoundVolume( len > BOUNCE_SOUND_MAX_VELOCITY ? 1.0f : std::sqrt( len - BOUNCE_SOUND_MIN_VELOCITY ) * ( 1.0f / std::sqrt( BOUNCE_SOUND_MAX_VELOCITY - BOUNCE_SOUND_MIN_VELOCITY ) ) );
 					StartSound( "snd_bounce", SND_CHANNEL_ANY, 0, true, NULL );
 				}
 			}

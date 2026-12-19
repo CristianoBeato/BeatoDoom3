@@ -90,7 +90,7 @@ int	PruneNodes_r( node_t *node ) {
 
 static void WriteFloat( idFile *f, float v )
 {
-	if ( idMath::Fabs(v - idMath::Rint(v)) < 0.001 ) {
+	if ( std::abs(v - idMath::Rint(v)) < 0.001 ) {
 		f->WriteFloatString( "%i ", (int)idMath::Rint(v) );
 	}
 	else {
@@ -151,19 +151,19 @@ MatchVert
 #define	COSINE_EPSILON	0.999
 
 static bool MatchVert( const idDrawVert *a, const idDrawVert *b ) {
-	if ( idMath::Fabs( a->xyz[0] - b->xyz[0] ) > XYZ_EPSILON ) {
+	if ( std::abs( a->xyz[0] - b->xyz[0] ) > XYZ_EPSILON ) {
 		return false;
 	}
-	if ( idMath::Fabs( a->xyz[1] - b->xyz[1] ) > XYZ_EPSILON ) {
+	if ( std::abs( a->xyz[1] - b->xyz[1] ) > XYZ_EPSILON ) {
 		return false;
 	}
-	if ( idMath::Fabs( a->xyz[2] - b->xyz[2] ) > XYZ_EPSILON ) {
+	if ( std::abs( a->xyz[2] - b->xyz[2] ) > XYZ_EPSILON ) {
 		return false;
 	}
-	if ( idMath::Fabs( a->st[0] - b->st[0] ) > ST_EPSILON ) {
+	if ( std::abs( a->st[0] - b->st[0] ) > ST_EPSILON ) {
 		return false;
 	}
-	if ( idMath::Fabs( a->st[1] - b->st[1] ) > ST_EPSILON ) {
+	if ( std::abs( a->st[1] - b->st[1] ) > ST_EPSILON ) {
 		return false;
 	}
 

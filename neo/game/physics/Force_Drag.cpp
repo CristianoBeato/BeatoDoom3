@@ -136,7 +136,7 @@ void idForce_Drag::Evaluate( int time ) {
 	l1 = dir1.Normalize();
 	l2 = dir2.Normalize();
 
-	rotation.Set( centerOfMass, dir2.Cross( dir1 ), RAD2DEG( idMath::ACos( dir1 * dir2 ) ) );
+	rotation.Set( centerOfMass, dir2.Cross( dir1 ), RAD2DEG( std::acos( dir1 * dir2 ) ) );
 	physics->SetAngularVelocity( rotation.ToAngularVelocity() / MS2SEC( USERCMD_MSEC ), id );
 
 	velocity = physics->GetLinearVelocity( id ) * damping + dir1 * ( ( l1 - l2 ) * ( 1.0f - damping ) / MS2SEC( USERCMD_MSEC ) );

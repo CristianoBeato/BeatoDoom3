@@ -853,7 +853,7 @@ bool FindOptimalPath( const pathNode_t *root, const obstacle_t *obstacles, int n
 
 		if ( node->dist <= bestNode->dist ) {
 
-			if ( idMath::Fabs( node->dist - bestNode->dist ) < 0.1f ) {
+			if ( std::abs( node->dist - bestNode->dist ) < 0.1f ) {
 
 				if ( !optimizedPathCalculated ) {
 					bestNumPathPoints = OptimizePath( root, bestNode, obstacles, numObstacles, optimizedPath );
@@ -1305,7 +1305,7 @@ static int Ballistics( const idVec3 &start, const idVec3 &end, float speed, floa
 	if ( d <= 0.0f || a == 0.0f ) {
 		return 0;
 	}
-	sqrtd = idMath::Sqrt( d );
+	sqrtd = std::sqrt( d );
 	inva = 0.5f / a;
 	p[0] = ( - b + sqrtd ) * inva;
 	p[1] = ( - b - sqrtd ) * inva;
@@ -1314,7 +1314,7 @@ static int Ballistics( const idVec3 &start, const idVec3 &end, float speed, floa
 		if ( p[i] <= 0.0f ) {
 			continue;
 		}
-		d = idMath::Sqrt( p[i] );
+		d = std::sqrt( p[i] );
 		bal[n].angle = atan2( 0.5f * ( 2.0f * y * p[i] - gravity ) / d, d * x );
 		bal[n].time = x / ( cos( bal[n].angle ) * speed );
 		bal[n].angle = idMath::AngleNormalize180( RAD2DEG( bal[n].angle ) );
@@ -1357,7 +1357,7 @@ bool idAI::TestTrajectory( const idVec3 &start, const idVec3 &end, float zVel, f
 	// maximum height of projectile
 	maxHeight = start.z - 0.5f * gravity * ( t * t );
 	// time it takes to fall from the top to the end height
-	t = idMath::Sqrt( ( maxHeight - end.z ) / ( 0.5f * -gravity ) );
+	t = std::sqrt( ( maxHeight - end.z ) / ( 0.5f * -gravity ) );
 
 	// start of parabolic
 	points[0] = start;

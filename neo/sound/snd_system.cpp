@@ -798,7 +798,7 @@ cinData_t idSoundSystemLocal::ImageForTime( const int milliseconds, const bool w
 			int meter = 0;
 			for (i = 0; i < MIXBUFFER_SAMPLES; i++)
 			{
-				float result = idMath::Fabs( accum[i*numSpeakers + j] );
+				float result = std::abs( accum[i*numSpeakers + j] );
 				if (result > meter)
 					meter = result;
 			}
@@ -1279,7 +1279,7 @@ void SoundFX_Lowpass::ProcessSample( float* in, float* out )
 
 	Initialize();
 
-	c = 1.0 / idMath::Tan16( idMath::PI * cutoffFrequency / 44100 );
+	c = 1.0 / std::tan( idMath::PI * cutoffFrequency / 44100 );
 
 	// compute coefs
 	a1 = 1.0 / ( 1.0 + resonance * c + c * c );

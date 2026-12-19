@@ -920,7 +920,7 @@ brush_t * AddBrushForPatch( patchMesh_t *pm,bool bLinkToWorld ) {
 	Patch_CalcBounds(pm, vMin, vMax);
 
 	for ( int j = 0; j < 3; j++ ) {
-		if ( idMath::Fabs(vMin[j] - vMax[j]) <= VECTOR_EPSILON ) {
+		if ( std::abs(vMin[j] - vMax[j]) <= VECTOR_EPSILON ) {
 			vMin[j] -= 4;
 			vMax[j] += 4;
 		}
@@ -2010,7 +2010,7 @@ static void AddPoint( patchMesh_t *p,idVec3 *v,bool bWeldOrDrill = true ) {
 					}
 				}
 				if ( g_bPatchDrillDown && g_nPatchClickedView != W_CAMERA ) {
-					if ( (idMath::Fabs((*v)[nDim1] - p->ctrl(i, j).xyz[nDim1]) <= VECTOR_EPSILON) && (idMath::Fabs((*v)[nDim2] - p->ctrl(i, j).xyz[nDim2]) <= VECTOR_EPSILON) ) {
+					if ( (std::abs((*v)[nDim1] - p->ctrl(i, j).xyz[nDim1]) <= VECTOR_EPSILON) && (std::abs((*v)[nDim2] - p->ctrl(i, j).xyz[nDim2]) <= VECTOR_EPSILON) ) {
 						if ( PointInMoveList(&p->ctrl(i, j).xyz) == -1 ) {
 							g_qeglobals.d_move_points[g_qeglobals.d_num_move_points++] = &p->ctrl(i, j).xyz;
 							continue;
@@ -2019,7 +2019,7 @@ static void AddPoint( patchMesh_t *p,idVec3 *v,bool bWeldOrDrill = true ) {
 #if 0
 		  int l = 0;
 					for ( int k = 0; k < 2; k++ ) {
-						if (idMath::Fabs(v[k] - p->ctrl(i,j).xyz[k]) > VECTOR_EPSILON)
+						if (std::abs(v[k] - p->ctrl(i,j).xyz[k]) > VECTOR_EPSILON)
 						continue;
 						l++;
 					}

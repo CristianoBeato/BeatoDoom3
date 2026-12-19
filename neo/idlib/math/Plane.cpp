@@ -131,7 +131,7 @@ bool idPlane::PlaneIntersection( const idPlane &plane, idVec3 &start, idVec3 &di
 	n11 = plane.Normal().LengthSqr();
 	det = n00 * n11 - n01 * n01;
 
-	if ( idMath::Fabs(det) < 1e-6f ) {
+	if ( std::abs(det) < 1e-6f ) {
 		return false;
 	}
 

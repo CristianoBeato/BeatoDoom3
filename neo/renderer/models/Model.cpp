@@ -1092,8 +1092,8 @@ bool idRenderModelStatic::ConvertASEToModelSurfaces( const struct aseModel_s *as
 			vOffset = material->vOffset;
 			uTiling = material->uTiling;
 			vTiling = material->vTiling;
-			textureSin = idMath::Sin( material->angle );
-			textureCos = idMath::Cos( material->angle );
+			textureSin = std::sin( material->angle );
+			textureCos = std::cos( material->angle );
 		}
 
 		// now allocate and generate the combined vertexes
@@ -1942,8 +1942,8 @@ bool idRenderModelStatic::ConvertMAToModelSurfaces (const struct maModel_s *ma )
 		//	vOffset = material->vOffset;
 		//	uTiling = material->uTiling;
 		//	vTiling = material->vTiling;
-		//	textureSin = idMath::Sin( material->angle );
-		//	textureCos = idMath::Cos( material->angle );
+		//	textureSin = std::sin( material->angle );
+		//	textureCos = std::cos( material->angle );
 		//}
 
 		// now allocate and generate the combined vertexes

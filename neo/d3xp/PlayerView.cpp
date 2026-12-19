@@ -1230,7 +1230,7 @@ void FullscreenFX_Warp::HighQuality() {
 	idVec2 center;
 	int STEP = 9;
 
-	interp = ( idMath::Sin( (float)( gameLocal.slow.time - startWarpTime ) / 1000 ) + 1 ) / 2.f;
+	interp = ( std::sin( (float)( gameLocal.slow.time - startWarpTime ) / 1000 ) + 1 ) / 2.f;
 	interp = 0.7 * ( 1 - interp ) + 0.3 * ( interp );
 
 	// draw the warps
@@ -1240,11 +1240,11 @@ void FullscreenFX_Warp::HighQuality() {
 
 	for ( float i = 0; i < 360; i += STEP ) {
 		// compute the values
-		x1 = idMath::Sin( DEG2RAD( i ) );
-		y1 = idMath::Cos( DEG2RAD( i ) );
+		x1 = std::sin( DEG2RAD( i ) );
+		y1 = std::cos( DEG2RAD( i ) );
 
-		x2 = idMath::Sin( DEG2RAD( i + STEP ) );
-		y2 = idMath::Cos( DEG2RAD( i + STEP ) );
+		x2 = std::sin( DEG2RAD( i + STEP ) );
+		y2 = std::cos( DEG2RAD( i + STEP ) );
 
 		// add warp polygon
 		WarpPolygon_t p;

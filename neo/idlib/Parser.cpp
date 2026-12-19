@@ -2145,7 +2145,7 @@ int idParser::Directive_evalfloat( void ) {
 	token.whiteSpaceEnd_p = nullptr;
 	token.linesCrossed = 0;
 	token.flags = 0;
-	sprintf(buf, "%1.2f", idMath::Fabs(value));
+	sprintf(buf, "%1.2f", std::abs(value));
 	token = buf;
 	token.type = TT_NUMBER;
 	token.subtype = TT_FLOAT|TT_LONG|TT_DECIMAL;

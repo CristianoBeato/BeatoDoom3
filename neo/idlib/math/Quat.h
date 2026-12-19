@@ -221,16 +221,16 @@ ID_INLINE bool idQuat::Compare( const idQuat &a ) const {
 }
 
 ID_INLINE bool idQuat::Compare( const idQuat &a, const float epsilon ) const {
-	if ( idMath::Fabs( x - a.x ) > epsilon ) {
+	if ( std::abs( x - a.x ) > epsilon ) {
 		return false;
 	}
-	if ( idMath::Fabs( y - a.y ) > epsilon ) {
+	if ( std::abs( y - a.y ) > epsilon ) {
 		return false;
 	}
-	if ( idMath::Fabs( z - a.z ) > epsilon ) {
+	if ( std::abs( z - a.z ) > epsilon ) {
 		return false;
 	}
-	if ( idMath::Fabs( w - a.w ) > epsilon ) {
+	if ( std::abs( w - a.w ) > epsilon ) {
 		return false;
 	}
 	return true;
@@ -259,7 +259,7 @@ ID_INLINE float idQuat::Length( void ) const {
 	float len;
 
 	len = x * x + y * y + z * z + w * w;
-	return idMath::Sqrt( len );
+	return std::sqrt( len );
 }
 
 ID_INLINE idQuat& idQuat::Normalize( void ) {
@@ -364,13 +364,13 @@ ID_INLINE bool idCQuat::Compare( const idCQuat &a ) const {
 }
 
 ID_INLINE bool idCQuat::Compare( const idCQuat &a, const float epsilon ) const {
-	if ( idMath::Fabs( x - a.x ) > epsilon ) {
+	if ( std::abs( x - a.x ) > epsilon ) {
 		return false;
 	}
-	if ( idMath::Fabs( y - a.y ) > epsilon ) {
+	if ( std::abs( y - a.y ) > epsilon ) {
 		return false;
 	}
-	if ( idMath::Fabs( z - a.z ) > epsilon ) {
+	if ( std::abs( z - a.z ) > epsilon ) {
 		return false;
 	}
 	return true;

@@ -198,27 +198,27 @@ ID_INLINE bool idPluecker::Compare( const idPluecker &a ) const {
 }
 
 ID_INLINE bool idPluecker::Compare( const idPluecker &a, const float epsilon ) const {
-	if ( idMath::Fabs( p[0] - a[0] ) > epsilon ) {
+	if ( std::abs( p[0] - a[0] ) > epsilon ) {
 		return false;
 	}
 			
-	if ( idMath::Fabs( p[1] - a[1] ) > epsilon ) {
+	if ( std::abs( p[1] - a[1] ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( p[2] - a[2] ) > epsilon ) {
+	if ( std::abs( p[2] - a[2] ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( p[3] - a[3] ) > epsilon ) {
+	if ( std::abs( p[3] - a[3] ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( p[4] - a[4] ) > epsilon ) {
+	if ( std::abs( p[4] - a[4] ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( p[5] - a[5] ) > epsilon ) {
+	if ( std::abs( p[5] - a[5] ) > epsilon ) {
 		return false;
 	}
 
@@ -318,7 +318,7 @@ ID_INLINE float idPluecker::PermutedInnerProduct( const idPluecker &a ) const {
 }
 
 ID_INLINE float idPluecker::Length( void ) const {
-	return ( float )idMath::Sqrt( p[5] * p[5] + p[4] * p[4] + p[2] * p[2] );
+	return ( float )std::sqrt( p[5] * p[5] + p[4] * p[4] + p[2] * p[2] );
 }
 
 ID_INLINE float idPluecker::LengthSqr( void ) const {

@@ -258,7 +258,7 @@ bool SSDEntity::HitTest(const idVec2& pt) {
 	float scaleRadSqr = scaledRad*scaledRad;
 
 	idVec2 diff = screenPos.ToVec2()-pt;
-	float dist = idMath::Fabs(diff.LengthSqr());
+	float dist = std::abs(diff.LengthSqr());
 
 	if(dist < scaleRadSqr) {
 		return true;
@@ -277,8 +277,8 @@ void SSDEntity::Draw(idDeviceContext *dc) {
 	bounds[1] = idVec3(position.x + (size.x/2.0f), position.y + (size.y/2.0f), position.z);
 
 	idBounds screenBounds = WorldToScreen(bounds);
-	persize.x = idMath::Fabs(screenBounds[1].x - screenBounds[0].x);
-	persize.y = idMath::Fabs(screenBounds[1].y - screenBounds[0].y);
+	persize.x = std::abs(screenBounds[1].x - screenBounds[0].x);
+	persize.y = std::abs(screenBounds[1].y - screenBounds[0].y);
 
 	idVec3 center = screenBounds.GetCenter();
 

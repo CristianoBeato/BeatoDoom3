@@ -752,7 +752,7 @@ bool idAFEntity_Base::Collide( const trace_t &collision, const idVec3 &velocity 
 	if ( af.IsActive() ) {
 		v = -( velocity * collision.c.normal );
 		if ( v > BOUNCE_SOUND_MIN_VELOCITY && gameLocal.time > nextSoundTime ) {
-			f = v > BOUNCE_SOUND_MAX_VELOCITY ? 1.0f : idMath::Sqrt( v - BOUNCE_SOUND_MIN_VELOCITY ) * ( 1.0f / idMath::Sqrt( BOUNCE_SOUND_MAX_VELOCITY - BOUNCE_SOUND_MIN_VELOCITY ) );
+			f = v > BOUNCE_SOUND_MAX_VELOCITY ? 1.0f : std::sqrt( v - BOUNCE_SOUND_MIN_VELOCITY ) * ( 1.0f / std::sqrt( BOUNCE_SOUND_MAX_VELOCITY - BOUNCE_SOUND_MIN_VELOCITY ) );
 			if ( StartSound( "snd_bounce", SND_CHANNEL_ANY, 0, false, NULL ) ) {
 				// don't set the volume unless there is a bounce sound as it overrides the entire channel
 				// which causes footsteps on ai's to not honor their shader parms
@@ -1790,7 +1790,7 @@ void idAFEntity_VehicleSimple::Think( void ) {
 			if ( player->usercmd.forwardmove < 0 ) {
 				velocity = -velocity;
 			}
-			force = idMath::Fabs( player->usercmd.forwardmove * g_vehicleForce.GetFloat() ) * (1.0f / 128.0f);
+			force = std::abs( player->usercmd.forwardmove * g_vehicleForce.GetFloat() ) * (1.0f / 128.0f);
 			steerAngle = GetSteerAngle();
 		}
 
@@ -1988,7 +1988,7 @@ void idAFEntity_VehicleFourWheels::Think( void ) {
 			if ( player->usercmd.forwardmove < 0 ) {
 				velocity = -velocity;
 			}
-			force = idMath::Fabs( player->usercmd.forwardmove * g_vehicleForce.GetFloat() ) * (1.0f / 128.0f);
+			force = std::abs( player->usercmd.forwardmove * g_vehicleForce.GetFloat() ) * (1.0f / 128.0f);
 			steerAngle = GetSteerAngle();
 		}
 
@@ -2172,7 +2172,7 @@ void idAFEntity_VehicleSixWheels::Think( void ) {
 			if ( player->usercmd.forwardmove < 0 ) {
 				velocity = -velocity;
 			}
-			force = idMath::Fabs( player->usercmd.forwardmove * g_vehicleForce.GetFloat() ) * (1.0f / 128.0f);
+			force = std::abs( player->usercmd.forwardmove * g_vehicleForce.GetFloat() ) * (1.0f / 128.0f);
 			steerAngle = GetSteerAngle();
 		}
 

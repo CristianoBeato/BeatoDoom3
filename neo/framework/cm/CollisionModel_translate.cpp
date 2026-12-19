@@ -567,13 +567,13 @@ bool idCollisionModelManagerLocal::TranslateTrmThroughPolygon( cm_traceWork_t *t
 
 	// if the polygon is too far from the first heart plane
 	d = p->bounds.PlaneDistance( tw->heartPlane1 );
-	if ( idMath::Fabs(d) > tw->maxDistFromHeartPlane1 ) {
+	if ( std::abs(d) > tw->maxDistFromHeartPlane1 ) {
 		return false;
 	}
 
 	// if the polygon is too far from the second heart plane
 	d = p->bounds.PlaneDistance( tw->heartPlane2 );
-	if ( idMath::Fabs(d) > tw->maxDistFromHeartPlane2 ) {
+	if ( std::abs(d) > tw->maxDistFromHeartPlane2 ) {
 		return false;
 	}
 	fraction = tw->trace.fraction;
@@ -1030,10 +1030,10 @@ void idCollisionModelManagerLocal::Translation( trace_t *results, const idVec3 &
 			tw.bounds[0][i] = tw.end[i] + tw.size[0][i] - CM_BOX_EPSILON;
 			tw.bounds[1][i] = tw.start[i] + tw.size[1][i] + CM_BOX_EPSILON;
 		}
-		if ( idMath::Fabs( tw.size[0][i] ) > idMath::Fabs( tw.size[1][i] ) ) {
-			tw.extents[i] = idMath::Fabs( tw.size[0][i] ) + CM_BOX_EPSILON;
+		if ( std::abs( tw.size[0][i] ) > std::abs( tw.size[1][i] ) ) {
+			tw.extents[i] = std::abs( tw.size[0][i] ) + CM_BOX_EPSILON;
 		} else {
-			tw.extents[i] = idMath::Fabs( tw.size[1][i] ) + CM_BOX_EPSILON;
+			tw.extents[i] = std::abs( tw.size[1][i] ) + CM_BOX_EPSILON;
 		}
 	}
 
@@ -1046,11 +1046,11 @@ void idCollisionModelManagerLocal::Translation( trace_t *results, const idVec3 &
 		if ( !vert->used ) {
 			continue;
 		}
-		dist = idMath::Fabs( tw.heartPlane1.Distance( vert->p ) );
+		dist = std::abs( tw.heartPlane1.Distance( vert->p ) );
 		if ( dist > tw.maxDistFromHeartPlane1 ) {
 			tw.maxDistFromHeartPlane1 = dist;
 		}
-		dist = idMath::Fabs( tw.heartPlane2.Distance( vert->p ) );
+		dist = std::abs( tw.heartPlane2.Distance( vert->p ) );
 		if ( dist > tw.maxDistFromHeartPlane2 ) {
 			tw.maxDistFromHeartPlane2 = dist;
 		}

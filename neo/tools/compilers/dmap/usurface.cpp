@@ -61,14 +61,14 @@ static void AddTriListToArea( uEntity_t *e, mapTri_t *triList, int planeNum, int
 			// check the texture vectors
 			for ( i = 0 ; i < 2 ; i++ ) {
 				for ( j = 0 ; j < 3 ; j++ ) {
-					if ( idMath::Fabs( texVec->v[i][j] - group->texVec.v[i][j] ) > TEXTURE_VECTOR_EQUAL_EPSILON ) {
+					if ( std::abs( texVec->v[i][j] - group->texVec.v[i][j] ) > TEXTURE_VECTOR_EQUAL_EPSILON ) {
 						break;
 					}
 				}
 				if ( j != 3 ) {
 					break;
 				}
-				if ( idMath::Fabs( texVec->v[i][3] - group->texVec.v[i][3] ) > TEXTURE_OFFSET_EQUAL_EPSILON ) {
+				if ( std::abs( texVec->v[i][3] - group->texVec.v[i][3] ) > TEXTURE_OFFSET_EQUAL_EPSILON ) {
 					break;
 				}
 			}

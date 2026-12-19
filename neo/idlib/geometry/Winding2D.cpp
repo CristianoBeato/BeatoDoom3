@@ -39,7 +39,7 @@ GetAxialBevel
 */
 bool GetAxialBevel( const idVec3 &plane1, const idVec3 &plane2, const idVec2 &point, idVec3 &bevel ) {
 	if ( FLOATSIGNBITSET( plane1.x ) ^ FLOATSIGNBITSET( plane2.x ) ) {
-		if ( idMath::Fabs( plane1.x ) > 0.1f && idMath::Fabs( plane2.x ) > 0.1f ) {
+		if ( std::abs( plane1.x ) > 0.1f && std::abs( plane2.x ) > 0.1f ) {
 			bevel.x = 0.0f;
 			if ( FLOATSIGNBITSET( plane1.y ) ) {
 				bevel.y = -1.0f;
@@ -52,7 +52,7 @@ bool GetAxialBevel( const idVec3 &plane1, const idVec3 &plane2, const idVec2 &po
 		}
 	}
 	if ( FLOATSIGNBITSET( plane1.y ) ^ FLOATSIGNBITSET( plane2.y ) ) {
-		if ( idMath::Fabs( plane1.y ) > 0.1f && idMath::Fabs( plane2.y ) > 0.1f ) {
+		if ( std::abs( plane1.y ) > 0.1f && std::abs( plane2.y ) > 0.1f ) {
 			bevel.y = 0.0f;
 			if ( FLOATSIGNBITSET( plane1.x ) ) {
 				bevel.x = -1.0f;
@@ -433,7 +433,7 @@ float idWinding2D::GetRadius( const idVec2 &center ) const {
 			radius = r;
 		}
 	}
-	return idMath::Sqrt( radius );
+	return std::sqrt( radius );
 }
 
 /*
@@ -741,7 +741,7 @@ bool idWinding2D::RayIntersection( const idVec2 &start, const idVec2 &dir, float
 	}
 	scale2 = d1 / d2;
 
-	if ( idMath::Fabs( scale1 ) > idMath::Fabs( scale2 ) ) {
+	if ( std::abs( scale1 ) > std::abs( scale2 ) ) {
 		idSwap( scale1, scale2 );
 		idSwap( localEdgeNums[0], localEdgeNums[1] );
 	}

@@ -125,11 +125,11 @@ ID_INLINE bool idVec2::Compare( const idVec2 &a ) const {
 }
 
 ID_INLINE bool idVec2::Compare( const idVec2 &a, const float epsilon ) const {
-	if ( idMath::Fabs( x - a.x ) > epsilon ) {
+	if ( std::abs( x - a.x ) > epsilon ) {
 		return false;
 	}
 			
-	if ( idMath::Fabs( y - a.y ) > epsilon ) {
+	if ( std::abs( y - a.y ) > epsilon ) {
 		return false;
 	}
 
@@ -153,7 +153,7 @@ ID_INLINE float& idVec2::operator[]( int index ) {
 }
 
 ID_INLINE float idVec2::Length( void ) const {
-	return ( float )idMath::Sqrt( x * x + y * y );
+	return ( float )std::sqrt( x * x + y * y );
 }
 
 ID_INLINE float idVec2::LengthFast( void ) const {
@@ -498,15 +498,15 @@ ID_INLINE bool idVec3::Compare( const idVec3 &a ) const {
 }
 
 ID_INLINE bool idVec3::Compare( const idVec3 &a, const float epsilon ) const {
-	if ( idMath::Fabs( x - a.x ) > epsilon ) {
+	if ( std::abs( x - a.x ) > epsilon ) {
 		return false;
 	}
 			
-	if ( idMath::Fabs( y - a.y ) > epsilon ) {
+	if ( std::abs( y - a.y ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( z - a.z ) > epsilon ) {
+	if ( std::abs( z - a.z ) > epsilon ) {
 		return false;
 	}
 
@@ -577,19 +577,19 @@ ID_INLINE bool idVec3::FixDegenerateNormal( void ) {
 			return false;
 		}
 	}
-	if ( idMath::Fabs( x ) == 1.0f ) {
+	if ( std::abs( x ) == 1.0f ) {
 		if ( y != 0.0f || z != 0.0f ) {
 			y = z = 0.0f;
 			return true;
 		}
 		return false;
-	} else if ( idMath::Fabs( y ) == 1.0f ) {
+	} else if ( std::abs( y ) == 1.0f ) {
 		if ( x != 0.0f || z != 0.0f ) {
 			x = z = 0.0f;
 			return true;
 		}
 		return false;
-	} else if ( idMath::Fabs( z ) == 1.0f ) {
+	} else if ( std::abs( z ) == 1.0f ) {
 		if ( x != 0.0f || y != 0.0f ) {
 			x = y = 0.0f;
 			return true;
@@ -629,7 +629,7 @@ ID_INLINE idVec3 &idVec3::Cross( const idVec3 &a, const idVec3 &b ) {
 }
 
 ID_INLINE float idVec3::Length( void ) const {
-	return ( float )idMath::Sqrt( x * x + y * y + z * z );
+	return ( float )std::sqrt( x * x + y * y + z * z );
 }
 
 ID_INLINE float idVec3::LengthSqr( void ) const {
@@ -744,7 +744,7 @@ ID_INLINE void idVec3::NormalVectors( idVec3 &left, idVec3 &down ) const {
 ID_INLINE void idVec3::OrthogonalBasis( idVec3 &left, idVec3 &up ) const {
 	float l, s;
 
-	if ( idMath::Fabs( z ) > 0.7f ) {
+	if ( std::abs( z ) > 0.7f ) {
 		l = y * y + z * z;
 		s = idMath::InvSqrt( l );
 		up[0] = 0;
@@ -790,7 +790,7 @@ ID_INLINE bool idVec3::ProjectAlongPlane( const idVec3 &normal, const float epsi
 	// normalize so a fixed epsilon can be used
 	cross.Normalize();
 	len = normal * cross;
-	if ( idMath::Fabs( len ) < epsilon ) {
+	if ( std::abs( len ) < epsilon ) {
 		return false;
 	}
 	cross *= overBounce * ( normal * (*this) ) / len;
@@ -970,19 +970,19 @@ ID_INLINE bool idVec4::Compare( const idVec4 &a ) const {
 }
 
 ID_INLINE bool idVec4::Compare( const idVec4 &a, const float epsilon ) const {
-	if ( idMath::Fabs( x - a.x ) > epsilon ) {
+	if ( std::abs( x - a.x ) > epsilon ) {
 		return false;
 	}
 			
-	if ( idMath::Fabs( y - a.y ) > epsilon ) {
+	if ( std::abs( y - a.y ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( z - a.z ) > epsilon ) {
+	if ( std::abs( z - a.z ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( w - a.w ) > epsilon ) {
+	if ( std::abs( w - a.w ) > epsilon ) {
 		return false;
 	}
 
@@ -998,7 +998,7 @@ ID_INLINE bool idVec4::operator!=( const idVec4 &a ) const {
 }
 
 ID_INLINE float idVec4::Length( void ) const {
-	return ( float )idMath::Sqrt( x * x + y * y + z * z + w * w );
+	return ( float )std::sqrt( x * x + y * y + z * z + w * w );
 }
 
 ID_INLINE float idVec4::LengthSqr( void ) const {
@@ -1312,27 +1312,27 @@ ID_INLINE bool idVec6::Compare( const idVec6 &a ) const {
 }
 
 ID_INLINE bool idVec6::Compare( const idVec6 &a, const float epsilon ) const {
-	if ( idMath::Fabs( p[0] - a[0] ) > epsilon ) {
+	if ( std::abs( p[0] - a[0] ) > epsilon ) {
 		return false;
 	}
 			
-	if ( idMath::Fabs( p[1] - a[1] ) > epsilon ) {
+	if ( std::abs( p[1] - a[1] ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( p[2] - a[2] ) > epsilon ) {
+	if ( std::abs( p[2] - a[2] ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( p[3] - a[3] ) > epsilon ) {
+	if ( std::abs( p[3] - a[3] ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( p[4] - a[4] ) > epsilon ) {
+	if ( std::abs( p[4] - a[4] ) > epsilon ) {
 		return false;
 	}
 
-	if ( idMath::Fabs( p[5] - a[5] ) > epsilon ) {
+	if ( std::abs( p[5] - a[5] ) > epsilon ) {
 		return false;
 	}
 
@@ -1361,7 +1361,7 @@ ID_INLINE void idVec6::Zero( void ) {
 }
 
 ID_INLINE float idVec6::Length( void ) const {
-	return ( float )idMath::Sqrt( p[0] * p[0] + p[1] * p[1] + p[2] * p[2] + p[3] * p[3] + p[4] * p[4] + p[5] * p[5] );
+	return ( float )std::sqrt( p[0] * p[0] + p[1] * p[1] + p[2] * p[2] + p[3] * p[3] + p[4] * p[4] + p[5] * p[5] );
 }
 
 ID_INLINE float idVec6::LengthSqr( void ) const {
@@ -1690,7 +1690,7 @@ ID_INLINE bool idVecX::Compare( const idVecX &a, const float epsilon ) const {
 
 	assert( size == a.size );
 	for ( i = 0; i < size; i++ ) {
-		if ( idMath::Fabs( p[i] - a.p[i] ) > epsilon ) {
+		if ( std::abs( p[i] - a.p[i] ) > epsilon ) {
 			return false;
 		}
 	}
@@ -1842,7 +1842,7 @@ ID_INLINE float idVecX::Length( void ) const {
 	for ( i = 0; i < size; i++ ) {
 		sum += p[i] * p[i];
 	}
-	return idMath::Sqrt( sum );
+	return std::sqrt( sum );
 }
 
 ID_INLINE float idVecX::LengthSqr( void ) const {

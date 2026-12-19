@@ -1131,8 +1131,8 @@ int	idParticleStage::ParticleVerts( particleGen_t *g, idVec3 origin, idDrawVert 
 	}
 
 	angle = angle / 180 * idMath::PI;
-	float c = idMath::Cos16( angle );
-	float s = idMath::Sin16( angle );
+	float c = std::cos( angle );
+	float s = std::sin( angle );
 
 	if ( orientation  == POR_Z ) {
 		// oriented in entity space

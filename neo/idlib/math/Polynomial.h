@@ -377,7 +377,7 @@ ID_INLINE bool idPolynomial::Compare( const idPolynomial &p, const float epsilon
 		return false;
 	}
 	for ( int i = 0; i <= degree; i++ ) {
-		if ( idMath::Fabs( coefficient[i] - p.coefficient[i] ) > epsilon ) {
+		if ( std::abs( coefficient[i] - p.coefficient[i] ) > epsilon ) {
 			return false;
 		}
 	}
@@ -480,7 +480,7 @@ ID_INLINE int idPolynomial::GetRoots2( float a, float b, float c, float *roots )
 	if ( ds < 0.0f ) {
 		return 0;
 	} else if ( ds > 0.0f ) {
-		ds = idMath::Sqrt( ds );
+		ds = std::sqrt( ds );
 		roots[0] = 0.5f * ( -b - ds );
 		roots[1] = 0.5f * ( -b + ds );
 		return 2;
@@ -508,35 +508,36 @@ ID_INLINE int idPolynomial::GetRoots3( float a, float b, float c, float d, float
 	ds = 0.25f * g * g + ( 1.0f / 27.0f ) * f * f * f;
 
 	if ( ds < 0.0f ) {
-		dist = idMath::Sqrt( ( -1.0f / 3.0f ) * f );
-		angle = ( 1.0f / 3.0f ) * idMath::ATan( idMath::Sqrt( -ds ), -halfg );
-		cs = idMath::Cos( angle );
-		ss = idMath::Sin( angle );
+		dist = std::sqrt( ( -1.0f / 3.0f ) * f );
+		angle = ( 1.0f / 3.0f ) * idMath::ATan( std::sqrt( -ds ), -halfg );
+		cs = std::cos( angle );
+		ss = std::sin( angle );
 		roots[0] = 2.0f * dist * cs - ofs;
 		roots[1] = -dist * ( cs + idMath::SQRT_THREE * ss ) - ofs;
 		roots[2] = -dist * ( cs - idMath::SQRT_THREE * ss ) - ofs;
 		return 3;
 	} else if ( ds > 0.0f )  {
-		ds = idMath::Sqrt( ds );
+		ds = std::sqrt( ds );
 		t = -halfg + ds;
 		if ( t >= 0.0f ) {
-			roots[0] = idMath::Pow( t, ( 1.0f / 3.0f ) );
+			roots[0] = std::pow( t, ( 1.0f / 3.0f ) );
 		} else {
-			roots[0] = -idMath::Pow( -t, ( 1.0f / 3.0f ) );
+			roots[0] = -std::pow( -t, ( 1.0f / 3.0f ) );
 		}
 		t = -halfg - ds;
 		if ( t >= 0.0f ) {
-			roots[0] += idMath::Pow( t, ( 1.0f / 3.0f ) );
+			roots[0] += std::pow( t, ( 1.0f / 3.0f ) );
 		} else {
-			roots[0] -= idMath::Pow( -t, ( 1.0f / 3.0f ) );
+			roots[0] -= std::pow( -t, ( 1.0f / 3.0f ) );
 		}
 		roots[0] -= ofs;
 		return 1;
-	} else {
+	} 
+	else {
 		if ( halfg >= 0.0f ) {
-			t = -idMath::Pow( halfg, ( 1.0f / 3.0f ) );
+			t = -std::pow( halfg, ( 1.0f / 3.0f ) );
 		} else {
-			t = idMath::Pow( -halfg, ( 1.0f / 3.0f ) );
+			t = std::pow( -halfg, ( 1.0f / 3.0f ) );
 		}
 		roots[0] = 2.0f * t - ofs;
 		roots[1] = -t - ofs;
@@ -568,19 +569,19 @@ ID_INLINE int idPolynomial::GetRoots4( float a, float b, float c, float d, float
 	if ( ds < 0.0f ) {
 		return 0;
 	} else if ( ds > 0.0f ) {
-		r = idMath::Sqrt( ds );
+		r = std::sqrt( ds );
 		t1 = 0.75f * b * b - r * r - 2.0f * c;
 		t2 = ( 4.0f * b * c - 8.0f * d - b * b * b ) / ( 4.0f * r );
 		tp = t1 + t2;
 		tm = t1 - t2;
 
 		if ( tp >= 0.0f ) {
-			s1 = idMath::Sqrt( tp );
+			s1 = std::sqrt( tp );
 			roots[count++] = -0.25f * b + 0.5f * ( r + s1 );
 			roots[count++] = -0.25f * b + 0.5f * ( r - s1 );
 		}
 		if ( tm >= 0.0f ) {
-			s2 = idMath::Sqrt( tm );
+			s2 = std::sqrt( tm );
 			roots[count++] = -0.25f * b + 0.5f * ( s2 - r );
 			roots[count++] = -0.25f * b - 0.5f * ( s2 + r );
 		}
@@ -588,15 +589,15 @@ ID_INLINE int idPolynomial::GetRoots4( float a, float b, float c, float d, float
 	} else {
 		t2 = y * y - 4.0f * e;
 		if ( t2 >= 0.0f ) {
-			t2 = 2.0f * idMath::Sqrt( t2 );
+			t2 = 2.0f * std::sqrt( t2 );
 			t1 = 0.75f * b * b - 2.0f * c;
 			if ( t1 + t2 >= 0.0f ) {
-				s1 = idMath::Sqrt( t1 + t2 );
+				s1 = std::sqrt( t1 + t2 );
 				roots[count++] = -0.25f * b + 0.5f * s1;
 				roots[count++] = -0.25f * b - 0.5f * s1;
 			}
 			if ( t1 - t2 >= 0.0f ) {
-				s2 = idMath::Sqrt( t1 - t2 );
+				s2 = std::sqrt( t1 - t2 );
 				roots[count++] = -0.25f * b + 0.5f * s2;
 				roots[count++] = -0.25f * b - 0.5f * s2;
 			}

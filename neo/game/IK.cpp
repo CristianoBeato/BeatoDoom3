@@ -189,7 +189,7 @@ bool idIK::SolveTwoBones( const idVec3 &startPos, const idVec3 &endPos, const id
 	length = lengthInv * lengthSqr;
 
 	// if the start and end position are too far out or too close to each other
-	if ( length > len0 + len1 || length < idMath::Fabs( len0 - len1 ) ) {
+	if ( length > len0 + len1 || length < std::abs( len0 - len1 ) ) {
 		jointPos = startPos + 0.5f * vec0;
 		return false;
 	}
@@ -199,7 +199,7 @@ bool idIK::SolveTwoBones( const idVec3 &startPos, const idVec3 &endPos, const id
 	vec1.Normalize();
 
 	x = ( length * length + len0 * len0 - len1 * len1 ) * ( 0.5f * lengthInv );
-	y = idMath::Sqrt( len0 * len0 - x * x );
+	y = std::sqrt( len0 * len0 - x * x );
 
 	jointPos = startPos + x * vec0 + y * vec1;
 
@@ -604,7 +604,7 @@ void idIK_Walk::Evaluate( void ) {
 		newPivotYaw = modelAxis[0].ToYaw();
 
 		// change pivot foot
-		if ( newPivotFoot != pivotFoot || idMath::Fabs( idMath::AngleNormalize180( newPivotYaw - pivotYaw ) ) > 30.0f ) {
+		if ( newPivotFoot != pivotFoot || std::abs( idMath::AngleNormalize180( newPivotYaw - pivotYaw ) ) > 30.0f ) {
 			pivotFoot = newPivotFoot;
 			pivotYaw = newPivotYaw;
 			animator->GetJointTransform( footJoints[pivotFoot], gameLocal.time, footOrigin, axis );

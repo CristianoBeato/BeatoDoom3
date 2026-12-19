@@ -141,11 +141,14 @@ ID_INLINE idComplex idComplex::operator*( const idComplex &a ) const {
 
 ID_INLINE idComplex idComplex::operator/( const idComplex &a ) const {
 	float s, t;
-	if ( idMath::Fabs( a.r ) >= idMath::Fabs( a.i ) ) {
+	if ( std::abs( a.r ) >= std::abs( a.i ) ) 
+	{
 		s = a.i / a.r;
 		t = 1.0f / ( a.r + s * a.i );
 		return idComplex( ( r + s * i ) * t, ( i - s * r ) * t );
-	} else {
+	} 
+	else 
+	{
 		s = a.r / a.i;
 		t = 1.0f / ( s * a.r + a.i );
 		return idComplex( ( r * s + i ) * t, ( i * s - r ) * t );
@@ -167,7 +170,7 @@ ID_INLINE idComplex &idComplex::operator*=( const idComplex &a ) {
 
 ID_INLINE idComplex &idComplex::operator/=( const idComplex &a ) {
 	float s, t;
-	if ( idMath::Fabs( a.r ) >= idMath::Fabs( a.i ) ) {
+	if ( std::abs( a.r ) >= std::abs( a.i ) ) {
 		s = a.i / a.r;
 		t = 1.0f / ( a.r + s * a.i );
 		*this = idComplex( ( r + s * i ) * t, ( i - s * r ) * t );
@@ -237,7 +240,7 @@ ID_INLINE idComplex operator*( const float a, const idComplex &b ) {
 
 ID_INLINE idComplex operator/( const float a, const idComplex &b ) {
 	float s, t;
-	if ( idMath::Fabs( b.r ) >= idMath::Fabs( b.i ) ) {
+	if ( std::abs( b.r ) >= std::abs( b.i ) ) {
 		s = b.i / b.r;
 		t = a / ( b.r + s * b.i );
 		return idComplex( t, - s * t );
@@ -258,7 +261,7 @@ ID_INLINE idComplex operator-( const float a, const idComplex &b ) {
 
 ID_INLINE idComplex idComplex::Reciprocal( void ) const {
 	float s, t;
-	if ( idMath::Fabs( r ) >= idMath::Fabs( i ) ) {
+	if ( std::abs( r ) >= std::abs( i ) ) {
 		s = i / r;
 		t = 1.0f / ( r + s * i );
 		return idComplex( t, - s * t );
@@ -275,14 +278,14 @@ ID_INLINE idComplex idComplex::Sqrt( void ) const {
 	if ( r == 0.0f && i == 0.0f ) {
 		return idComplex( 0.0f, 0.0f );
 	}
-	x = idMath::Fabs( r );
-	y = idMath::Fabs( i );
+	x = std::abs( r );
+	y = std::abs( i );
 	if ( x >= y ) {
 		w = y / x;
-		w = idMath::Sqrt( x ) * idMath::Sqrt( 0.5f * ( 1.0f + idMath::Sqrt( 1.0f + w * w ) ) );
+		w = std::sqrt( x ) * std::sqrt( 0.5f * ( 1.0f + std::sqrt( 1.0f + w * w ) ) );
 	} else {
 		w = x / y;
-		w = idMath::Sqrt( y ) * idMath::Sqrt( 0.5f * ( w + idMath::Sqrt( 1.0f + w * w ) ) );
+		w = std::sqrt( y ) * std::sqrt( 0.5f * ( w + std::sqrt( 1.0f + w * w ) ) );
 	}
 	if ( w == 0.0f ) {
 		return idComplex( 0.0f, 0.0f );
@@ -296,18 +299,18 @@ ID_INLINE idComplex idComplex::Sqrt( void ) const {
 
 ID_INLINE float idComplex::Abs( void ) const {
 	float x, y, t;
-	x = idMath::Fabs( r );
-	y = idMath::Fabs( i );
+	x = std::abs( r );
+	y = std::abs( i );
 	if ( x == 0.0f ) {
 		return y;
 	} else if ( y == 0.0f ) {
 		return x;
 	} else if ( x > y ) {
 		t = y / x;
-		return x * idMath::Sqrt( 1.0f + t * t );
+		return x * std::sqrt( 1.0f + t * t );
 	} else {
 		t = x / y;
-		return y * idMath::Sqrt( 1.0f + t * t );
+		return y * std::sqrt( 1.0f + t * t );
 	}
 }
 
@@ -316,10 +319,10 @@ ID_INLINE bool idComplex::Compare( const idComplex &a ) const {
 }
 
 ID_INLINE bool idComplex::Compare( const idComplex &a, const float epsilon ) const {
-	if ( idMath::Fabs( r - a.r ) > epsilon ) {
+	if ( std::abs( r - a.r ) > epsilon ) {
 		return false;
 	}
-	if ( idMath::Fabs( i - a.i ) > epsilon ) {
+	if ( std::abs( i - a.i ) > epsilon ) {
 		return false;
 	}
 	return true;

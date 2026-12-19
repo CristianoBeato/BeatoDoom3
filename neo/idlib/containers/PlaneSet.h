@@ -53,7 +53,7 @@ ID_INLINE int idPlaneSet::FindPlane( const idPlane &plane, const float normalEps
 
 	assert( distEps <= 0.125f );
 
-	hashKey = (int)( idMath::Fabs( plane.Dist() ) * 0.125f );
+	hashKey = (int)( std::abs( plane.Dist() ) * 0.125f );
 	for ( border = -1; border <= 1; border++ ) {
 		for ( i = hash.First( hashKey + border ); i >= 0; i = hash.Next( i ) ) {
 			if ( (*this)[i].Compare( plane, normalEps, distEps ) ) {

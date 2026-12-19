@@ -367,7 +367,7 @@ inline vector float loadSplatUnalignedScalar( const float *s ) {
   VectorATan16
 
   For each element in vector:
-	n = idMath::ATan16( x, y )
+	n = std::atan( x, y )
 ===============
 */
 // calculates arc tangent of a vector with 16 bits of precision, based on atan16 in idMath
@@ -408,7 +408,7 @@ inline vector float VectorATan16( vector float x, vector float y ) {
   VectorSin16
 
   For each element in vector:
-	n = idMath::Sin16( v )
+	n = std::sin( v )
 ===============
 */
 inline vector float VectorSin16( vector float v ) {

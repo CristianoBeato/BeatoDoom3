@@ -711,7 +711,7 @@ bool idAASReach::Reachability_Step_Barrier_WaterJump_WalkOffLedge( int area1num,
 				return true;
 			}
 			// if no maximum fall height set or less than the max
-			if ( !file->settings.maxFallHeight || idMath::Fabs(floor_bestDist) < file->settings.maxFallHeight ) {
+			if ( !file->settings.maxFallHeight || std::abs(floor_bestDist) < file->settings.maxFallHeight ) {
 				// trace a bounding box vertically to check for solids
 				floor_bestEnd += INSIDEUNITS * floor_bestNormal;
 				start = floor_bestEnd;
@@ -740,7 +740,7 @@ bool idAASReach::Reachability_Step_Barrier_WaterJump_WalkOffLedge( int area1num,
 							walkOffLedgeReach->start = floor_bestStart;
 							walkOffLedgeReach->end = floor_bestEnd;
 							walkOffLedgeReach->edgeNum = abs( floor_bestArea1FloorEdgeNum );
-							walkOffLedgeReach->travelTime = file->settings.tt_startWalkOffLedge + idMath::Fabs(floor_bestDist) * 50 / file->settings.gravityValue;
+							walkOffLedgeReach->travelTime = file->settings.tt_startWalkOffLedge + std::abs(floor_bestDist) * 50 / file->settings.gravityValue;
 							AddReachabilityToArea( walkOffLedgeReach, area1num );
 							return true;
 						}
@@ -813,7 +813,7 @@ void idAASReach::Reachability_WalkOffLedge( int areaNum ) {
 			if ( !reachAreaNum || reachAreaNum == areaNum ) {
 				continue;
 			}
-			if ( idMath::Fabs( mid[2] - trace.endpos[2] ) > file->settings.maxFallHeight ) {
+			if ( std::abs( mid[2] - trace.endpos[2] ) > file->settings.maxFallHeight ) {
 				continue;
 			}
 			if ( !AreaHasFloor( reachAreaNum ) && !CanSwimInArea( reachAreaNum ) ) {
@@ -839,7 +839,7 @@ void idAASReach::Reachability_WalkOffLedge( int areaNum ) {
 			reach->start = mid;
 			reach->end = trace.endpos;
 			reach->edgeNum = abs( edgeNum );
-			reach->travelTime = file->settings.tt_startWalkOffLedge + idMath::Fabs(mid[2] - trace.endpos[2]) * 50 / file->settings.gravityValue;
+			reach->travelTime = file->settings.tt_startWalkOffLedge + std::abs(mid[2] - trace.endpos[2]) * 50 / file->settings.gravityValue;
 			AddReachabilityToArea( reach, areaNum );
 		}
 	}

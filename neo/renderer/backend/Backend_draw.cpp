@@ -1595,7 +1595,7 @@ void crBackend::STD_LightScale( void )
 	// glDisable( GL_STENCIL_TEST );
 
 	v = 1;
-	while ( idMath::Fabs( v - overBright ) > 0.01 ) // a little extra slop
+	while ( std::abs( v - overBright ) > 0.01 ) // a little extra slop
 	{	
 		f = overBright / v;
 		f /= 2;

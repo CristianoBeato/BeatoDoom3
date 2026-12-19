@@ -311,7 +311,7 @@ collideDir_t BOBrick::checkCollision( idVec2 pos, idVec2 vel ) {
 				vec = pos - ptB;
 			}
 
-			if ( (idMath::Fabs(vec.y) > idMath::Fabs(vec.x)) && (vec.LengthFast() < BALL_RADIUS) ) {
+			if ( (std::abs(vec.y) > std::abs(vec.x)) && (vec.LengthFast() < BALL_RADIUS) ) {
 				result = COLLIDE_DOWN;
 			}
 		}
@@ -336,7 +336,7 @@ collideDir_t BOBrick::checkCollision( idVec2 pos, idVec2 vel ) {
 					vec = pos - ptB;
 				}
 
-				if ( (idMath::Fabs(vec.y) > idMath::Fabs(vec.x)) && (vec.LengthFast() < BALL_RADIUS) ) {
+				if ( (std::abs(vec.y) > std::abs(vec.x)) && (vec.LengthFast() < BALL_RADIUS) ) {
 					result = COLLIDE_UP;
 				}
 			}
@@ -364,7 +364,7 @@ collideDir_t BOBrick::checkCollision( idVec2 pos, idVec2 vel ) {
 						vec = pos - ptB;
 					}
 
-					if ( (idMath::Fabs(vec.x) >= idMath::Fabs(vec.y)) && (vec.LengthFast() < BALL_RADIUS) ) {
+					if ( (std::abs(vec.x) >= std::abs(vec.y)) && (vec.LengthFast() < BALL_RADIUS) ) {
 						result = COLLIDE_LEFT;
 					}
 				}
@@ -389,7 +389,7 @@ collideDir_t BOBrick::checkCollision( idVec2 pos, idVec2 vel ) {
 							vec = pos - ptB;
 						}
 
-						if ( (idMath::Fabs(vec.x) >= idMath::Fabs(vec.y)) && (vec.LengthFast() < BALL_RADIUS) ) {
+						if ( (std::abs(vec.x) >= std::abs(vec.y)) && (vec.LengthFast() < BALL_RADIUS) ) {
 							result = COLLIDE_LEFT;
 						}
 					}

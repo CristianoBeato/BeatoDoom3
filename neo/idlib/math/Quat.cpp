@@ -50,7 +50,7 @@ idRotation idQuat::ToRotation( void ) const {
 	vec.x = x;
 	vec.y = y;
 	vec.z = z;
-	angle = idMath::ACos( w );
+	angle = std::acos( w );
 	if ( angle == 0.0f ) {
 		vec.Set( 0.0f, 0.0f, 1.0f );
 	} else {
@@ -138,7 +138,7 @@ idVec3 idQuat::ToAngularVelocity( void ) const {
 	vec.y = y;
 	vec.z = z;
 	vec.Normalize();
-	return vec * idMath::ACos( w );
+	return vec * std::acos( w );
 }
 
 /*
@@ -193,9 +193,9 @@ idQuat &idQuat::Slerp( const idQuat &from, const idQuat &to, float t ) {
 #else
 		scale0 = 1.0f - cosom * cosom;
 		sinom = idMath::InvSqrt( scale0 );
-		omega = idMath::ATan16( scale0 * sinom, cosom );
-		scale0 = idMath::Sin16( ( 1.0f - t ) * omega ) * sinom;
-		scale1 = idMath::Sin16( t * omega ) * sinom;
+		omega = std::atan2( scale0 * sinom, cosom );
+		scale0 = std::sin( ( 1.0f - t ) * omega ) * sinom;
+		scale1 = std::sin( t * omega ) * sinom;
 #endif
 	} else {
 		scale0 = 1.0f - t;

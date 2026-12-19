@@ -4634,7 +4634,7 @@ void idPlayer::CrashLand( const idVec3 &oldOrigin, const idVec3 &oldVelocity ) {
 	if ( den < 0 ) {
 		return;
 	}
-	t = ( -b - idMath::Sqrt( den ) ) / ( 2.0f * a );
+	t = ( -b - std::sqrt( den ) ) / ( 2.0f * a );
 
 	delta = vel + t * acc;
 	delta = delta * delta * 0.0001;
@@ -4749,7 +4749,7 @@ void idPlayer::BobCycle( const idVec3 &pushVelocity ) {
 		old = bobCycle;
 		bobCycle = (int)( old + bobmove * gameLocal.msec ) & 255;
 		bobFoot = ( bobCycle & 128 ) >> 7;
-		bobfracsin = idMath::Fabs( sin( ( bobCycle & 127 ) / 127.0 * idMath::PI ) );
+		bobfracsin = std::abs( sin( ( bobCycle & 127 ) / 127.0 * idMath::PI ) );
 	}
 
 	// calculate angles for view bobbing
@@ -5766,7 +5766,7 @@ void idPlayer::AdjustBodyAngles( void ) {
 		legsForward = true;
 	} else {
 		legsForward = true;
-		diff = idMath::Fabs( idealLegsYaw - legsYaw );
+		diff = std::abs( idealLegsYaw - legsYaw );
 		idealLegsYaw = idealLegsYaw - idMath::AngleNormalize180( viewAngles.yaw - oldViewYaw );
 		if ( diff < 0.1f ) {
 			legsYaw = idealLegsYaw;
@@ -7193,7 +7193,7 @@ void idPlayer::OffsetThirdPersonView( float angle, float range, float height, bo
 
 	// select pitch to look at focus point from vieword
 	focusPoint -= view;
-	focusDist = idMath::Sqrt( focusPoint[0] * focusPoint[0] + focusPoint[1] * focusPoint[1] );
+	focusDist = std::sqrt( focusPoint[0] * focusPoint[0] + focusPoint[1] * focusPoint[1] );
 	if ( focusDist < 1.0f ) {
 		focusDist = 1.0f;	// should never happen
 	}
@@ -7825,7 +7825,7 @@ void idPlayer::ClientPredictionThink( void ) {
 	if ( gameLocal.framenum >= smoothedFrame && entityNumber != gameLocal.localClientNum ) {
 		idAngles anglesDiff = viewAngles - smoothedAngles;
 		anglesDiff.Normalize180();
-		if ( idMath::Fabs( anglesDiff.yaw ) < 90.0f && idMath::Fabs( anglesDiff.pitch ) < 90.0f ) {
+		if ( std::abs( anglesDiff.yaw ) < 90.0f && std::abs( anglesDiff.pitch ) < 90.0f ) {
 			// smoothen by pushing back to the previous angles
 			viewAngles -= gameLocal.clientSmoothing * anglesDiff;
 			viewAngles.Normalize180();

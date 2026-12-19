@@ -544,8 +544,8 @@ void idDeviceContext::DrawStretchPicRotated(float x, float y, float w, float h, 
 	//Rotate the verts about the z axis before drawing them
 	idMat4 rotz;
 	rotz.Identity();
-	float sinAng = idMath::Sin(angle);
-	float cosAng = idMath::Cos(angle);
+	float sinAng = std::sin(angle);
+	float cosAng = std::cos(angle);
 	rotz[0][0] = cosAng;
 	rotz[0][1] = sinAng;
 	rotz[1][0] = -sinAng;

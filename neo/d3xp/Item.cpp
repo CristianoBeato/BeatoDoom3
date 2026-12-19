@@ -1788,7 +1788,7 @@ bool idMoveableItem::Collide( const trace_t &collision, const idVec3 &velocity )
 
 	v = -( velocity * collision.c.normal );
 	if ( v > 80 && gameLocal.time > nextSoundTime ) {
-		f = v > 200 ? 1.0f : idMath::Sqrt( v - 80 ) * 0.091f;
+		f = v > 200 ? 1.0f : std::sqrt( v - 80 ) * 0.091f;
 		if ( StartSound( "snd_bounce", SND_CHANNEL_ANY, 0, false, NULL ) ) {
 			// don't set the volume unless there is a bounce sound as it overrides the entire channel
 			// which causes footsteps on ai's to not honor their shader parms

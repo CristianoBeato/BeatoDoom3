@@ -582,7 +582,7 @@ void CCamWnd::Cam_MouseControl(float dtime) {
 	else
 #endif 
 	{
-		xf *= 1.0f - idMath::Fabs(yf);
+		xf *= 1.0f - std::abs(yf);
 		if ( xf < 0.0f ) {
 			xf += 0.1f;
 			if ( xf > 0.0f ) {

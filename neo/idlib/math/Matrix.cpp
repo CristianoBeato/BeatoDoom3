@@ -51,7 +51,7 @@ bool idMat2::InverseSelf( void ) {
 
 	det = mat[0][0] * mat[1][1] - mat[0][1] * mat[1][0];
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -79,7 +79,7 @@ bool idMat2::InverseFastSelf( void ) {
 
 	det = mat[0][0] * mat[1][1] - mat[0][1] * mat[1][0];
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -284,8 +284,8 @@ idRotation idMat3::ToRotation( void ) const {
 		r.vec[j]	= ( mat[ j ][ i ] + mat[ i ][ j ] ) * s;
 		r.vec[k]	= ( mat[ k ][ i ] + mat[ i ][ k ] ) * s;
 	}
-	r.angle = idMath::ACos( r.angle );
-	if ( idMath::Fabs( r.angle ) < 1e-10f ) {
+	r.angle = std::acos( r.angle );
+	if ( std::abs( r.angle ) < 1e-10f ) {
 		r.vec.Set( 0.0f, 0.0f, 1.0f );
 		r.angle = 0.0f;
 	} else {
@@ -342,7 +342,7 @@ bool idMat3::InverseSelf( void ) {
 
 	det = mat[0][0] * inverse[0][0] + mat[0][1] * inverse[1][0] + mat[0][2] * inverse[2][0];
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -388,7 +388,7 @@ bool idMat3::InverseFastSelf( void ) {
 
 	det = mat[0][0] * inverse[0][0] + mat[0][1] * inverse[1][0] + mat[0][2] * inverse[2][0];
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -476,7 +476,7 @@ bool idMat3::InverseFastSelf( void ) {
 	// r0 = m0.Inverse();	// 2x2
 	det = mat[0*3+0] * mat[1*3+1] - mat[0*3+1] * mat[1*3+0];
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -498,7 +498,7 @@ bool idMat3::InverseFastSelf( void ) {
 	r3 = r2[0] - mat[2*3+2];
 
 	// r3.InverseSelf();
-	if ( idMath::Fabs( r3 ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( r3 ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -707,7 +707,7 @@ bool idMat4::InverseSelf( void ) {
 
 	det = ( - det3_201_123 * mat[3][0] + det3_201_023 * mat[3][1] - det3_201_013 * mat[3][2] + det3_201_012 * mat[3][3] );
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -794,7 +794,7 @@ bool idMat4::InverseFastSelf( void ) {
 
 	det = ( - det3_201_123 * mat[3][0] + det3_201_023 * mat[3][1] - det3_201_013 * mat[3][2] + det3_201_012 * mat[3][3] );
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -959,7 +959,7 @@ bool idMat4::InverseFastSelf( void ) {
 	// r0 = m0.Inverse();
 	det = mat[0*4+0] * mat[1*4+1] - mat[0*4+1] * mat[1*4+0];
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -991,7 +991,7 @@ bool idMat4::InverseFastSelf( void ) {
 	// r3.InverseSelf();
 	det = r3[0][0] * r3[1][1] - r3[0][1] * r3[1][0];
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -1178,7 +1178,7 @@ bool idMat5::InverseSelf( void ) {
 	// determinant of 5x5 matrix
 	det = mat[0][0] * det4_1234_1234 - mat[0][1] * det4_1234_0234 + mat[0][2] * det4_1234_0134 - mat[0][3] * det4_1234_0124 + mat[0][4] * det4_1234_0123;
 
-	if( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {  
+	if( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {  
 		return false;
 	}
 
@@ -1338,7 +1338,7 @@ bool idMat5::InverseFastSelf( void ) {
 	// determinant of 5x5 matrix
 	det = mat[0][0] * det4_1234_1234 - mat[0][1] * det4_1234_0234 + mat[0][2] * det4_1234_0134 - mat[0][3] * det4_1234_0124 + mat[0][4] * det4_1234_0123;
 
-	if( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {  
+	if( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {  
 		return false;
 	}
 
@@ -1634,7 +1634,7 @@ bool idMat5::InverseFastSelf( void ) {
 
 	det = mat[0*5+0] * c0 + mat[0*5+1] * c1 + mat[0*5+2] * c2;
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -1673,7 +1673,7 @@ bool idMat5::InverseFastSelf( void ) {
 	// r3.InverseSelf();	// 2x2
 	det = r3[0][0] * r3[1][1] - r3[0][1] * r3[1][0];
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -1939,7 +1939,7 @@ bool idMat6::InverseSelf( void ) {
 	det = mat[0][0] * det5_12345_12345 - mat[0][1] * det5_12345_02345 + mat[0][2] * det5_12345_01345 -
 				mat[0][3] * det5_12345_01245 + mat[0][4] * det5_12345_01235 - mat[0][5] * det5_12345_01234;
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -2257,7 +2257,7 @@ bool idMat6::InverseFastSelf( void ) {
 	det = mat[0][0] * det5_12345_12345 - mat[0][1] * det5_12345_02345 + mat[0][2] * det5_12345_01345 -
 				mat[0][3] * det5_12345_01245 + mat[0][4] * det5_12345_01235 - mat[0][5] * det5_12345_01234;
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -2781,7 +2781,7 @@ bool idMat6::InverseFastSelf( void ) {
 
 	det = mat[0*6+0] * c0 + mat[0*6+1] * c1 + mat[0*6+2] * c2;
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -2837,7 +2837,7 @@ bool idMat6::InverseFastSelf( void ) {
 
 	det = r3[0][0] * r2[0][0] + r3[0][1] * r2[1][0] + r3[0][2] * r2[2][0];
 
-	if ( idMath::Fabs( det ) < MATRIX_INVERSE_EPSILON ) {
+	if ( std::abs( det ) < MATRIX_INVERSE_EPSILON ) {
 		return false;
 	}
 
@@ -3085,7 +3085,7 @@ bool idMatX::IsOrthogonal( const float epsilon ) const {
 				ptr2 += numColumns;
 				sum += ptr1[n] * ptr2[0];
 			}
-			if ( idMath::Fabs( sum ) > epsilon ) {
+			if ( std::abs( sum ) > epsilon ) {
 				return false;
 			}
 		}
@@ -3117,7 +3117,7 @@ bool idMatX::IsOrthonormal( const float epsilon ) const {
 				ptr2 += numColumns;
 				sum += ptr1[n] * ptr2[0];
 			}
-			if ( idMath::Fabs( sum ) > epsilon ) {
+			if ( std::abs( sum ) > epsilon ) {
 				return false;
 			}
 		}
@@ -3129,7 +3129,7 @@ bool idMatX::IsOrthonormal( const float epsilon ) const {
 			ptr2 += numColumns;
 			sum += ptr2[i] * ptr2[i];
 		}
-		if ( idMath::Fabs( sum ) > epsilon ) {
+		if ( std::abs( sum ) > epsilon ) {
 			return false;
 		}
 	}
@@ -3330,10 +3330,10 @@ bool idMatX::IsPositiveSemiDefinite( const float epsilon ) const {
 				continue;
 			}
 			for ( k = 0; k < numRows; k++ ) {
-				if ( idMath::Fabs( m[k][j] ) > epsilon ) {
+				if ( std::abs( m[k][j] ) > epsilon ) {
 					return false;
 				}
-				if ( idMath::Fabs( m[j][k] ) > epsilon ) {
+				if ( std::abs( m[j][k] ) > epsilon ) {
 					return false;
 				}
 			}
@@ -3639,7 +3639,7 @@ bool idMatX::Inverse_GaussJordan( void ) {
 			if ( !pivot[j] ) {
 				for ( k = 0; k < numRows; k++ ) {
 					if ( !pivot[k] ) {
-						d = idMath::Fabs( (*this)[j][k] );
+						d = std::abs( (*this)[j][k] );
 						if ( d > max ) {
 							max = d;
 							r = j;
@@ -3876,12 +3876,12 @@ bool idMatX::LU_Factor( int *index, float *det ) {
 	for ( i = 0; i < nmin; i++ ) {
 
 		newi = i;
-		s = idMath::Fabs( (*this)[i][i] );
+		s = std::abs( (*this)[i][i] );
 
 		if ( index ) {
 			// find the largest absolute pivot
 			for ( j = i + 1; j < numRows; j++ ) {
-				t = idMath::Fabs( (*this)[j][i] );
+				t = std::abs( (*this)[j][i] );
 				if ( t > s ) {
 					newi = j;
 					s = t;
@@ -4257,7 +4257,7 @@ bool idMatX::LU_UpdateDecrement( const idVecX &v, const idVecX &w, const idVecX 
 
 		if ( p != r ) {
 
-			if ( idMath::Fabs( u[p] ) < 1e-4f ) {
+			if ( std::abs( u[p] ) < 1e-4f ) {
 				// NOTE: an additional row interchange is required for numerical stability
 			}
 
@@ -4445,7 +4445,7 @@ bool idMatX::QR_Factor( idVecX &c, idVecX &d ) {
 
 		scale = 0.0f;
 		for ( i = k; i < numRows; i++ ) {
-			s = idMath::Fabs( (*this)[i][k] );
+			s = std::abs( (*this)[i][k] );
 			if ( s > scale ) {
 				scale = s;
 			}
@@ -4466,7 +4466,7 @@ bool idMatX::QR_Factor( idVecX &c, idVecX &d ) {
 				sum += s * s;
 			}
 
-			s = idMath::Sqrt( sum );
+			s = std::sqrt( sum );
 			if ( (*this)[k][k] < 0.0f ) {
 				s = -s;
 			}
@@ -4509,16 +4509,16 @@ void idMatX::QR_Rotate( idMatX &R, int i, float a, float b ) {
 	if ( a == 0.0f ) {
 		c = 0.0f;
 		s = ( b >= 0.0f ) ? 1.0f : -1.0f;
-	} else if ( idMath::Fabs( a ) > idMath::Fabs( b ) ) {
+	} else if ( std::abs( a ) > std::abs( b ) ) {
 		f = b / a;
-		c = idMath::Fabs( 1.0f / idMath::Sqrt( 1.0f + f * f ) );
+		c = std::abs( 1.0f / std::sqrt( 1.0f + f * f ) );
 		if ( a < 0.0f ) {
 			c = -c;
 		}
 		s = f * c;
 	} else {
 		f = a / b;
-		s = idMath::Fabs( 1.0f / idMath::Sqrt( 1.0f + f * f ) );
+		s = std::abs( 1.0f / std::sqrt( 1.0f + f * f ) );
 		if ( b < 0.0f ) {
 			s = -s;
 		}
@@ -4565,13 +4565,13 @@ bool idMatX::QR_UpdateRankOne( idMatX &R, const idVecX &v, const idVecX &w, floa
 	for ( i = k-1; i >= 0; i-- ) {
 		QR_Rotate( R, i, u[i], -u[i+1] );
 		if ( u[i] == 0.0f ) {
-			u[i] = idMath::Fabs( u[i+1] );
-		} else if ( idMath::Fabs( u[i] ) > idMath::Fabs( u[i+1] ) ) {
+			u[i] = std::abs( u[i+1] );
+		} else if ( std::abs( u[i] ) > std::abs( u[i+1] ) ) {
 			f = u[i+1] / u[i];
-			u[i] = idMath::Fabs( u[i] ) * idMath::Sqrt( 1.0f + f * f );
+			u[i] = std::abs( u[i] ) * std::sqrt( 1.0f + f * f );
 		} else {
 			f = u[i] / u[i+1];
-			u[i] = idMath::Fabs( u[i+1] ) * idMath::Sqrt( 1.0f + f * f );
+			u[i] = std::abs( u[i+1] ) * std::sqrt( 1.0f + f * f );
 		}
 	}
 	for ( i = 0; i < v.GetSize(); i++ ) {
@@ -4871,15 +4871,15 @@ idMatX::Pythag
 float idMatX::Pythag( float a, float b ) const {
 	double at, bt, ct;
 
-	at = idMath::Fabs( a );
-	bt = idMath::Fabs( b );
+	at = std::abs( a );
+	bt = std::abs( b );
 	if ( at > bt ) {
 		ct = bt / at;
-		return at * idMath::Sqrt( 1.0f + ct * ct );
+		return at * std::sqrt( 1.0f + ct * ct );
 	} else {
 		if ( bt ) {
 			ct = at / bt;
-			return bt * idMath::Sqrt( 1.0f + ct * ct );
+			return bt * std::sqrt( 1.0f + ct * ct );
 		} else {
 			return 0.0f;
 		}
@@ -4903,7 +4903,7 @@ void idMatX::SVD_BiDiag( idVecX &w, idVecX &rv1, float &anorm ) {
 		g = s = scale = 0.0f;
 		if ( i < numRows ) {
 			for ( k = i; k < numRows; k++ ) {
-				scale += idMath::Fabs( (*this)[k][i] );
+				scale += std::abs( (*this)[k][i] );
 			}
 			if ( scale ) {
 				for ( k = i; k < numRows; k++ ) {
@@ -4911,7 +4911,7 @@ void idMatX::SVD_BiDiag( idVecX &w, idVecX &rv1, float &anorm ) {
 					s += (*this)[k][i] * (*this)[k][i];
 				}
 				f = (*this)[i][i];
-				g = idMath::Sqrt( s );
+				g = std::sqrt( s );
 				if ( f >= 0.0f ) {
 					g = -g;
 				}
@@ -4937,7 +4937,7 @@ void idMatX::SVD_BiDiag( idVecX &w, idVecX &rv1, float &anorm ) {
 		g = s = scale = 0.0f;
 		if ( i < numRows && i != (numColumns-1) ) {
 			for ( k = l; k < numColumns; k++ ) {
-				scale += idMath::Fabs( (*this)[i][k] );
+				scale += std::abs( (*this)[i][k] );
 			}
 			if ( scale ) {
 				for ( k = l; k < numColumns; k++ ) {
@@ -4945,7 +4945,7 @@ void idMatX::SVD_BiDiag( idVecX &w, idVecX &rv1, float &anorm ) {
 					s += (*this)[i][k] * (*this)[i][k];
 				}
 				f = (*this)[i][l];
-				g = idMath::Sqrt( s );
+				g = std::sqrt( s );
 				if ( f >= 0.0f ) {
 					g = -g;
 				}
@@ -4969,7 +4969,7 @@ void idMatX::SVD_BiDiag( idVecX &w, idVecX &rv1, float &anorm ) {
 				}
 			}
 		}
-		r = idMath::Fabs( w[i] ) + idMath::Fabs( rv1[i] );
+		r = std::abs( w[i] ) + std::abs( rv1[i] );
 		if ( r > anorm ) {
 			anorm = r;
 		}
@@ -5079,11 +5079,11 @@ bool idMatX::SVD_Factor( idVecX &w, idMatX &V ) {
 			nm = 0;
 			for ( l = k; l >= 0; l-- ) {
 				nm = l - 1;
-				if ( ( idMath::Fabs( rv1[l] ) + anorm ) == anorm /* idMath::Fabs( rv1[l] ) < idMath::FLT_EPSILON */ ) {
+				if ( ( std::abs( rv1[l] ) + anorm ) == anorm /* std::abs( rv1[l] ) < idMath::FLT_EPSILON */ ) {
 					flag = 0;
 					break;
 				}
-				if ( ( idMath::Fabs( w[nm] ) + anorm ) == anorm /* idMath::Fabs( w[nm] ) < idMath::FLT_EPSILON */ ) {
+				if ( ( std::abs( w[nm] ) + anorm ) == anorm /* std::abs( w[nm] ) < idMath::FLT_EPSILON */ ) {
 					break;
 				}
 			}
@@ -5093,7 +5093,7 @@ bool idMatX::SVD_Factor( idVecX &w, idMatX &V ) {
 				for ( i = l; i <= k; i++ ) {
 					f = s * rv1[i];
 
-					if ( ( idMath::Fabs( f ) + anorm ) != anorm /* idMath::Fabs( f ) > idMath::FLT_EPSILON */ ) {
+					if ( ( std::abs( f ) + anorm ) != anorm /* std::abs( f ) > idMath::FLT_EPSILON */ ) {
 						g = w[i];
 						h = Pythag( f, g );
 						w[i] = h;
@@ -5358,7 +5358,7 @@ bool idMatX::Cholesky_UpdateRankOne( const idVecX &v, float alpha, int offset ) 
 			return false;
 		}
 
-		(*this)[i][i] = newDiag = idMath::Sqrt( newDiagSqr );
+		(*this)[i][i] = newDiag = std::sqrt( newDiagSqr );
 
 		alpha /= newDiagSqr;
 		beta = p * alpha;
@@ -5412,7 +5412,7 @@ bool idMatX::Cholesky_UpdateRowColumn( const idVecX &v, int r ) {
 			if ( sum <= 0.0f ) {
 				return false;
 			}
-			(*this)[0][0] = idMath::Sqrt( sum );
+			(*this)[0][0] = std::sqrt( sum );
 			return true;
 		}
 		for ( i = 0; i < numColumns; i++ ) {
@@ -5452,7 +5452,7 @@ bool idMatX::Cholesky_UpdateRowColumn( const idVecX &v, int r ) {
 			if ( sum <= 0.0f ) {
 				return false;
 			}
-			(*this)[r][r] = idMath::Sqrt( sum );
+			(*this)[r][r] = std::sqrt( sum );
 			return true;
 		}
 
@@ -5535,7 +5535,7 @@ bool idMatX::Cholesky_UpdateRowColumn( const idVecX &v, int r ) {
 			return false;
 		}
 
-		(*this)[i][i] = newDiag = idMath::Sqrt( newDiagSqr );
+		(*this)[i][i] = newDiag = std::sqrt( newDiagSqr );
 
 		alpha2 /= newDiagSqr;
 		beta2 = p2 * alpha2;
@@ -5605,7 +5605,7 @@ bool idMatX::Cholesky_UpdateIncrement( const idVecX &v ) {
 	}
 
 	// store the diagonal entry
-	(*this)[numRows - 1][numRows - 1] = idMath::Sqrt( sum );
+	(*this)[numRows - 1][numRows - 1] = std::sqrt( sum );
 
 	return true;
 }
@@ -6350,7 +6350,7 @@ void idMatX::HouseholderReduction( idVecX &diag, idVecX &subd ) {
 
 		if ( i3 > 0 ) {
 			for ( i2 = 0; i2 <= i3; i2++ ) {
-				scale += idMath::Fabs( (*this)[i0][i2] );
+				scale += std::abs( (*this)[i0][i2] );
 			}
 			if ( scale == 0 ) {
 				subd[i0] = (*this)[i0][i3];
@@ -6362,7 +6362,7 @@ void idMatX::HouseholderReduction( idVecX &diag, idVecX &subd ) {
 					h += (*this)[i0][i2] * (*this)[i0][i2];
 				}
 				f = (*this)[i0][i3];
-				g = idMath::Sqrt( h );
+				g = std::sqrt( h );
 				if ( f > 0.0f ) {
 					g = -g;
 				}
@@ -6450,8 +6450,8 @@ bool idMatX::QL( idVecX &diag, idVecX &subd ) {
 	for ( i0 = 0; i0 < numRows; i0++ ) {
 		for ( i1 = 0; i1 < maxIter; i1++ ) {
 			for ( i2 = i0; i2 <= numRows - 2; i2++ ) {
-				a = idMath::Fabs( diag[i2] ) + idMath::Fabs( diag[i2+1] );
-				if ( idMath::Fabs( subd[i2] ) + a == a ) {
+				a = std::abs( diag[i2] ) + std::abs( diag[i2+1] );
+				if ( std::abs( subd[i2] ) + a == a ) {
 					break;
 				}
 			}
@@ -6460,7 +6460,7 @@ bool idMatX::QL( idVecX &diag, idVecX &subd ) {
 			}
 
 			g = ( diag[i0+1] - diag[i0] ) / ( 2.0f * subd[i0] );
-			r = idMath::Sqrt( g * g + 1.0f );
+			r = std::sqrt( g * g + 1.0f );
 			if ( g < 0.0f ) {
 				g = diag[i2] - diag[i0] + subd[i0] / ( g - r );
 			} else {
@@ -6472,15 +6472,15 @@ bool idMatX::QL( idVecX &diag, idVecX &subd ) {
 			for ( i3 = i2 - 1; i3 >= i0; i3-- ) {
 				f = s * subd[i3];
 				b = c * subd[i3];
-				if ( idMath::Fabs( f ) >= idMath::Fabs( g ) ) {
+				if ( std::abs( f ) >= std::abs( g ) ) {
 					c = g / f;
-					r = idMath::Sqrt( c * c + 1.0f );
+					r = std::sqrt( c * c + 1.0f );
 					subd[i3+1] = f * r;
 					s = 1.0f / r;
 					c *= s;
 				} else {
 					s = f / g;
-					r = idMath::Sqrt( s * s + 1.0f );
+					r = std::sqrt( s * s + 1.0f );
 					subd[i3+1] = g * r;
 					c = 1.0f / r;
 					s *= c;
@@ -6580,7 +6580,7 @@ void idMatX::HessenbergReduction( idMatX &H ) {
 
 		scale = 0.0f;
 		for ( i = m; i <= high; i++ ) {
-			scale = scale + idMath::Fabs( H[i][m-1] );
+			scale = scale + std::abs( H[i][m-1] );
 		}
 		if ( scale != 0.0f ) {
 
@@ -6590,7 +6590,7 @@ void idMatX::HessenbergReduction( idMatX &H ) {
 				v[i] = H[i][m-1] / scale;
 				h += v[i] * v[i];
 			}
-			g = idMath::Sqrt( h );
+			g = std::sqrt( h );
 			if ( v[m] > 0.0f ) {
 				g = -g;
 			}
@@ -6656,7 +6656,7 @@ idMatX::ComplexDivision
 */
 void idMatX::ComplexDivision( float xr, float xi, float yr, float yi, float &cdivr, float &cdivi ) {
 	float r, d;
-	if ( idMath::Fabs( yr ) > idMath::Fabs( yi ) ) {
+	if ( std::abs( yr ) > std::abs( yi ) ) {
 		r = yi / yr;
 		d = yr + r * yi;
 		cdivr = ( xr + r * xi ) / d;
@@ -6692,7 +6692,7 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 			imaginaryEigenValues[i] = 0.0f;
 		}
 		for ( j = max( i - 1, 0 ); j < numRows; j++ ) {
-			norm = norm + idMath::Fabs( H[i][j] );
+			norm = norm + std::abs( H[i][j] );
 		}
 	}
 
@@ -6702,11 +6702,11 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 		// look for single small sub-diagonal element
 		int l = n;
 		while ( l > low ) {
-			s = idMath::Fabs( H[l-1][l-1] ) + idMath::Fabs( H[l][l] );
+			s = std::abs( H[l-1][l-1] ) + std::abs( H[l][l] );
 			if ( s == 0.0f ) {
 				s = norm;
 			}
-			if ( idMath::Fabs( H[l][l-1] ) < eps * s ) {
+			if ( std::abs( H[l][l-1] ) < eps * s ) {
 				break;
 			}
 			l--;
@@ -6723,7 +6723,7 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 			w = H[n][n-1] * H[n-1][n];
 			p = ( H[n-1][n-1] - H[n][n] ) / 2.0f;
 			q = p * p + w;
-			z = idMath::Sqrt( idMath::Fabs( q ) );
+			z = std::sqrt( std::abs( q ) );
 			H[n][n] = H[n][n] + exshift;
 			H[n-1][n-1] = H[n-1][n-1] + exshift;
 			x = H[n][n];
@@ -6742,10 +6742,10 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 				imaginaryEigenValues[n-1] = 0.0f;
 				imaginaryEigenValues[n] = 0.0f;
 				x = H[n][n-1];
-				s = idMath::Fabs( x ) + idMath::Fabs( z );
+				s = std::abs( x ) + std::abs( z );
 				p = x / s;
 				q = z / s;
-				r = idMath::Sqrt( p * p + q * q );
+				r = std::sqrt( p * p + q * q );
 				p = p / r;
 				q = q / r;
 
@@ -6795,7 +6795,7 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 				for ( i = low; i <= n; i++ ) {
 					H[i][i] -= x;
 				}
-				s = idMath::Fabs( H[n][n-1] ) + idMath::Fabs( H[n-1][n-2] );
+				s = std::abs( H[n][n-1] ) + std::abs( H[n-1][n-2] );
 				x = y = 0.75f * s;
 				w = -0.4375f * s * s;
 			}
@@ -6805,7 +6805,7 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 				s = ( y - x ) / 2.0f;
 				s = s * s + w;
 				if ( s > 0 ) {
-					s = idMath::Sqrt( s );
+					s = std::sqrt( s );
 					if ( y < x ) {
 						s = -s;
 					}
@@ -6829,15 +6829,15 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 				p = ( r * s - w ) / H[m+1][m] + H[m][m+1];
 				q = H[m+1][m+1] - z - r - s;
 				r = H[m+2][m+1];
-				s = idMath::Fabs( p ) + idMath::Fabs( q ) + idMath::Fabs( r );
+				s = std::abs( p ) + std::abs( q ) + std::abs( r );
 				p = p / s;
 				q = q / s;
 				r = r / s;
 				if ( m == l ) {
 					break;
 				}
-				if ( idMath::Fabs( H[m][m-1] ) * ( idMath::Fabs( q ) + idMath::Fabs( r ) ) <
-						eps * ( idMath::Fabs( p ) * ( idMath::Fabs( H[m-1][m-1] ) + idMath::Fabs( z ) + idMath::Fabs( H[m+1][m+1] ) ) ) ) {
+				if ( std::abs( H[m][m-1] ) * ( std::abs( q ) + std::abs( r ) ) <
+						eps * ( std::abs( p ) * ( std::abs( H[m-1][m-1] ) + std::abs( z ) + std::abs( H[m+1][m+1] ) ) ) ) {
 					break;
 				}
 			}
@@ -6856,7 +6856,7 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 					p = H[k][k-1];
 					q = H[k+1][k-1];
 					r = ( notlast ? H[k+2][k-1] : 0.0f );
-					x = idMath::Fabs( p ) + idMath::Fabs( q ) + idMath::Fabs( r );
+					x = std::abs( p ) + std::abs( q ) + std::abs( r );
 					if ( x != 0.0f ) {
 						p = p / x;
 						q = q / x;
@@ -6866,7 +6866,7 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 				if ( x == 0.0f ) {
 					break;
 				}
-				s = idMath::Sqrt( p * p + q * q + r * r );
+				s = std::sqrt( p * p + q * q + r * r );
 				if ( p < 0.0f ) {
 					s = -s;
 				}
@@ -6957,7 +6957,7 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 						q = ( realEigenValues[i] - p ) * ( realEigenValues[i] - p ) + imaginaryEigenValues[i] * imaginaryEigenValues[i];
 						t = ( x * s - z * r ) / q;
 						H[i][n] = t;
-						if ( idMath::Fabs(x) > idMath::Fabs( z ) ) {
+						if ( std::abs(x) > std::abs( z ) ) {
 							H[i+1][n] = ( -r - w * t ) / x;
 						} else {
 							H[i+1][n] = ( -s - y * t ) / z;
@@ -6965,7 +6965,7 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 					}
 
 					// overflow control
-					t = idMath::Fabs(H[i][n]);
+					t = std::abs(H[i][n]);
 					if ( ( eps * t ) * t > 1 ) {
 						for ( j = i; j <= n; j++ ) {
 							H[j][n] = H[j][n] / t;
@@ -6977,7 +6977,7 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 			int l = n-1;
 
 			// last vector component imaginary so matrix is triangular
-			if ( idMath::Fabs( H[n][n-1] ) > idMath::Fabs( H[n-1][n] ) ) {
+			if ( std::abs( H[n][n-1] ) > std::abs( H[n-1][n] ) ) {
 				H[n-1][n-1] = q / H[n][n-1];
 				H[n-1][n] = -( H[n][n] - p ) / H[n][n-1];
 			} else {
@@ -7010,10 +7010,10 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 						vr = ( realEigenValues[i] - p ) * ( realEigenValues[i] - p ) + imaginaryEigenValues[i] * imaginaryEigenValues[i] - q * q;
 						vi = ( realEigenValues[i] - p ) * 2.0f * q;
 						if ( vr == 0.0f && vi == 0.0f ) {
-							vr = eps * norm * ( idMath::Fabs( w ) + idMath::Fabs( q ) + idMath::Fabs( x ) + idMath::Fabs( y ) + idMath::Fabs( z ) );
+							vr = eps * norm * ( std::abs( w ) + std::abs( q ) + std::abs( x ) + std::abs( y ) + std::abs( z ) );
 						}
 						ComplexDivision( x * r - z * ra + q * sa, x * s - z * sa - q * ra, vr, vi, H[i][n-1], H[i][n] );
-						if ( idMath::Fabs( x ) > ( idMath::Fabs( z ) + idMath::Fabs( q ) ) ) {
+						if ( std::abs( x ) > ( std::abs( z ) + std::abs( q ) ) ) {
 							H[i+1][n-1] = ( -ra - w * H[i][n-1] + q * H[i][n] ) / x;
 							H[i+1][n] = ( -sa - w * H[i][n] - q * H[i][n-1] ) / x;
 						} else {
@@ -7022,7 +7022,7 @@ bool idMatX::HessenbergToRealSchur( idMatX &H, idVecX &realEigenValues, idVecX &
 					}
 
 					// overflow control
-					t = max( idMath::Fabs( H[i][n-1] ), idMath::Fabs( H[i][n] ) );
+					t = max( std::abs( H[i][n-1] ), std::abs( H[i][n] ) );
 					if ( ( eps * t ) * t > 1 ) {
 						for ( j = i; j <= n; j++ ) {
 							H[j][n-1] = H[j][n-1] / t;
@@ -7091,20 +7091,26 @@ bool idMatX::Eigen_Solve( idVecX &realEigenValues, idVecX &imaginaryEigenValues 
 idMatX::Eigen_SortIncreasing
 ============
 */
-void idMatX::Eigen_SortIncreasing( idVecX &eigenValues ) {
-	int i, j, k;
+void idMatX::Eigen_SortIncreasing( idVecX &eigenValues ) 
+{
+	uint32_t k = 0;
 	float nmin;
 
-	for ( i = 0, j; i <= numRows - 2; i++ ) {
+	for ( uint32_t i = 0, j = 0; i <= numRows - 2; i++ ) 
+	{
 		j = i;
 		nmin = eigenValues[j];
-		for ( k = i + 1; k < numRows; k++ ) {
-			if ( eigenValues[k] < nmin ) {
+		for ( k = i + 1; k < numRows; k++ ) 
+		{
+			if ( eigenValues[k] < nmin ) 
+			{
 				j = k;
 				nmin = eigenValues[j];
 			}
 		}
-		if ( j != i ) {
+
+		if ( j != i ) 
+		{
 			eigenValues.SwapElements( i, j );
 			SwapColumns( i, j );
 		}
@@ -7146,7 +7152,8 @@ void idMatX::Eigen_SortDecreasing( idVecX &eigenValues )
 idMatX::DeterminantGeneric
 ============
 */
-float idMatX::DeterminantGeneric( void ) const {
+float idMatX::DeterminantGeneric( void ) const 
+{
 	int *index;
 	float det;
 	idMatX tmp;
@@ -7201,7 +7208,8 @@ bool idMatX::InverseSelfGeneric( void ) {
 idMatX::Test
 ============
 */
-void idMatX::Test( void ) {
+void idMatX::Test( void ) 
+{
 	idMatX original, m1, m2, m3, q1, q2, r1, r2;
 	idVecX v, w, u, c, d;
 	int offset, size, *index1, *index2;

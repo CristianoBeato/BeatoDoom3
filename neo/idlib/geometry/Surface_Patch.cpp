@@ -285,7 +285,7 @@ void idSurface_Patch::GenerateNormals( void ) {
 		offset = verts[0].xyz * norm;
 		for ( i = 1; i < width * height; i++ ) {
 			float d = verts[i].xyz * norm;
-			if ( idMath::Fabs( d - offset ) > COPLANAR_EPSILON ) {
+			if ( std::abs( d - offset ) > COPLANAR_EPSILON ) {
 				break;
 			}
 		}

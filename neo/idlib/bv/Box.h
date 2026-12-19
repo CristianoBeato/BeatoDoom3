@@ -262,9 +262,9 @@ ID_INLINE idBox &idBox::RotateSelf( const idMat3 &rotation ) {
 
 ID_INLINE bool idBox::ContainsPoint( const idVec3 &p ) const {
 	idVec3 lp = p - center;
-	if ( idMath::Fabs( lp * axis[0] ) > extents[0] ||
-			idMath::Fabs( lp * axis[1] ) > extents[1] ||
-				idMath::Fabs( lp * axis[2] ) > extents[2] ) {
+	if ( std::abs( lp * axis[0] ) > extents[0] ||
+			std::abs( lp * axis[1] ) > extents[1] ||
+				std::abs( lp * axis[2] ) > extents[2] ) {
 		return false;
 	}
 	return true;
@@ -276,9 +276,9 @@ ID_INLINE idSphere idBox::ToSphere( void ) const {
 
 ID_INLINE void idBox::AxisProjection( const idVec3 &dir, float &min, float &max ) const {
 	float d1 = dir * center;
-	float d2 = idMath::Fabs( extents[0] * ( dir * axis[0] ) ) +
-				idMath::Fabs( extents[1] * ( dir * axis[1] ) ) +
-				idMath::Fabs( extents[2] * ( dir * axis[2] ) );
+	float d2 = std::abs( extents[0] * ( dir * axis[0] ) ) +
+				std::abs( extents[1] * ( dir * axis[1] ) ) +
+				std::abs( extents[2] * ( dir * axis[2] ) );
 	min = d1 - d2;
 	max = d1 + d2;
 }
@@ -286,9 +286,9 @@ ID_INLINE void idBox::AxisProjection( const idVec3 &dir, float &min, float &max 
 ID_INLINE void idBox::AxisProjection( const idMat3 &ax, idBounds &bounds ) const {
 	for ( int i = 0; i < 3; i++ ) {
 		float d1 = ax[i] * center;
-		float d2 = idMath::Fabs( extents[0] * ( ax[i] * axis[0] ) ) +
-					idMath::Fabs( extents[1] * ( ax[i] * axis[1] ) ) +
-					idMath::Fabs( extents[2] * ( ax[i] * axis[2] ) );
+		float d2 = std::abs( extents[0] * ( ax[i] * axis[0] ) ) +
+					std::abs( extents[1] * ( ax[i] * axis[1] ) ) +
+					std::abs( extents[2] * ( ax[i] * axis[2] ) );
 		bounds[0][i] = d1 - d2;
 		bounds[1][i] = d1 + d2;
 	}

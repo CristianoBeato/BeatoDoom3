@@ -747,9 +747,9 @@ void idGameBearShootWindow::UpdateButtons() {
 		bearScale = 1.f;
 		bear->SetSize( BEAR_SIZE, BEAR_SIZE );
 
-		vec.x = idMath::Cos( DEG2RAD(turretAngle) );
+		vec.x = std::cos( DEG2RAD(turretAngle) );
 		vec.x += ( 1 - vec.x ) * 0.18f;
-		vec.y = -idMath::Sin( DEG2RAD(turretAngle) );
+		vec.y = -std::sin( DEG2RAD(turretAngle) );
 
 		turretForce = bearTurretForce.GetFloat();
 
@@ -855,7 +855,7 @@ void idGameBearShootWindow::UpdateGame() {
 				wind->rotation = 180;
 			}
 
-			scale = 1.f - (( MAX_WINDFORCE - idMath::Fabs(windForce) ) / MAX_WINDFORCE);
+			scale = 1.f - (( MAX_WINDFORCE - std::abs(windForce) ) / MAX_WINDFORCE);
 			width = 100*scale;
 
 			if ( windForce < 0 ) {

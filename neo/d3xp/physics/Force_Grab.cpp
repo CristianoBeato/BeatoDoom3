@@ -140,7 +140,7 @@ void idForce_Grab::Evaluate( int time ) {
 
 	if ( g_grabberRandomMotion.GetBool() && !gameLocal.isMultiplayer ) {
 		// Jitter the objectCenter around so it doesn't remain stationary
-		float SinOffset = idMath::Sin( (float)(gameLocal.time)/66.f );
+		float SinOffset = std::sin( (float)(gameLocal.time)/66.f );
 		float randScale1 = gameLocal.random.RandomFloat();
 		float randScale2 = gameLocal.random.CRandomFloat();
 		objectCenter.x += ( SinOffset * 3.5f * randScale1 ) + ( randScale2 * 1.2f );

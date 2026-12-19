@@ -179,7 +179,7 @@ idRotation idAngles::ToRotation( void ) const {
 	vec.y = -cxsy * cz - sxcy * sz;
 	vec.z =  sxsy * cz - cxcy * sz;
 	w =		 cxcy * cz + sxsy * sz;
-	angle = idMath::ACos( w );
+	angle = std::acos( w );
 	if ( angle == 0.0f ) {
 		vec.Set( 0.0f, 0.0f, 1.0f );
 	} else {

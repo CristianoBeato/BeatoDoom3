@@ -376,7 +376,7 @@ bool idTrigger_Multi::CheckFacing( idEntity *activator ) {
 		}
 		idPlayer *player = static_cast< idPlayer* >( activator );
 		float dot = player->viewAngles.ToForward() * GetPhysics()->GetAxis()[0];
-		float angle = RAD2DEG( idMath::ACos( dot ) );
+		float angle = RAD2DEG( std::acos( dot ) );
 		if ( angle  > spawnArgs.GetFloat( "angleLimit", "30" ) ) {
 			return false;
 		}

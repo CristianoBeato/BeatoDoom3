@@ -199,7 +199,7 @@ void idAASBuild::GravSubdivLeafNode( idBrushBSPNode *node ) {
 						if ( d >= GRAVSUBDIV_EPSILON ) {
 							break;	// point at the same side of the plane as the gap
 						}
-						d = idMath::Fabs( d );
+						d = std::abs( d );
 						if ( d < min ) {
 							min = d;
 						}
@@ -214,7 +214,7 @@ void idAASBuild::GravSubdivLeafNode( idBrushBSPNode *node ) {
 						if ( d <= -GRAVSUBDIV_EPSILON ) {
 							break;	// point at the same side of the plane as the gap
 						}
-						d = idMath::Fabs( d );
+						d = std::abs( d );
 						if ( d < min ) {
 							min = d;
 						}

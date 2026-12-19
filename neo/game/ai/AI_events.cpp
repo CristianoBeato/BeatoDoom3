@@ -1267,7 +1267,7 @@ void idAI::Event_EntityInAttackCone( idEntity *ent ) {
 
 	attack_cone = spawnArgs.GetFloat( "attack_cone", "70" );
 	relYaw = idMath::AngleNormalize180( ideal_yaw - yaw );
-	if ( idMath::Fabs( relYaw ) < ( attack_cone * 0.5f ) ) {
+	if ( std::abs( relYaw ) < ( attack_cone * 0.5f ) ) {
 		idThread::ReturnInt( true );
 	} else {
 		idThread::ReturnInt( false );
@@ -2522,7 +2522,7 @@ void idAI::Event_AnimTurn( float angles ) {
 	anim_turn_angles = angles;
 	if ( angles ) {
 		anim_turn_yaw = current_yaw;
-		anim_turn_amount = idMath::Fabs( idMath::AngleNormalize180( current_yaw - ideal_yaw ) );
+		anim_turn_amount = std::abs( idMath::AngleNormalize180( current_yaw - ideal_yaw ) );
 		if ( anim_turn_amount > anim_turn_angles ) {
 			anim_turn_amount = anim_turn_angles;
 		}

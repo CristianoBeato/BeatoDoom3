@@ -107,7 +107,7 @@ float idPhysics_Player::CmdScale( const usercmd_t &cmd ) const {
 		return 0.0f;
 	}
 
-	total = idMath::Sqrt( (float) forwardmove * forwardmove + rightmove * rightmove + upmove * upmove );
+	total = std::sqrt( (float) forwardmove * forwardmove + rightmove * rightmove + upmove * upmove );
 	scale = (float) playerSpeed * max / ( 127.0f * total );
 
 	return scale;
@@ -726,7 +726,7 @@ void idPhysics_Player::WalkMove( void ) {
 			oldVel = oldVelocity.LengthSqr();
 			if ( oldVel > 1.0f ) {
 				// don't decrease velocity when going up or down a slope
-				current.velocity *= idMath::Sqrt( oldVel / newVel );
+				current.velocity *= std::sqrt( oldVel / newVel );
 			}
 		}
 	}
@@ -1201,7 +1201,7 @@ bool idPhysics_Player::CheckJump( void ) {
 	current.movementFlags |= PMF_JUMP_HELD | PMF_JUMPED;
 
 	addVelocity = 2.0f * maxJumpHeight * -gravityVector;
-	addVelocity *= idMath::Sqrt( addVelocity.Normalize() );
+	addVelocity *= std::sqrt( addVelocity.Normalize() );
 	current.velocity += addVelocity;
 
 	return true;

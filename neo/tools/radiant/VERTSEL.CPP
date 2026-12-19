@@ -42,7 +42,7 @@ int FindPoint(idVec3 point) {
 
 	for (i = 0; i < g_qeglobals.d_numpoints; i++) {
 		for (j = 0; j < 3; j++) {
-			if (idMath::Fabs(point[j] - g_qeglobals.d_points[i][j]) > 0.1) {
+			if (std::abs(point[j] - g_qeglobals.d_points[i][j]) > 0.1) {
 				break;
 			}
 		}

@@ -253,12 +253,12 @@ CPoint PointOnLine(CPoint pt1,CPoint pt2,int len,int maxlen )
 		x *= x;
 		C = x - a2/(m2 + 1);
 		
-		x = (B + idMath::Sqrt(B*B - (4.0*A*C)))/(2.0*A);
+		x = (B + std::sqrt(B*B - (4.0*A*C)))/(2.0*A);
 		y = m*x + c;
 		pt = CPoint((int)x,(int)y);
 		if(Distance(pt,pt1) > maxlen || Distance(pt,pt2) > maxlen)
 		{
-			x = (B - idMath::Sqrt(B*B - (4.0*A*C)))/(2.0 * A);
+			x = (B - std::sqrt(B*B - (4.0*A*C)))/(2.0 * A);
 			y = m*x + c;
 			pt = CPoint((int)x,(int)y);
 		}
@@ -266,7 +266,7 @@ CPoint PointOnLine(CPoint pt1,CPoint pt2,int len,int maxlen )
 	else
 	{
 		a2 = a*a;
-		y = idMath::Sqrt(a2);
+		y = std::sqrt(a2);
 		x = 0;
 		pt = CPoint((int)x,(int)y);
 		pt += pt1;
@@ -294,7 +294,7 @@ int Distance(CPoint pt1,CPoint pt2)
 	x *= x;
 	
 	a = (double)x + (double)y ;
-	a = idMath::Sqrt(a);
+	a = std::sqrt(a);
 	return (int)a;
 }
 

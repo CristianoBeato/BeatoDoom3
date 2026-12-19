@@ -128,10 +128,10 @@ bool idFrustum::CullPoint( const idVec3 &point ) const {
 		return true;
 	}
 	scale = p.x * invFar;
-	if ( idMath::Fabs( p.y ) > dLeft * scale ) {
+	if ( std::abs( p.y ) > dLeft * scale ) {
 		return true;
 	}
-	if ( idMath::Fabs( p.z ) > dUp * scale ) {
+	if ( std::abs( p.z ) > dUp * scale ) {
 		return true;
 	}
 	return false;
@@ -154,9 +154,9 @@ bool idFrustum::CullLocalBox( const idVec3 &localOrigin, const idVec3 &extents, 
 
 	// near plane
 	d1 = dNear - localOrigin.x;
-	d2 = idMath::Fabs( extents[0] * localAxis[0][0] ) +
-				idMath::Fabs( extents[1] * localAxis[1][0] ) +
-						idMath::Fabs( extents[2] * localAxis[2][0] );
+	d2 = std::abs( extents[0] * localAxis[0][0] ) +
+				std::abs( extents[1] * localAxis[1][0] ) +
+						std::abs( extents[2] * localAxis[2][0] );
 	if ( d1 - d2 > 0.0f ) {
 		return true;
 	}
@@ -179,9 +179,9 @@ bool idFrustum::CullLocalBox( const idVec3 &localOrigin, const idVec3 &extents, 
 
 	// test left/right planes
 	d1 = dFar * testOrigin.y - dLeft * testOrigin.x;
-	d2 = idMath::Fabs( extents[0] * ( dFar * testAxis[0][1] - dLeft * testAxis[0][0] ) ) +
-				idMath::Fabs( extents[1] * ( dFar * testAxis[1][1] - dLeft * testAxis[1][0] ) ) +
-					idMath::Fabs( extents[2] * ( dFar * testAxis[2][1] - dLeft * testAxis[2][0] ) );
+	d2 = std::abs( extents[0] * ( dFar * testAxis[0][1] - dLeft * testAxis[0][0] ) ) +
+				std::abs( extents[1] * ( dFar * testAxis[1][1] - dLeft * testAxis[1][0] ) ) +
+					std::abs( extents[2] * ( dFar * testAxis[2][1] - dLeft * testAxis[2][0] ) );
 	if ( d1 - d2 > 0.0f ) {
 		return true;
 	}
@@ -195,9 +195,9 @@ bool idFrustum::CullLocalBox( const idVec3 &localOrigin, const idVec3 &extents, 
 
 	// test up/down planes
 	d1 = dFar * testOrigin.z - dUp * testOrigin.x;
-	d2 = idMath::Fabs( extents[0] * ( dFar * testAxis[0][2] - dUp * testAxis[0][0] ) ) +
-				idMath::Fabs( extents[1] * ( dFar * testAxis[1][2] - dUp * testAxis[1][0] ) ) +
-					idMath::Fabs( extents[2] * ( dFar * testAxis[2][2] - dUp * testAxis[2][0] ) );
+	d2 = std::abs( extents[0] * ( dFar * testAxis[0][2] - dUp * testAxis[0][0] ) ) +
+				std::abs( extents[1] * ( dFar * testAxis[1][2] - dUp * testAxis[1][0] ) ) +
+					std::abs( extents[2] * ( dFar * testAxis[2][2] - dUp * testAxis[2][0] ) );
 	if ( d1 - d2 > 0.0f ) {
 		return true;
 	}
@@ -281,13 +281,13 @@ bool idFrustum::CullSphere( const idSphere &sphere ) const {
 	sFar = dFar * dFar;
 
 	// test left/right planes
-	d = dFar * idMath::Fabs( center.y ) - dLeft * center.x;
+	d = dFar * std::abs( center.y ) - dLeft * center.x;
 	if ( ( d * d ) > rs * ( sFar + dLeft * dLeft ) ) {
 		return true;
 	}
 
 	// test up/down planes
-	d = dFar * idMath::Fabs( center.z ) - dUp * center.x;
+	d = dFar * std::abs( center.z ) - dUp * center.x;
 	if ( ( d * d ) > rs * ( sFar + dUp * dUp ) ) {
 		return true;
 	}
@@ -428,10 +428,10 @@ bool idFrustum::CullLocalWinding( const idVec3 *points, const int numPoints, int
 		else if ( p.x > dFar ) {
 			pCull = 2;
 		}
-		if ( idMath::Fabs( p.y ) > p.x * leftScale ) {
+		if ( std::abs( p.y ) > p.x * leftScale ) {
 			pCull |= 4 << FLOATSIGNBITSET( p.y );
 		}
-		if ( idMath::Fabs( p.z ) > p.x * upScale ) {
+		if ( std::abs( p.z ) > p.x * upScale ) {
 			pCull |= 16 << FLOATSIGNBITSET( p.z );
 		}
 		culled &= pCull;
@@ -562,8 +562,8 @@ bool idFrustum::LocalLineIntersection( const idVec3 &start, const idVec3 &end ) 
 			d2 = dNear - end.x;
 			if ( FLOATSIGNBITSET( d1 ) ^ FLOATSIGNBITSET( d2 ) ) {
 				f = d1 / ( d1 - d2 );
-				if ( idMath::Fabs( start.y + f * dir.y ) <= dNear * leftScale ) {
-					if ( idMath::Fabs( start.z + f * dir.z ) <= dNear * upScale ) {
+				if ( std::abs( start.y + f * dir.y ) <= dNear * leftScale ) {
+					if ( std::abs( start.z + f * dir.z ) <= dNear * upScale ) {
 						return true;
 					}
 				}
@@ -578,8 +578,8 @@ bool idFrustum::LocalLineIntersection( const idVec3 &start, const idVec3 &end ) 
 		d2 = end.x - dFar;
 		if ( FLOATSIGNBITSET( d1 ) ^ FLOATSIGNBITSET( d2 ) ) {
 			f = d1 / ( d1 - d2 );
-			if ( idMath::Fabs( start.y + f * dir.y ) <= dFar * leftScale ) {
-				if ( idMath::Fabs( start.z + f * dir.z ) <= dFar * upScale ) {
+			if ( std::abs( start.y + f * dir.y ) <= dFar * leftScale ) {
+				if ( std::abs( start.z + f * dir.z ) <= dFar * upScale ) {
 					return true;
 				}
 			}
@@ -600,7 +600,7 @@ bool idFrustum::LocalLineIntersection( const idVec3 &start, const idVec3 &end ) 
 			f = d1 / ( d1 - d2 );
 			x = start.x + f * dir.x;
 			if ( x >= dNear && x <= dFar ) {
-				if ( idMath::Fabs( start.z + f * dir.z ) <= x * upScale ) {
+				if ( std::abs( start.z + f * dir.z ) <= x * upScale ) {
 					return true;
 				}
 			}
@@ -616,7 +616,7 @@ bool idFrustum::LocalLineIntersection( const idVec3 &start, const idVec3 &end ) 
 			f = d1 / ( d1 - d2 );
 			x = start.x + f * dir.x;
 			if ( x >= dNear && x <= dFar ) {
-				if ( idMath::Fabs( start.z + f * dir.z ) <= x * upScale ) {
+				if ( std::abs( start.z + f * dir.z ) <= x * upScale ) {
 					return true;
 				}
 			}
@@ -637,7 +637,7 @@ bool idFrustum::LocalLineIntersection( const idVec3 &start, const idVec3 &end ) 
 			f = d1 / ( d1 - d2 );
 			x = start.x + f * dir.x;
 			if ( x >= dNear && x <= dFar ) {
-				if ( idMath::Fabs( start.y + f * dir.y ) <= x * leftScale ) {
+				if ( std::abs( start.y + f * dir.y ) <= x * leftScale ) {
 					return true;
 				}
 			}
@@ -653,7 +653,7 @@ bool idFrustum::LocalLineIntersection( const idVec3 &start, const idVec3 &end ) 
 			f = d1 / ( d1 - d2 );
 			x = start.x + f * dir.x;
 			if ( x >= dNear && x <= dFar ) {
-				if ( idMath::Fabs( start.y + f * dir.y ) <= x * leftScale ) {
+				if ( std::abs( start.y + f * dir.y ) <= x * leftScale ) {
 					return true;
 				}
 			}
@@ -691,8 +691,8 @@ bool idFrustum::LocalRayIntersection( const idVec3 &start, const idVec3 &dir, fl
 		d2 = dNear - end.x;
 		if ( d1 != d2 ) {
 			f = d1 / ( d1 - d2 );
-			if ( idMath::Fabs( start.y + f * dir.y ) <= dNear * leftScale ) {
-				if ( idMath::Fabs( start.z + f * dir.z ) <= dNear * upScale ) {
+			if ( std::abs( start.y + f * dir.y ) <= dNear * leftScale ) {
+				if ( std::abs( start.z + f * dir.z ) <= dNear * upScale ) {
 					if ( f < scale1 ) scale1 = f;
 					if ( f > scale2 ) scale2 = f;
 				}
@@ -706,8 +706,8 @@ bool idFrustum::LocalRayIntersection( const idVec3 &start, const idVec3 &dir, fl
 	d2 = end.x - dFar;
 	if ( d1 != d2 ) {
 		f = d1 / ( d1 - d2 );
-		if ( idMath::Fabs( start.y + f * dir.y ) <= dFar * leftScale ) {
-			if ( idMath::Fabs( start.z + f * dir.z ) <= dFar * upScale ) {
+		if ( std::abs( start.y + f * dir.y ) <= dFar * leftScale ) {
+			if ( std::abs( start.z + f * dir.z ) <= dFar * upScale ) {
 				if ( f < scale1 ) scale1 = f;
 				if ( f > scale2 ) scale2 = f;
 			}
@@ -727,7 +727,7 @@ bool idFrustum::LocalRayIntersection( const idVec3 &start, const idVec3 &dir, fl
 		f = d1 / ( d1 - d2 );
 		x = start.x + f * dir.x;
 		if ( x >= dNear && x <= dFar ) {
-			if ( idMath::Fabs( start.z + f * dir.z ) <= x * upScale ) {
+			if ( std::abs( start.z + f * dir.z ) <= x * upScale ) {
 				if ( f < scale1 ) scale1 = f;
 				if ( f > scale2 ) scale2 = f;
 			}
@@ -742,7 +742,7 @@ bool idFrustum::LocalRayIntersection( const idVec3 &start, const idVec3 &dir, fl
 		f = d1 / ( d1 - d2 );
 		x = start.x + f * dir.x;
 		if ( x >= dNear && x <= dFar ) {
-			if ( idMath::Fabs( start.z + f * dir.z ) <= x * upScale ) {
+			if ( std::abs( start.z + f * dir.z ) <= x * upScale ) {
 				if ( f < scale1 ) scale1 = f;
 				if ( f > scale2 ) scale2 = f;
 			}
@@ -762,7 +762,7 @@ bool idFrustum::LocalRayIntersection( const idVec3 &start, const idVec3 &dir, fl
 		f = d1 / ( d1 - d2 );
 		x = start.x + f * dir.x;
 		if ( x >= dNear && x <= dFar ) {
-			if ( idMath::Fabs( start.y + f * dir.y ) <= x * leftScale ) {
+			if ( std::abs( start.y + f * dir.y ) <= x * leftScale ) {
 				if ( f < scale1 ) scale1 = f;
 				if ( f > scale2 ) scale2 = f;
 			}
@@ -777,7 +777,7 @@ bool idFrustum::LocalRayIntersection( const idVec3 &start, const idVec3 &dir, fl
 		f = d1 / ( d1 - d2 );
 		x = start.x + f * dir.x;
 		if ( x >= dNear && x <= dFar ) {
-			if ( idMath::Fabs( start.y + f * dir.y ) <= x * leftScale ) {
+			if ( std::abs( start.y + f * dir.y ) <= x * leftScale ) {
 				if ( f < scale1 ) scale1 = f;
 				if ( f > scale2 ) scale2 = f;
 			}
@@ -968,17 +968,17 @@ bool idFrustum::IntersectsSphere( const idSphere &sphere ) const {
 
 	if ( p.x <= dNear ) {
 		scale = dNear * invFar;
-		dir.y = idMath::Fabs( p.y ) - dLeft * scale;
-		dir.z = idMath::Fabs( p.z ) - dUp * scale;
+		dir.y = std::abs( p.y ) - dLeft * scale;
+		dir.z = std::abs( p.z ) - dUp * scale;
 	}
 	else if ( p.x >= dFar ) {
-		dir.y = idMath::Fabs( p.y ) - dLeft;
-		dir.z = idMath::Fabs( p.z ) - dUp;
+		dir.y = std::abs( p.y ) - dLeft;
+		dir.z = std::abs( p.z ) - dUp;
 	}
 	else {
 		scale = p.x * invFar;
-		dir.y = idMath::Fabs( p.y ) - dLeft * scale;
-		dir.z = idMath::Fabs( p.z ) - dUp * scale;
+		dir.y = std::abs( p.y ) - dLeft * scale;
+		dir.z = std::abs( p.z ) - dUp * scale;
 	}
 	if ( dir.y > 0.0f ) {
 		y = ( 1 + FLOATSIGNBITNOTSET( p.y ) );
@@ -1227,9 +1227,9 @@ bool idFrustum::FromProjection( const idBox &box, const idVec3 &projectionOrigin
 	}
 
 	bestAxis = 0;
-	bestValue = idMath::Fabs( box.GetAxis()[0] * dir );
+	bestValue = std::abs( box.GetAxis()[0] * dir );
 	for ( i = 1; i < 3; i++ ) {
-		value = idMath::Fabs( box.GetAxis()[i] * dir );
+		value = std::abs( box.GetAxis()[i] * dir );
 		if ( value * box.GetExtents()[bestAxis] * box.GetExtents()[bestAxis] < bestValue * box.GetExtents()[i] * box.GetExtents()[i] ) {
 			bestValue = value;
 			bestAxis = i;
@@ -1277,8 +1277,8 @@ bool idFrustum::FromProjection( const idBox &box, const idVec3 &projectionOrigin
 		}
 
 		if ( j == 0 ) {
-			dir += idMath::Tan16( 0.5f * ( idMath::ATan16( points[minY].y, points[minY].x ) + idMath::ATan16( points[maxY].y, points[maxY].x ) ) ) * axis[1];
-			dir += idMath::Tan16( 0.5f * ( idMath::ATan16( points[minZ].z, points[minZ].x ) + idMath::ATan16( points[maxZ].z, points[maxZ].x ) ) ) * axis[2];
+			dir += std::tan( 0.5f * ( std::atan2( points[minY].y, points[minY].x ) + std::atan2( points[maxY].y, points[maxY].x ) ) ) * axis[1];
+			dir += std::tan( 0.5f * ( std::atan2( points[minZ].z, points[minZ].x ) + std::atan2( points[maxZ].z, points[maxZ].x ) ) ) * axis[2];
 			dir.Normalize();
 		}
 	}
@@ -1286,8 +1286,8 @@ bool idFrustum::FromProjection( const idBox &box, const idVec3 &projectionOrigin
 	this->origin = projectionOrigin;
 	this->dNear = points[minX].x;
 	this->dFar = dFar;
-	this->dLeft = max( idMath::Fabs( points[minY].y / points[minY].x ), idMath::Fabs( points[maxY].y / points[maxY].x ) ) * dFar;
-	this->dUp = max( idMath::Fabs( points[minZ].z / points[minZ].x ), idMath::Fabs( points[maxZ].z / points[maxZ].x ) ) * dFar;
+	this->dLeft = max( std::abs( points[minY].y / points[minY].x ), std::abs( points[maxY].y / points[maxY].x ) ) * dFar;
+	this->dUp = max( std::abs( points[minZ].z / points[minZ].x ), std::abs( points[maxZ].z / points[maxZ].x ) ) * dFar;
 	this->invFar = 1.0f / dFar;
 
 #elif 1
@@ -1319,8 +1319,8 @@ bool idFrustum::FromProjection( const idBox &box, const idVec3 &projectionOrigin
 		}
 
 		if ( j == 0 ) {
-			dir += idMath::Tan16( 0.5f * ( idMath::ATan16( b[1][1] ) + idMath::ATan16( b[0][1] ) ) ) * axis[1];
-			dir += idMath::Tan16( 0.5f * ( idMath::ATan16( b[1][2] ) + idMath::ATan16( b[0][2] ) ) ) * axis[2];
+			dir += std::tan( 0.5f * ( std::atan( b[1][1] ) + std::atan( b[0][1] ) ) ) * axis[1];
+			dir += std::tan( 0.5f * ( std::atan( b[1][2] ) + std::atan( b[0][2] ) ) ) * axis[2];
 			dir.Normalize();
 		}
 	}
@@ -1328,8 +1328,8 @@ bool idFrustum::FromProjection( const idBox &box, const idVec3 &projectionOrigin
 	this->origin = projectionOrigin;
 	this->dNear = b[0][0];
 	this->dFar = dFar;
-	this->dLeft = Max( idMath::Fabs( b[0][1] ), idMath::Fabs( b[1][1] ) ) * dFar;
-	this->dUp = Max( idMath::Fabs( b[0][2] ), idMath::Fabs( b[1][2] ) ) * dFar;
+	this->dLeft = Max( std::abs( b[0][1] ), std::abs( b[1][1] ) ) * dFar;
+	this->dUp = Max( std::abs( b[0][2] ), std::abs( b[1][2] ) ) * dFar;
 	this->invFar = 1.0f / dFar;
 
 #else
@@ -1343,9 +1343,9 @@ bool idFrustum::FromProjection( const idBox &box, const idVec3 &projectionOrigin
 	axis[2].Cross( axis[0], axis[1] );
 
 	for ( i = 0; i < 3; i++ ) {
-		dist[i] = idMath::Fabs( box.GetExtents()[0] * ( axis[i] * box.GetAxis()[0] ) ) +
-					idMath::Fabs( box.GetExtents()[1] * ( axis[i] * box.GetAxis()[1] ) ) +
-						idMath::Fabs( box.GetExtents()[2] * ( axis[i] * box.GetAxis()[2] ) );
+		dist[i] = std::abs( box.GetExtents()[0] * ( axis[i] * box.GetAxis()[0] ) ) +
+					std::abs( box.GetExtents()[1] * ( axis[i] * box.GetAxis()[1] ) ) +
+						std::abs( box.GetExtents()[2] * ( axis[i] * box.GetAxis()[2] ) );
 	}
 
 	dist[0] = axis[0] * ( box.GetCenter() - projectionOrigin ) - dist[0];
@@ -1391,9 +1391,9 @@ bool idFrustum::FromProjection( const idSphere &sphere, const idVec3 &projection
 	origin = projectionOrigin;
 	axis = dir.ToMat3();
 
-	s = idMath::Sqrt( d * d - r * r );
+	s = std::sqrt( d * d - r * r );
 	x = r / d * s;
-	y = idMath::Sqrt( s * s - x * x );
+	y = std::sqrt( s * s - x * x );
 
 	this->dNear = d - r;
 	this->dFar = dFar;
@@ -1742,7 +1742,7 @@ void idFrustum::AddLocalLineToProjectionBoundsSetCull( const idVec3 &start, cons
 			p.x = start.x + f * dir.x;
 			if ( p.x > 0.0f ) {
 				p.z = start.z + f * dir.z;
-				if ( idMath::Fabs( p.z ) <= p.x * upScale ) {
+				if ( std::abs( p.z ) <= p.x * upScale ) {
 					p.y = 1.0f;
 					p.z = p.z * dFar / ( p.x * dUp );
 					bounds.AddPoint( p );
@@ -1762,7 +1762,7 @@ void idFrustum::AddLocalLineToProjectionBoundsSetCull( const idVec3 &start, cons
 			p.x = start.x + f * dir.x;
 			if ( p.x > 0.0f ) {
 				p.z = start.z + f * dir.z;
-				if ( idMath::Fabs( p.z  ) <= p.x * upScale ) {
+				if ( std::abs( p.z  ) <= p.x * upScale ) {
 					p.y = -1.0f;
 					p.z = p.z * dFar / ( p.x * dUp );
 					bounds.AddPoint( p );
@@ -1787,7 +1787,7 @@ void idFrustum::AddLocalLineToProjectionBoundsSetCull( const idVec3 &start, cons
 			p.x = start.x + f * dir.x;
 			if ( p.x > 0.0f ) {
 				p.y = start.y + f * dir.y;
-				if ( idMath::Fabs( p.y ) <= p.x * leftScale ) {
+				if ( std::abs( p.y ) <= p.x * leftScale ) {
 					p.y = p.y * dFar / ( p.x * dLeft );
 					p.z = 1.0f;
 					bounds.AddPoint( p );
@@ -1807,7 +1807,7 @@ void idFrustum::AddLocalLineToProjectionBoundsSetCull( const idVec3 &start, cons
 			p.x = start.x + f * dir.x;
 			if ( p.x > 0.0f ) {
 				p.y = start.y + f * dir.y;
-				if ( idMath::Fabs( p.y ) <= p.x * leftScale ) {
+				if ( std::abs( p.y ) <= p.x * leftScale ) {
 					p.y = p.y * dFar / ( p.x * dLeft );
 					p.z = -1.0f;
 					bounds.AddPoint( p );
@@ -1887,7 +1887,7 @@ void idFrustum::AddLocalLineToProjectionBoundsUseCull( const idVec3 &start, cons
 					p.x = start.x + f * dir.x;
 					if ( p.x > 0.0f ) {
 						p.z = start.z + f * dir.z;
-						if ( idMath::Fabs( p.z ) <= p.x * upScale ) {
+						if ( std::abs( p.z ) <= p.x * upScale ) {
 							p.y = 1.0f;
 							p.z = p.z * dFar / ( p.x * dUp );
 							bounds.AddPoint( p );
@@ -1907,7 +1907,7 @@ void idFrustum::AddLocalLineToProjectionBoundsUseCull( const idVec3 &start, cons
 					p.x = start.x + f * dir.x;
 					if ( p.x > 0.0f ) {
 						p.z = start.z + f * dir.z;
-						if ( idMath::Fabs( p.z  ) <= p.x * upScale ) {
+						if ( std::abs( p.z  ) <= p.x * upScale ) {
 							p.y = -1.0f;
 							p.z = p.z * dFar / ( p.x * dUp );
 							bounds.AddPoint( p );
@@ -1935,7 +1935,7 @@ void idFrustum::AddLocalLineToProjectionBoundsUseCull( const idVec3 &start, cons
 					p.x = start.x + f * dir.x;
 					if ( p.x > 0.0f ) {
 						p.y = start.y + f * dir.y;
-						if ( idMath::Fabs( p.y ) <= p.x * leftScale ) {
+						if ( std::abs( p.y ) <= p.x * leftScale ) {
 							p.y = p.y * dFar / ( p.x * dLeft );
 							p.z = 1.0f;
 							bounds.AddPoint( p );
@@ -1955,7 +1955,7 @@ void idFrustum::AddLocalLineToProjectionBoundsUseCull( const idVec3 &start, cons
 					p.x = start.x + f * dir.x;
 					if ( p.x > 0.0f ) {
 						p.y = start.y + f * dir.y;
-						if ( idMath::Fabs( p.y ) <= p.x * leftScale ) {
+						if ( std::abs( p.y ) <= p.x * leftScale ) {
 							p.y = p.y * dFar / ( p.x * dLeft );
 							p.z = -1.0f;
 							bounds.AddPoint( p );
@@ -2183,13 +2183,13 @@ bool idFrustum::ProjectionBounds( const idSphere &sphere, idBounds &projectionBo
 	sFar = dFar * dFar;
 
 	// test left/right planes
-	d = dFar * idMath::Fabs( center.y ) - dLeft * center.x;
+	d = dFar * std::abs( center.y ) - dLeft * center.x;
 	if ( ( d * d ) > rs * ( sFar + dLeft * dLeft ) ) {
 		return false;
 	}
 
 	// test up/down planes
-	d = dFar * idMath::Fabs( center.z ) - dUp * center.x;
+	d = dFar * std::abs( center.z ) - dUp * center.x;
 	if ( ( d * d ) > rs * ( sFar + dUp * dUp ) ) {
 		return false;
 	}
@@ -2503,7 +2503,7 @@ bool idFrustum::ClipLine( const idVec3 localPoints[8], const idVec3 points[8], i
 			f = d1 / ( d1 - d2 );
 			x = localStart.x + f * localDir.x;
 			if ( x >= 0.0f ) {
-				if ( idMath::Fabs( localStart.z + f * localDir.z ) <= x * upScale ) {
+				if ( std::abs( localStart.z + f * localDir.z ) <= x * upScale ) {
 					if ( f < scale1 ) { scale1 = f; startClip = 0; }
 					if ( f > scale2 ) { scale2 = f; endClip = 0; }
 				}
@@ -2521,7 +2521,7 @@ bool idFrustum::ClipLine( const idVec3 localPoints[8], const idVec3 points[8], i
 			f = d1 / ( d1 - d2 );
 			x = localStart.x + f * localDir.x;
 			if ( x >= 0.0f ) {
-				if ( idMath::Fabs( localStart.z + f * localDir.z ) <= x * upScale ) {
+				if ( std::abs( localStart.z + f * localDir.z ) <= x * upScale ) {
 					if ( f < scale1 ) { scale1 = f; startClip = 1; }
 					if ( f > scale2 ) { scale2 = f; endClip = 1; }
 				}
@@ -2544,7 +2544,7 @@ bool idFrustum::ClipLine( const idVec3 localPoints[8], const idVec3 points[8], i
 			f = d1 / ( d1 - d2 );
 			x = localStart.x + f * localDir.x;
 			if ( x >= 0.0f ) {
-				if ( idMath::Fabs( localStart.y + f * localDir.y ) <= x * leftScale ) {
+				if ( std::abs( localStart.y + f * localDir.y ) <= x * leftScale ) {
 					if ( f < scale1 ) { scale1 = f; startClip = 2; }
 					if ( f > scale2 ) { scale2 = f; endClip = 2; }
 				}
@@ -2564,7 +2564,7 @@ bool idFrustum::ClipLine( const idVec3 localPoints[8], const idVec3 points[8], i
 			f = d1 / ( d1 - d2 );
 			x = localStart.x + f * localDir.x;
 			if ( x >= 0.0f ) {
-				if ( idMath::Fabs( localStart.y + f * localDir.y ) <= x * leftScale ) {
+				if ( std::abs( localStart.y + f * localDir.y ) <= x * leftScale ) {
 					if ( f < scale1 ) { scale1 = f; startClip = 3; }
 					if ( f > scale2 ) { scale2 = f; endClip = 3; }
 				}
@@ -2721,10 +2721,10 @@ bool idFrustum::ClippedProjectionBounds( const idFrustum &frustum, const idBox &
 			}
 			else {
 				boxPointCull[i] = 0;
-				if ( idMath::Fabs( p.y ) > p.x * leftScale ) {
+				if ( std::abs( p.y ) > p.x * leftScale ) {
 					boxPointCull[i] |= 1 << FLOATSIGNBITSET( p.y );
 				}
-				if ( idMath::Fabs( p.z ) > p.x * upScale ) {
+				if ( std::abs( p.z ) > p.x * upScale ) {
 					boxPointCull[i] |= 4 << FLOATSIGNBITSET( p.z );
 				}
 			}

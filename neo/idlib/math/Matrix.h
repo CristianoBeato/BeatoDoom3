@@ -257,12 +257,12 @@ ID_INLINE bool idMat2::IsIdentity( const float epsilon ) const {
 }
 
 ID_INLINE bool idMat2::IsSymmetric( const float epsilon ) const {
-	return ( idMath::Fabs( mat[0][1] - mat[1][0] ) < epsilon );
+	return ( std::abs( mat[0][1] - mat[1][0] ) < epsilon );
 }
 
 ID_INLINE bool idMat2::IsDiagonal( const float epsilon ) const {
-	if ( idMath::Fabs( mat[0][1] ) > epsilon ||
-		idMath::Fabs( mat[1][0] ) > epsilon ) {
+	if ( std::abs( mat[0][1] ) > epsilon ||
+		std::abs( mat[1][0] ) > epsilon ) {
 		return false;
 	}
 	return true;
@@ -597,25 +597,25 @@ ID_INLINE bool idMat3::IsIdentity( const float epsilon ) const {
 }
 
 ID_INLINE bool idMat3::IsSymmetric( const float epsilon ) const {
-	if ( idMath::Fabs( mat[0][1] - mat[1][0] ) > epsilon ) {
+	if ( std::abs( mat[0][1] - mat[1][0] ) > epsilon ) {
 		return false;
 	}
-	if ( idMath::Fabs( mat[0][2] - mat[2][0] ) > epsilon ) {
+	if ( std::abs( mat[0][2] - mat[2][0] ) > epsilon ) {
 		return false;
 	}
-	if ( idMath::Fabs( mat[1][2] - mat[2][1] ) > epsilon ) {
+	if ( std::abs( mat[1][2] - mat[2][1] ) > epsilon ) {
 		return false;
 	}
 	return true;
 }
 
 ID_INLINE bool idMat3::IsDiagonal( const float epsilon ) const {
-	if ( idMath::Fabs( mat[0][1] ) > epsilon ||
-		idMath::Fabs( mat[0][2] ) > epsilon ||
-		idMath::Fabs( mat[1][0] ) > epsilon ||
-		idMath::Fabs( mat[1][2] ) > epsilon ||
-		idMath::Fabs( mat[2][0] ) > epsilon ||
-		idMath::Fabs( mat[2][1] ) > epsilon ) {
+	if ( std::abs( mat[0][1] ) > epsilon ||
+		std::abs( mat[0][2] ) > epsilon ||
+		std::abs( mat[1][0] ) > epsilon ||
+		std::abs( mat[1][2] ) > epsilon ||
+		std::abs( mat[2][0] ) > epsilon ||
+		std::abs( mat[2][1] ) > epsilon ) {
 		return false;
 	}
 	return true;
@@ -1032,7 +1032,7 @@ ID_INLINE bool idMat4::Compare( const idMat4 &a, const float epsilon ) const {
 	ptr1 = reinterpret_cast<const float *>(mat);
 	ptr2 = reinterpret_cast<const float *>(a.mat);
 	for ( i = 0; i < 4*4; i++ ) {
-		if ( idMath::Fabs( ptr1[i] - ptr2[i] ) > epsilon ) {
+		if ( std::abs( ptr1[i] - ptr2[i] ) > epsilon ) {
 			return false;
 		}
 	}
@@ -1062,7 +1062,7 @@ ID_INLINE bool idMat4::IsIdentity( const float epsilon ) const {
 ID_INLINE bool idMat4::IsSymmetric( const float epsilon ) const {
 	for ( int i = 1; i < 4; i++ ) {
 		for ( int j = 0; j < i; j++ ) {
-			if ( idMath::Fabs( mat[i][j] - mat[j][i] ) > epsilon ) {
+			if ( std::abs( mat[i][j] - mat[j][i] ) > epsilon ) {
 				return false;
 			}
 		}
@@ -1073,7 +1073,7 @@ ID_INLINE bool idMat4::IsSymmetric( const float epsilon ) const {
 ID_INLINE bool idMat4::IsDiagonal( const float epsilon ) const {
 	for ( int i = 0; i < 4; i++ ) {
 		for ( int j = 0; j < 4; j++ ) {
-			if ( i != j && idMath::Fabs( mat[i][j] ) > epsilon ) {
+			if ( i != j && std::abs( mat[i][j] ) > epsilon ) {
 				return false;
 			}
 		}
@@ -1357,7 +1357,7 @@ ID_INLINE bool idMat5::Compare( const idMat5 &a, const float epsilon ) const {
 	ptr1 = reinterpret_cast<const float *>(mat);
 	ptr2 = reinterpret_cast<const float *>(a.mat);
 	for ( i = 0; i < 5*5; i++ ) {
-		if ( idMath::Fabs( ptr1[i] - ptr2[i] ) > epsilon ) {
+		if ( std::abs( ptr1[i] - ptr2[i] ) > epsilon ) {
 			return false;
 		}
 	}
@@ -1387,7 +1387,7 @@ ID_INLINE bool idMat5::IsIdentity( const float epsilon ) const {
 ID_INLINE bool idMat5::IsSymmetric( const float epsilon ) const {
 	for ( int i = 1; i < 5; i++ ) {
 		for ( int j = 0; j < i; j++ ) {
-			if ( idMath::Fabs( mat[i][j] - mat[j][i] ) > epsilon ) {
+			if ( std::abs( mat[i][j] - mat[j][i] ) > epsilon ) {
 				return false;
 			}
 		}
@@ -1398,7 +1398,7 @@ ID_INLINE bool idMat5::IsSymmetric( const float epsilon ) const {
 ID_INLINE bool idMat5::IsDiagonal( const float epsilon ) const {
 	for ( int i = 0; i < 5; i++ ) {
 		for ( int j = 0; j < 5; j++ ) {
-			if ( i != j && idMath::Fabs( mat[i][j] ) > epsilon ) {
+			if ( i != j && std::abs( mat[i][j] ) > epsilon ) {
 				return false;
 			}
 		}
@@ -1674,7 +1674,7 @@ ID_INLINE bool idMat6::Compare( const idMat6 &a, const float epsilon ) const {
 	ptr1 = reinterpret_cast<const float *>(mat);
 	ptr2 = reinterpret_cast<const float *>(a.mat);
 	for ( i = 0; i < 6*6; i++ ) {
-		if ( idMath::Fabs( ptr1[i] - ptr2[i] ) > epsilon ) {
+		if ( std::abs( ptr1[i] - ptr2[i] ) > epsilon ) {
 			return false;
 		}
 	}
@@ -1704,7 +1704,7 @@ ID_INLINE bool idMat6::IsIdentity( const float epsilon ) const {
 ID_INLINE bool idMat6::IsSymmetric( const float epsilon ) const {
 	for ( int i = 1; i < 6; i++ ) {
 		for ( int j = 0; j < i; j++ ) {
-			if ( idMath::Fabs( mat[i][j] - mat[j][i] ) > epsilon ) {
+			if ( std::abs( mat[i][j] - mat[j][i] ) > epsilon ) {
 				return false;
 			}
 		}
@@ -1715,7 +1715,7 @@ ID_INLINE bool idMat6::IsSymmetric( const float epsilon ) const {
 ID_INLINE bool idMat6::IsDiagonal( const float epsilon ) const {
 	for ( int i = 0; i < 6; i++ ) {
 		for ( int j = 0; j < 6; j++ ) {
-			if ( i != j && idMath::Fabs( mat[i][j] ) > epsilon ) {
+			if ( i != j && std::abs( mat[i][j] ) > epsilon ) {
 				return false;
 			}
 		}
@@ -2230,7 +2230,7 @@ ID_INLINE bool idMatX::Compare( const idMatX &a, const float epsilon ) const {
 
 	s = numRows * numColumns;
 	for ( i = 0; i < s; i++ ) {
-		if ( idMath::Fabs( mat[i] - a.mat[i] ) > epsilon ) {
+		if ( std::abs( mat[i] - a.mat[i] ) > epsilon ) {
 			return false;
 		}
 	}
@@ -2448,7 +2448,7 @@ ID_INLINE float idMatX::MaxDifference( const idMatX &m ) const {
 	maxDiff = -1.0f;
 	for ( i = 0; i < numRows; i++ ) {
 		for ( j = 0; j < numColumns; j++ ) {
-			diff = idMath::Fabs( mat[ i * numColumns + j ] - m[i][j] );
+			diff = std::abs( mat[ i * numColumns + j ] - m[i][j] );
 			if ( maxDiff < 0.0f || diff > maxDiff ) {
 				maxDiff = diff;
 			}
@@ -2461,7 +2461,7 @@ ID_INLINE bool idMatX::IsZero( const float epsilon ) const {
 	// returns true if (*this) == Zero
 	for ( int i = 0; i < numRows; i++ ) {
 		for ( int j = 0; j < numColumns; j++ ) {
-			if ( idMath::Fabs( mat[i * numColumns + j] ) > epsilon ) {
+			if ( std::abs( mat[i * numColumns + j] ) > epsilon ) {
 				return false;
 			}
 		}
@@ -2474,7 +2474,7 @@ ID_INLINE bool idMatX::IsIdentity( const float epsilon ) const {
 	assert( numRows == numColumns );
 	for ( int i = 0; i < numRows; i++ ) {
 		for ( int j = 0; j < numColumns; j++ ) {
-			if ( idMath::Fabs( mat[i * numColumns + j] - (float)( i == j ) ) > epsilon ) {
+			if ( std::abs( mat[i * numColumns + j] - (float)( i == j ) ) > epsilon ) {
 				return false;
 			}
 		}
@@ -2487,7 +2487,7 @@ ID_INLINE bool idMatX::IsDiagonal( const float epsilon ) const {
 	assert( numRows == numColumns );
 	for ( int i = 0; i < numRows; i++ ) {
 		for ( int j = 0; j < numColumns; j++ ) {
-			if ( i != j && idMath::Fabs( mat[i * numColumns + j] ) > epsilon ) {
+			if ( i != j && std::abs( mat[i * numColumns + j] ) > epsilon ) {
 				return false;
 			}
 		}
@@ -2503,10 +2503,10 @@ ID_INLINE bool idMatX::IsTriDiagonal( const float epsilon ) const {
 	}
 	for ( int i = 0; i < numRows-2; i++ ) {
 		for ( int j = i+2; j < numColumns; j++ ) {
-			if ( idMath::Fabs( (*this)[i][j] ) > epsilon ) {
+			if ( std::abs( (*this)[i][j] ) > epsilon ) {
 				return false;
 			}
-			if ( idMath::Fabs( (*this)[j][i] ) > epsilon ) {
+			if ( std::abs( (*this)[j][i] ) > epsilon ) {
 				return false;
 			}
 		}
@@ -2521,7 +2521,7 @@ ID_INLINE bool idMatX::IsSymmetric( const float epsilon ) const {
 	}
 	for ( int i = 0; i < numRows; i++ ) {
 		for ( int j = 0; j < numColumns; j++ ) {
-			if ( idMath::Fabs( mat[ i * numColumns + j ] - mat[ j * numColumns + i ] ) > epsilon ) {
+			if ( std::abs( mat[ i * numColumns + j ] - mat[ j * numColumns + i ] ) > epsilon ) {
 				return false;
 			}
 		}
@@ -2600,7 +2600,7 @@ ID_INLINE bool idMatX::InverseSelf( void ) {
 
 	switch( numRows ) {
 		case 1:
-			if ( idMath::Fabs( mat[0] ) < MATRIX_INVERSE_EPSILON ) {
+			if ( std::abs( mat[0] ) < MATRIX_INVERSE_EPSILON ) {
 				return false;
 			}
 			mat[0] = 1.0f / mat[0];
@@ -2636,7 +2636,7 @@ ID_INLINE bool idMatX::InverseFastSelf( void ) {
 
 	switch( numRows ) {
 		case 1:
-			if ( idMath::Fabs( mat[0] ) < MATRIX_INVERSE_EPSILON ) {
+			if ( std::abs( mat[0] ) < MATRIX_INVERSE_EPSILON ) {
 				return false;
 			}
 			mat[0] = 1.0f / mat[0];

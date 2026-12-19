@@ -381,9 +381,9 @@ ID_INLINE void idBounds::AxisProjection( const idVec3 &dir, float &min, float &m
 	extents = b[1] - center;
 
 	d1 = dir * center;
-	d2 = idMath::Fabs( extents[0] * dir[0] ) +
-			idMath::Fabs( extents[1] * dir[1] ) +
-				idMath::Fabs( extents[2] * dir[2] );
+	d2 = std::abs( extents[0] * dir[0] ) +
+			std::abs( extents[1] * dir[1] ) +
+				std::abs( extents[2] * dir[2] );
 
 	min = d1 - d2;
 	max = d1 + d2;
@@ -398,9 +398,9 @@ ID_INLINE void idBounds::AxisProjection( const idVec3 &origin, const idMat3 &axi
 	center = origin + center * axis;
 
 	d1 = dir * center;
-	d2 = idMath::Fabs( extents[0] * ( dir * axis[0] ) ) +
-			idMath::Fabs( extents[1] * ( dir * axis[1] ) ) +
-				idMath::Fabs( extents[2] * ( dir * axis[2] ) );
+	d2 = std::abs( extents[0] * ( dir * axis[0] ) ) +
+			std::abs( extents[1] * ( dir * axis[1] ) ) +
+				std::abs( extents[2] * ( dir * axis[2] ) );
 
 	min = d1 - d2;
 	max = d1 + d2;

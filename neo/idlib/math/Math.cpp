@@ -29,7 +29,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../precompiled.h"
 #pragma hdrstop
 
-
+#if 0
 const float	idMath::PI				= 3.14159265358979323846f;
 const float	idMath::TWO_PI			= 2.0f * PI;
 const float	idMath::HALF_PI			= 0.5f * PI;
@@ -45,6 +45,7 @@ const float	idMath::M_SEC2MS		= 1000.0f;
 const float	idMath::M_MS2SEC		= 0.001f;
 const float	idMath::INFINITY		= 1e30f;
 const float idMath::FLT_EPSILON		= 1.192092896e-07f;
+#endif 
 
 bool		idMath::initialized		= false;
 uint32_t	idMath::iSqrt[SQRT_TABLE_SIZE];		// inverse square root lookup table

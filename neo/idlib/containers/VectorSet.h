@@ -131,7 +131,7 @@ ID_INLINE int idVectorSet<type,dimension>::FindVector( const type &v, const floa
 		for ( j = hash.First( hashKey ); j >= 0; j = hash.Next( j ) ) {
 			const type &lv = (*this)[j];
 			for ( k = 0; k < dimension; k++ ) {
-				if ( idMath::Fabs( lv[k] - v[k] ) > epsilon ) {
+				if ( std::abs( lv[k] - v[k] ) > epsilon ) {
 					break;
 				}
 			}
@@ -247,7 +247,7 @@ ID_INLINE int idVectorSubset<type,dimension>::FindVector( const type *vectorList
 		for ( j = hash.First( hashKey ); j >= 0; j = hash.Next( j ) ) {
 			const type &lv = vectorList[j];
 			for ( k = 0; k < dimension; k++ ) {
-				if ( idMath::Fabs( lv[k] - v[k] ) > epsilon ) {
+				if ( std::abs( lv[k] - v[k] ) > epsilon ) {
 					break;
 				}
 			}

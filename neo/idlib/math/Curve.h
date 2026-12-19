@@ -191,7 +191,7 @@ ID_INLINE float idCurve<type>::GetSpeed( const float time ) const {
 	for ( speed = 0.0f, i = 0; i < value.GetDimension(); i++ ) {
 		speed += value[i] * value[i];
 	}
-	return idMath::Sqrt( speed );
+	return std::sqrt( speed );
 }
 
 /*
@@ -302,7 +302,7 @@ ID_INLINE float idCurve<type>::GetTimeForLength( const float length, const float
 	t = ( times[index+1] - times[index] ) * len0 / len1;
 	for ( i = 0; i < 32; i++ ) {
 		diff = RombergIntegral( times[index], times[index] + t, 5 ) - len0;
-		if ( idMath::Fabs( diff ) <= epsilon ) {
+		if ( std::abs( diff ) <= epsilon ) {
 			return times[index] + t;
 		}
 		t -= diff / GetSpeed( times[index] + t );

@@ -1007,10 +1007,10 @@ void Select_RotateAxis(int axis, float deg, bool bPaint, bool bMouse) {
  =======================================================================================================================
  */
 void ProjectOnPlane( const idVec3 &normal, float dist, idVec3 &ez, idVec3 &p) {
-	if (idMath::Fabs(ez[0]) == 1) {
+	if (std::abs(ez[0]) == 1) {
 		p[0] = (dist - normal[1] * p[1] - normal[2] * p[2]) / normal[0];
 	}
-	else if (idMath::Fabs(ez[1]) == 1) {
+	else if (std::abs(ez[1]) == 1) {
 		p[1] = (dist - normal[0] * p[0] - normal[2] * p[2]) / normal[1];
 	}
 	else {
@@ -1023,10 +1023,10 @@ void ProjectOnPlane( const idVec3 &normal, float dist, idVec3 &ez, idVec3 &p) {
  =======================================================================================================================
  */
 void Back(idVec3 &dir, idVec3 &p) {
-	if (idMath::Fabs(dir[0]) == 1) {
+	if (std::abs(dir[0]) == 1) {
 		p[0] = 0;
 	}
-	else if (idMath::Fabs(dir[1]) == 1) {
+	else if (std::abs(dir[1]) == 1) {
 		p[1] = 0;
 	}
 	else {

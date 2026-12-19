@@ -877,7 +877,7 @@ static void RB_ShowTexturePolarity( drawSurf_t **drawSurfs, int numDrawSurfs ) {
 
 			area = d0[3] * d1[4] - d0[4] * d1[3];
 
-			if ( idMath::Fabs( area ) < 0.0001 ) {
+			if ( std::abs( area ) < 0.0001 ) {
 				glColor4f( 0, 0, 1, 0.5 );
 			} else  if ( area < 0 ) {
 				glColor4f( 1, 0, 0, 0.5 );

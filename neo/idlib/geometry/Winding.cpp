@@ -628,7 +628,7 @@ float idWinding::GetRadius( const idVec3 &center ) const {
 			radius = r;
 		}
 	}
-	return idMath::Sqrt( radius );
+	return std::sqrt( radius );
 }
 
 /*
@@ -766,7 +766,7 @@ void idWinding::RemoveColinearPoints( const idVec3 &normal, const float epsilon 
 		edgeNormal.Normalize();
 		dist = edgeNormal * p[i].ToVec3();
 
-		if ( idMath::Fabs( edgeNormal * p[(i+1)%numPoints].ToVec3() - dist ) > epsilon ) {
+		if ( std::abs( edgeNormal * p[(i+1)%numPoints].ToVec3() - dist ) > epsilon ) {
 			continue;
 		}
 
@@ -1019,10 +1019,10 @@ idWinding *idWinding::TryMerge( const idWinding &w, const idVec3 &planenormal, i
 			p3 = &f2->p[j].ToVec3();
 			p4 = &f2->p[(j+1) % f2->numPoints].ToVec3();
 			for (k = 0; k < 3; k++ ) {
-				if ( idMath::Fabs((*p1)[k] - (*p4)[k]) > 0.1f ) {
+				if ( std::abs((*p1)[k] - (*p4)[k]) > 0.1f ) {
 					break;
 				}
-				if ( idMath::Fabs((*p2)[k] - (*p3)[k]) > 0.1f ) {
+				if ( std::abs((*p2)[k] - (*p3)[k]) > 0.1f ) {
 					break;
 				}
 			}
@@ -1148,7 +1148,7 @@ bool idWinding::InsertPointIfOnEdge( const idVec3 &point, const idPlane &plane, 
 	idVec3 normal;
 
 	// point may not be too far from the winding plane
-	if ( idMath::Fabs( plane.Distance( point ) ) > epsilon ) {
+	if ( std::abs( plane.Distance( point ) ) > epsilon ) {
 		return false;
 	}
 
@@ -1159,7 +1159,7 @@ bool idWinding::InsertPointIfOnEdge( const idVec3 &point, const idPlane &plane, 
 		normal.Normalize();
 		dist = normal * p[i].ToVec3();
 
-		if ( idMath::Fabs( normal * point - dist ) > epsilon ) {
+		if ( std::abs( normal * point - dist ) > epsilon ) {
 			continue;
 		}
 
@@ -1398,7 +1398,7 @@ bool idWinding::LineIntersection( const idPlane &windingPlane, const idVec3 &sta
 	}
 
 	// get point of intersection with winding plane
-	if ( idMath::Fabs(front - back) < 0.0001f ) {
+	if ( std::abs(front - back) < 0.0001f ) {
 		mid = end;
 	}
 	else {

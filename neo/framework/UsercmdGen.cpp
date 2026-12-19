@@ -624,7 +624,7 @@ void idUsercmdGenLocal::MouseMove( void ) {
 
 	historyCounter++;
 
-	if ( idMath::Fabs( mx ) > 1000 || idMath::Fabs( my ) > 1000 ) {
+	if ( std::abs( mx ) > 1000 || std::abs( my ) > 1000 ) {
 		Sys_DebugPrintf( "idUsercmdGenLocal::MouseMove: Ignoring ridiculous mouse delta.\n" );
 		mx = my = 0;
 	}

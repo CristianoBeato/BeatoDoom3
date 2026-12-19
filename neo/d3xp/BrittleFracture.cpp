@@ -836,7 +836,7 @@ void idBrittleFracture::DropShard( shard_t *shard, const idVec3 &point, const id
 
 	dir2 = origin - point;
 	dist = dir2.Normalize();
-	f = dist > maxShatterRadius ? 1.0f : idMath::Sqrt( dist - minShatterRadius ) * ( 1.0f / idMath::Sqrt( maxShatterRadius - minShatterRadius ) );
+	f = dist > maxShatterRadius ? 1.0f : std::sqrt( dist - minShatterRadius ) * ( 1.0f / std::sqrt( maxShatterRadius - minShatterRadius ) );
 
 	// setup the physics
 	shard->physicsObj.SetSelf( this );

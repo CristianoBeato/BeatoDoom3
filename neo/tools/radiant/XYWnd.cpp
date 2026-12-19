@@ -269,7 +269,7 @@ void VectorToAngles(idVec3 vec, idVec3 angles) {
 			yaw += 360;
 		}
 
-		forward = (float)idMath::Sqrt(vec[0] * vec[0] + vec[1] * vec[1]);
+		forward = (float)std::sqrt(vec[0] * vec[0] + vec[1] * vec[1]);
 		pitch = RAD2DEG( atan2(vec[2], forward) );
 		if (pitch < 0) {
 			pitch += 360;
@@ -318,7 +318,7 @@ static void RotateLight(idVec3 &target, idVec3 &up, idVec3 &right, const idVec3 
 		double	dp = target * newtarget;
 		double	dv = dp / len;
 
-		angle = RAD2DEG( idMath::ACos( dv ) );
+		angle = RAD2DEG( std::acos( dv ) );
 
 		// get a vector orthogonal to the rotation plane
 		cross = target.Cross( newtarget );
@@ -1657,7 +1657,7 @@ void CreateEntityFromName(char *pName, brush_t *pBrush, bool forceFixed, idVec3 
 		idVec3	rad = max - min;
 		rad *= 0.5;
 		if (rad.x != 0 && rad.y != 0 && rad.z != 0) {
-			SetKeyValue(petNew, "light_radius", va("%g %g %g", idMath::Fabs(rad.x), idMath::Fabs(rad.y), idMath::Fabs(rad.z)));
+			SetKeyValue(petNew, "light_radius", va("%g %g %g", std::abs(rad.x), std::abs(rad.y), std::abs(rad.z)));
 			DeleteKey(petNew, "light");
 		}
 	}
